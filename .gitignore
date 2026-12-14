@@ -13,3 +13,12 @@ __pycache__/
 **/backend/data/trade_cache/
 **/backend/data/trade_progress.json
 **/backend/data/comtrade_reporters.json
+# Java / Maven 构建产物
+orbis-server/target/
+*.class
+*.log
+orbis-server/frontend/node_modules/
+orbis-server/frontend/dist/
+
+# 前端验收截图与临时 profile
+orbis-server/_shots/

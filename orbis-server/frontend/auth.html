@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 · ORBIS</title>
+  <meta name="robots" content="noindex">
+</head>
+<body class="has-space-bg auth" data-default-tab="login">
+  <main class="auth__wrap">
+    <!-- 左：品牌与卖点 -->
+    <section class="auth__aside">
+      <a class="brand" href="/">
+        <span class="brand__mark">OR</span>
+        <span class="brand__name">ORBIS</span>
+        <span class="brand__tag">EARTH DATA ATLAS</span>
+      </a>
+
+      <div class="auth__pitch">
+        <p class="eyebrow">ACCOUNT ACCESS</p>
+        <h1>把世界<br>放进一个<br><em>可计算的球面</em></h1>
+        <p class="auth__lead">
+          登录后可以保存对比状态、订阅国家数据变化、生成分享图。
+          不登录也能以访客身份浏览地球。
+        </p>
+      </div>
+
+      <ul class="auth__points">
+        <li><b>217</b><span>覆盖国家</span></li>
+        <li><b>25</b><span>年份跨度</span></li>
+        <li><b>4</b><span>核心指标</span></li>
+      </ul>
+    </section>
+
+    <!-- 右：表单卡 -->
+    <section class="auth__panel">
+      <div class="card auth__card">
+        <div class="auth__cardhead">
+          <div class="tabs" id="tabs" role="tablist">
+            <button class="tabs__btn" data-tab="login" role="tab">登录</button>
+            <button class="tabs__btn" data-tab="register" role="tab">注册</button>
+          </div>
+          <span class="badge badge--muted" id="mode-badge">USER</span>
+        </div>
+
+        <form class="auth__form" id="form" novalidate>
+          <!-- 普通用户：邮箱 -->
+          <label class="field" id="email-field">
+            <span class="field__label">邮箱</span>
+            <input class="input" id="email" type="email" name="email" autocomplete="email"
+                   placeholder="you@example.com" required>
+          </label>
+
+          <!-- 管理员：用户名 -->
+          <label class="field" id="username-field" hidden>
+            <span class="field__label">管理员账号</span>
+            <input class="input" id="username" type="text" name="username" autocomplete="username"
+                   placeholder="admin">
+          </label>
+
+          <label class="field">
+            <span class="field__label">密码</span>
+            <input class="input" id="password" type="password" name="password"
+                   autocomplete="current-password" placeholder="至少 6 位" required>
+          </label>
+
+          <label class="field" id="confirm-field" hidden>
+            <span class="field__label">确认密码</span>
+            <input class="input" id="confirm" type="password" name="confirm"
+                   autocomplete="new-password" placeholder="再次输入密码">
+          </label>
+
+          <div class="auth__row" id="remember-row">
+            <label class="check">
+              <input type="checkbox" id="remember" checked>
+              <span>保持登录 30 天</span>
+            </label>
+            <button class="btn--link" type="button" id="forgot">忘记密码？</button>
+          </div>
+
+          <p class="field__error" id="form-error" hidden></p>
+
+          <button class="btn btn--primary btn--block" id="submit" type="submit">登录并进入</button>
+        </form>
+
+        <div class="auth__divider"><span>或</span></div>
+
+        <div class="auth__alt">
+          <a class="btn btn--ghost" href="/earth.html">以访客身份浏览</a>
+          <button class="btn btn--ghost" type="button" id="admin-toggle">管理员登录</button>
+        </div>
+
+        <p class="hint auth__hint" id="switch-hint">
+          还没有账号？<button class="btn--link" type="button" data-switch="register">立即注册</button>
+        </p>
+        <p class="hint auth__hint" id="admin-hint" hidden>
+          管理员账号与普通用户分离，普通邮箱无法登录后台。
+          <button class="btn--link" type="button" id="back-user">返回用户登录</button>
+        </p>
+      </div>
+
+      <p class="auth__foot mono">LOGIN SECURED BY HTTPONLY COOKIE · ORBIS</p>
+    </section>
+  </main>
+
+  <script type="module" src="/src/pages/auth/main.js"></script>
+</body>
+</html>

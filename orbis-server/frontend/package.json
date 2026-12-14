@@ -1,0 +1,15 @@
+{
+  "name": "orbis-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ORBIS 前端工程：Vite 多页 + 自写共享层（请求 / 提示 / 守卫）",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/postbuild.mjs",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^5.4.11"
+  }
+}

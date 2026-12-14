@@ -1,0 +1,245 @@
+/* 管理后台 */
+
+/* ===== 登录 ===== */
+.admin-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 28px 20px;
+}
+
+.admin-login__card {
+  width: 100%;
+  max-width: 400px;
+  padding: 28px;
+}
+
+.admin-login__title {
+  margin: 22px 0 8px;
+  font-size: 22px;
+  font-weight: 300;
+  letter-spacing: 0.06em;
+}
+
+.admin-login__hint {
+  margin-bottom: 20px;
+}
+
+.admin-login__hint b {
+  color: var(--gold);
+}
+
+.admin-login__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-login__back {
+  display: inline-block;
+  margin-top: 18px;
+  font-size: 12px;
+}
+
+/* ===== 应用框架 ===== */
+.admin-app {
+  display: grid;
+  grid-template-columns: 218px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.admin-side {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 22px 16px;
+  border-right: 1px solid var(--line);
+  background: rgba(5, 12, 20, 0.72);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.admin-side__brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 6px;
+}
+
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.admin-nav__item {
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--text-3);
+  font-size: 13px;
+  text-align: left;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 0.16s var(--ease), color 0.16s var(--ease);
+}
+
+.admin-nav__item:hover {
+  color: var(--text);
+  background: rgba(140, 200, 240, 0.06);
+}
+
+.admin-nav__item.is-active {
+  color: var(--text);
+  background: rgba(240, 168, 104, 0.1);
+  box-shadow: inset 2px 0 0 var(--gold);
+}
+
+.admin-side__foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-side__ver {
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  color: #405566;
+  text-align: center;
+}
+
+/* ===== 内容区 ===== */
+.admin-main {
+  padding: 26px 30px 40px;
+  min-width: 0;
+}
+
+.admin-main > section[hidden] {
+  display: none !important;
+}
+
+.admin-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.admin-head__title {
+  margin-top: 6px;
+  font-size: 26px;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+}
+
+.admin-head__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-card {
+  margin-top: 16px;
+}
+
+/* ===== 详情键值 ===== */
+.kv {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px 22px;
+  margin: 0;
+}
+
+.kv > div {
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+
+.kv dt {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--text-3);
+  text-transform: uppercase;
+}
+
+.kv dd {
+  margin: 5px 0 0;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+/* ===== 搜索与分页 ===== */
+.input--search {
+  width: 210px;
+  padding: 8px 11px;
+  font-size: 12.5px;
+}
+
+.admin-pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 860px) {
+  .admin-app {
+    grid-template-columns: 1fr;
+  }
+  .admin-side {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 14px 16px;
+  }
+  .admin-side__brand {
+    flex: 0 0 auto;
+    padding: 0;
+  }
+  .admin-nav {
+    flex-direction: row;
+    flex: 1 1 auto;
+    overflow-x: auto;
+  }
+  .admin-nav__item {
+    white-space: nowrap;
+    box-shadow: none;
+  }
+  .admin-nav__item.is-active {
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  .admin-side__foot {
+    flex-direction: row;
+    align-items: center;
+    margin: 0;
+  }
+  .admin-side__ver {
+    display: none;
+  }
+  .admin-main {
+    padding: 20px 16px 32px;
+  }
+  .admin-head {
+    flex-wrap: wrap;
+  }
+  .input--search {
+    width: 160px;
+  }
+}

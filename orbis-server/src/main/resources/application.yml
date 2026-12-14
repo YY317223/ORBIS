@@ -1,0 +1,29 @@
+# ===== ORBIS Server 主配置 =====
+# 具体端口/数据源按 profile 拆分：application-dev.yml（本地）/ application-prod.yml（部署）
+# 临时切换：java -jar orbis-server.jar --spring.profiles.active=prod
+
+server:
+  port: 8081
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  profiles:
+    active: dev
+  jackson:
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+  web:
+    resources:
+      # 前端页面由 static 目录托管，/ 自动指向 index.html
+      static-locations: classpath:/static/
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto

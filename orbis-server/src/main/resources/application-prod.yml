@@ -1,0 +1,16 @@
+# ===== 生产环境 =====
+# 敏感信息用环境变量注入，不要把真实密码提交到仓库
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${ORBIS_DB_URL:jdbc:mysql://127.0.0.1:3306/xh?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${ORBIS_DB_USER:root}
+    password: ${ORBIS_DB_PASSWORD:root}
+    hikari:
+      maximum-pool-size: 30
+      minimum-idle: 5
+
+logging:
+  level:
+    com.orbis: info
+    root: warn

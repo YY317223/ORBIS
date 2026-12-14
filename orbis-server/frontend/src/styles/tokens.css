@@ -1,0 +1,40 @@
+/* ===== ORBIS 设计令牌 ===== */
+:root {
+  /* 底色：深空蓝黑 */
+  --bg: #04080f;
+  --bg-soft: #071019;
+  --panel: #0a1520;
+  --panel-2: #0d1b28;
+  --panel-3: #112231;
+
+  /* 线条 */
+  --line: rgba(122, 176, 216, 0.14);
+  --line-strong: rgba(142, 200, 238, 0.28);
+
+  /* 文字 */
+  --text: #e8f3fb;
+  --text-2: #a2b8cb;
+  --text-3: #708a9f;
+
+  /* 强调 */
+  --gold: #f0a868;
+  --gold-soft: rgba(240, 168, 104, 0.14);
+  --cyan: #8fe0f7;
+  --cyan-soft: rgba(143, 224, 247, 0.12);
+  --ok: #4fd6a0;
+  --danger: #f2705c;
+  --warn: #e8c35c;
+
+  /* 形状与动效 */
+  --radius: 14px;
+  --radius-sm: 9px;
+  --radius-xs: 6px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* 字体 */
+  --font: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: Consolas, "SF Mono", ui-monospace, "Cascadia Mono", monospace;
+
+  --shadow-card: 0 24px 70px rgba(0, 0, 0, 0.55);
+  --shadow-gold: 0 10px 34px rgba(240, 168, 104, 0.22);
+}
