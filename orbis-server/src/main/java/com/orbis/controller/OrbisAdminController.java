@@ -19,6 +19,7 @@ import java.util.Map;
 public class OrbisAdminController {
 
     @Autowired private OrbisAdminService admin;
+    @Autowired private com.orbis.pipeline.DataPipelineService pipeline;
 
     /** 未登录统一响应 */
     private Map<String, Object> unauth() {
@@ -125,12 +126,34 @@ public class OrbisAdminController {
         return OrbisUtil.ok("ok", true);
     }
 
+    /**
+     * 手动触发数据抓取。
+     *
+     * <p>未配置可写数据目录时直接返回原因（jar 内数据只读）；
+     * 配置后逐源抓取、校验、原子落盘并刷新缓存。
+     *
+     * @param source 可选，只抓单个源（WDI / FRANKFURTER）
+     */
     @PostMapping("/data/refresh")
-    public Map<String, Object> refresh(@CookieValue(value = OrbisUtil.COOKIE_ADMIN, required = false) String token) {
+    public Map<String, Object> refresh(@CookieValue(value = OrbisUtil.COOKIE_ADMIN, required = false) String token,
+                                       @RequestParam(required = false) String source) {
         if (!admin.valid(token)) {
             return unauth();
         }
-        return OrbisUtil.ok("ok", true, "message", "数据读取自本地快照，无需联网抓取");
+        return pipeline.run(source);
+    }
+
+    /** 查看上次抓取摘要。 */
+    @GetMapping("/data/pipeline")
+    public Map<String, Object> pipelineStatus(@CookieValue(value = OrbisUtil.COOKIE_ADMIN, required = false) String token) {
+        if (!admin.valid(token)) {
+            return unauth();
+        }
+        Map<String, Object> last = pipeline.lastRun();
+        if (last == null || last.isEmpty()) {
+            return OrbisUtil.ok("ok", true, "last_run", null, "message", "尚未执行过抓取");
+        }
+        return OrbisUtil.ok("ok", true, "last_run", last);
     }
 
     private String str(Object o) {

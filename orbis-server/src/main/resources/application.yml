@@ -27,3 +27,25 @@ mybatis-plus:
     banner: false
     db-config:
       id-type: auto
+
+# ===== 数据管线 =====
+# 默认全部关闭，不联网、不改现有行为。开启后由 DataPipelineService 抓取→校验→原子落盘→刷新缓存。
+orbis:
+  data:
+    # 外部数据目录：优先级高于 jar 内 classpath:data/。
+    # 留空 = 只读打包基线；部署后要更新数据时指向可写目录，如 /opt/orbis/data
+    dir: ${ORBIS_DATA_DIR:}
+  pipeline:
+    # 总开关。false 时定时任务不执行；管理后台仍可手动触发（需已配置可写目录）
+    enabled: ${ORBIS_PIPELINE_ENABLED:false}
+    # 落盘目录，留空则回退上面的 orbis.data.dir
+    data-dir: ${ORBIS_PIPELINE_DIR:}
+    # 每周一 03:20 抓一次（年度数据无需更频繁）
+    cron: "0 20 3 * * MON"
+    timeout-seconds: 60
+    retries: 2
+    # 写盘前的最小国家数，低于此值视为上游异常、拒绝覆盖
+    min-countries: 200
+    sources:
+      WDI: true
+      FRANKFURTER: true
