@@ -2,7 +2,7 @@
 
 ORBIS 星球数据平台的后端服务：Spring Boot 2.7 + MyBatis-Plus + MySQL，前端页面同源托管。
 
-原 `ORBIS/backend` 的 Python 实现已按「接口路径与返回结构保持一致」的原则重写为 Java，
+原 Python 后端（Scrypt + SQLite 版）已按「接口路径与返回结构保持一致」的原则重写为 Java，
 前端只把 API 基址指向同源即可，业务字段无需改动。
 
 ## 技术栈

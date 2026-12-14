@@ -71,4 +71,5 @@ npm run build
 - **跳转**：`?next=` 只接受站内路径（`safeNext` 已做同源校验）。
 - **hidden**：`base.css` 里 `[hidden]{display:none!important}` 是必需的——否则 `.field{display:flex}` 会覆盖 `hidden`。
 - **后台直达**：`/admin.html#users`、`#subs`、`#data` 可刷新后停留在对应面板。
-- **legacy**：地球主页与图集体量大（6.5M / 3.3M，含内联脚本与 base64 资源），暂作为静态入口保留；后续可以按页面逐块迁到 `src/pages`。
+- **legacy**：地球主页与图集体量大（6.5M / 3.3M，含内联脚本与 base64 资源），暂作为静态入口保留；后续可以按页面逐块迁到 `src/pages`。原产品页面已随 `frontend/legacy` 收进本工程，仓库不再保留旧的 `ORBIS/` 目录。
+- **assets**：图片/字体在 `frontend/assets`（733 个文件），构建时由 postbuild 复制到后端 `static/assets`；不要直接改 `static/assets`。

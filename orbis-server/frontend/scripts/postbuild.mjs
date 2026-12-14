@@ -15,7 +15,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = resolve(root, 'dist');
 const staticDir = resolve(root, '../src/main/resources/static');
 const legacyDir = resolve(root, 'legacy');
-const assetsSrc = resolve(root, '../../ORBIS/assets');
+const assetsSrc = resolve(root, 'assets');
 
 async function main() {
   if (!existsSync(dist)) {
@@ -51,7 +51,7 @@ async function main() {
   const force = process.env.FORCE_ASSETS === '1';
   if (force || !existsSync(assetsTarget)) {
     if (!existsSync(assetsSrc)) {
-      console.warn('[postbuild] 未找到 ORBIS/assets，跳过静态资源复制');
+      console.warn('[postbuild] 未找到 frontend/assets，跳过静态资源复制');
     } else {
       await cp(assetsSrc, assetsTarget, { recursive: true, force: true });
       console.log('[postbuild] assets 已复制');
