@@ -1,0 +1,47 @@
+<Slide style={{width:'1280px', height:'720px', padding:'56px 60px 44px 60px', background:'#FFFFFF', position:'relative'}}>
+  <Box style={{position:'absolute', top:0, left:0, width:'1280px', height:'6px', background:'#1E4FA8'}} />
+
+  <Box style={{flexDirection:'row', alignItems:'center', gap:'14px'}}>
+    <Box style={{width:'34px', height:'34px', background:'#1E4FA8', borderRadius:'6px', justifyContent:'center', alignItems:'center'}}>
+      <Text style={{fontSize:'16px', fontWeight:'bold', color:'#FFFFFF'}}>05</Text>
+    </Box>
+    <Text style={{fontSize:'34px', fontWeight:'bold', color:'#0E3F8C'}}>两处自己设计的算法，让着色与点击都说得通</Text>
+  </Box>
+  <Box style={{width:'1160px', height:'1px', background:'#D6DCE5', marginTop:'14px'}} />
+
+  <Box style={{flexDirection:'row', gap:'20px', marginTop:'24px'}}>
+    <Box style={{flex:1, background:'#F7F9FC', border:'1px solid #D6DCE5', borderRadius:'12px', overflow:'hidden', flexDirection:'column'}}>
+      <Box style={{background:'#1E4FA8', padding:'12px 20px', flexDirection:'row', alignItems:'center', gap:'10px'}}>
+        <Text style={{fontSize:'14px', color:'#FFC107', fontWeight:'bold'}}>算法一</Text>
+        <Text style={{fontSize:'20px', fontWeight:'bold', color:'#FFFFFF'}}>对称对数色带</Text>
+      </Box>
+      <Box style={{padding:'18px 20px', flexDirection:'column'}}>
+        <Text style={{fontSize:'17px', color:'#1A2230', lineHeight:1.75}}>
+          <span style={{fontWeight:'bold', color:'#D9534F'}}>问题</span>　24 年人均 GDP 涨幅中位数 +197%、最高 +2097%，是长尾分布。线性色带被极端值拉爆，中小国家全挤成一色。
+        </Text>
+        <Text style={{fontSize:'17px', color:'#1A2230', lineHeight:1.75, marginTop:'12px'}}>
+          <span style={{fontWeight:'bold', color:'#1E4FA8'}}>做法</span>　零点恒在色带正中，两侧对数压缩；负百分比设 -100% 硬下界，避免不存在的刻度。
+        </Text>
+      </Box>
+    </Box>
+    <Box style={{flex:1, background:'#F7F9FC', border:'1px solid #D6DCE5', borderRadius:'12px', overflow:'hidden', flexDirection:'column'}}>
+      <Box style={{background:'#1E4FA8', padding:'12px 20px', flexDirection:'row', alignItems:'center', gap:'10px'}}>
+        <Text style={{fontSize:'14px', color:'#FFC107', fontWeight:'bold'}}>算法二</Text>
+        <Text style={{fontSize:'20px', fontWeight:'bold', color:'#FFFFFF'}}>射线反解拾取</Text>
+      </Box>
+      <Box style={{padding:'18px 20px', flexDirection:'column'}}>
+        <Text style={{fontSize:'17px', color:'#1A2230', lineHeight:1.75}}>
+          <span style={{fontWeight:'bold', color:'#D9534F'}}>问题</span>　261 国若各建一个网格对象，几何体与绘制调用都太重，点击检测也慢。
+        </Text>
+        <Text style={{fontSize:'17px', color:'#1A2230', lineHeight:1.75, marginTop:'12px'}}>
+          <span style={{fontWeight:'bold', color:'#1E4FA8'}}>做法</span>　射线只打地球这一个球，取交点反解经纬度，再在多边形里判断命中哪个国家。
+        </Text>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{flexDirection:'row', alignItems:'center', gap:'16px', marginTop:'24px', background:'#0E3F8C', borderRadius:'8px', padding:'16px 24px'}}>
+    <Text style={{fontSize:'16px', color:'#FFC107', fontWeight:'bold'}}>共同点</Text>
+    <Text style={{fontSize:'18px', color:'#FFFFFF', flex:1}}>都没有现成 API 可调——先想清"语义要正确""性能边界在哪"，再自己设计解法。</Text>
+  </Box>
+</Slide>

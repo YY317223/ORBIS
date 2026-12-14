@@ -1,0 +1,54 @@
+<Slide style={{width:'1280px', height:'720px', padding:'56px 60px 44px 60px', background:'#FFFFFF', position:'relative'}}>
+  <Box style={{position:'absolute', top:0, left:0, width:'1280px', height:'6px', background:'#1E4FA8'}} />
+
+  <Box style={{flexDirection:'row', alignItems:'center', gap:'14px'}}>
+    <Box style={{width:'34px', height:'34px', background:'#1E4FA8', borderRadius:'6px', justifyContent:'center', alignItems:'center'}}>
+      <Text style={{fontSize:'16px', fontWeight:'bold', color:'#FFFFFF'}}>09</Text>
+    </Box>
+    <Text style={{fontSize:'34px', fontWeight:'bold', color:'#0E3F8C'}}>三个明确的短板，以及各自的改法</Text>
+  </Box>
+  <Box style={{width:'1160px', height:'1px', background:'#D6DCE5', marginTop:'14px'}} />
+
+  <Box style={{flexDirection:'row', gap:'20px', marginTop:'24px'}}>
+    <Box style={{flex:1, background:'#F7F9FC', border:'1px solid #D6DCE5', borderRadius:'12px', padding:'22px', flexDirection:'column'}}>
+      <Box style={{flexDirection:'row', alignItems:'center', gap:'12px'}}>
+        <Box style={{width:'40px', height:'40px', background:'#D9534F', borderRadius:'20px', justifyContent:'center', alignItems:'center'}}>
+          <Text style={{fontSize:'18px', fontWeight:'bold', color:'#FFFFFF'}}>1</Text>
+        </Box>
+        <Text style={{fontSize:'22px', fontWeight:'bold', color:'#0E3F8C'}}>公网无鉴权</Text>
+      </Box>
+      <Text style={{fontSize:'17px', color:'#1A2230', lineHeight:1.8, marginTop:'14px', flex:1}}>
+        主站与管理后台端口对公网开放，任何人可访问。短期靠管理后台独立账号隔离，长期需加统一访问控制与登录态校验。
+      </Text>
+      <Text style={{fontSize:'15px', color:'#D9534F', fontWeight:'bold', marginTop:'10px'}}>优先级：高</Text>
+    </Box>
+    <Box style={{flex:1, background:'#F7F9FC', border:'1px solid #D6DCE5', borderRadius:'12px', padding:'22px', flexDirection:'column'}}>
+      <Box style={{flexDirection:'row', alignItems:'center', gap:'12px'}}>
+        <Box style={{width:'40px', height:'40px', background:'#D9534F', borderRadius:'20px', justifyContent:'center', alignItems:'center'}}>
+          <Text style={{fontSize:'18px', fontWeight:'bold', color:'#FFFFFF'}}>2</Text>
+        </Box>
+        <Text style={{fontSize:'22px', fontWeight:'bold', color:'#0E3F8C'}}>邮件未真正发信</Text>
+      </Box>
+      <Text style={{fontSize:'17px', color:'#1A2230', lineHeight:1.8, marginTop:'14px', flex:1}}>
+        邮件协议与退订闭环已实现，但未配置邮箱授权码，提醒只落盘为可导入的邮件文件。填入授权码即可启用真实发信。
+      </Text>
+      <Text style={{fontSize:'15px', color:'#D9534F', fontWeight:'bold', marginTop:'10px'}}>优先级：中</Text>
+    </Box>
+    <Box style={{flex:1, background:'#F7F9FC', border:'1px solid #D6DCE5', borderRadius:'12px', padding:'22px', flexDirection:'column'}}>
+      <Box style={{flexDirection:'row', alignItems:'center', gap:'12px'}}>
+        <Box style={{width:'40px', height:'40px', background:'#D9534F', borderRadius:'20px', justifyContent:'center', alignItems:'center'}}>
+          <Text style={{fontSize:'18px', fontWeight:'bold', color:'#FFFFFF'}}>3</Text>
+        </Box>
+        <Text style={{fontSize:'22px', fontWeight:'bold', color:'#0E3F8C'}}>前端缺自动化测试</Text>
+      </Box>
+      <Text style={{fontSize:'17px', color:'#1A2230', lineHeight:1.8, marginTop:'14px', flex:1}}>
+        现有测试覆盖接口与数据层，前端交互仍靠人工回归。计划用无头浏览器补交互用例，动画需断言状态而非截图比对。
+      </Text>
+      <Text style={{fontSize:'15px', color:'#D9534F', fontWeight:'bold', marginTop:'10px'}}>优先级：中</Text>
+    </Box>
+  </Box>
+
+  <Box style={{flexDirection:'row', alignItems:'center', gap:'16px', background:'#0E3F8C', borderRadius:'8px', padding:'18px 24px', marginTop:'26px'}}>
+    <Text style={{fontSize:'17px', color:'#FFFFFF', flex:1}}>三个问题都有明确定位和解决路径，属于工程收尾而非设计缺陷，后续按优先级依次补齐。</Text>
+  </Box>
+</Slide>

@@ -1,0 +1,108 @@
+=== boot pid=28228 ts=2026-11-30 14:47:01.027 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js create ORBIS答辩.pptx ===
+[2026-11-30 14:47:01.026] [INFO ] [pid=28228] [editor-client] open send url=http://127.0.0.1:39099/localapi/open filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+[2026-11-30 14:47:01.104] [INFO ] [pid=28228] [editor-client] open ok fileId=D2195CE3 fileType=slide filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx ms=72
+[2026-11-30 14:47:01.106] [INFO ] [pid=28228] [mcp] mcp:slide_get_info send url=http://127.0.0.1:39099/mcp args={"file_id":"D2195CE3-E511-4C9D-8CDC-B9BC5C5FDF8A"}
+[2026-11-30 14:47:01.112] [INFO ] [pid=28228] [mcp] mcp:slide_get_info ok ms=5
+=== boot pid=36056 ts=2026-11-30 14:47:35.123 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/01.slide ===
+[2026-11-30 14:47:35.123] [INFO ] [pid=36056] [slide-version] fileId=sid_mx2w version=0 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=21172 ts=2026-11-30 14:47:45.834 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/01.slide --page-index 0 ===
+[2026-11-30 14:47:45.834] [INFO ] [pid=21172] [slide-version] fileId=sid_mx2w version=1 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=35104 ts=2026-11-30 14:48:13.902 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/02.slide ===
+[2026-11-30 14:48:13.901] [INFO ] [pid=35104] [slide-version] fileId=sid_mx2w version=2 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=20236 ts=2026-11-30 14:48:16.064 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/02.slide --page-index 1 --visual ===
+[2026-11-30 14:48:16.064] [INFO ] [pid=20236] [slide-version] fileId=sid_mx2w version=3 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=29736 ts=2026-11-30 14:48:43.498 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/03.slide ===
+[2026-11-30 14:48:43.497] [INFO ] [pid=29736] [slide-version] fileId=sid_mx2w version=3 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=16076 ts=2026-11-30 14:48:45.658 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/03.slide --page-index 2 --visual ===
+[2026-11-30 14:48:45.658] [INFO ] [pid=16076] [slide-version] fileId=sid_mx2w version=4 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=37144 ts=2026-11-30 14:49:08.534 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/04.slide ===
+[2026-11-30 14:49:08.534] [INFO ] [pid=37144] [slide-version] fileId=sid_mx2w version=4 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=14508 ts=2026-11-30 14:49:10.601 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/04.slide --page-index 3 --visual ===
+[2026-11-30 14:49:10.600] [INFO ] [pid=14508] [slide-version] fileId=sid_mx2w version=5 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=5176 ts=2026-11-30 14:49:38.632 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/05.slide ===
+[2026-11-30 14:49:38.632] [INFO ] [pid=5176] [slide-version] fileId=sid_mx2w version=5 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=34824 ts=2026-11-30 14:49:49.500 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/05.slide --page-index 4 ===
+[2026-11-30 14:49:49.500] [INFO ] [pid=34824] [slide-version] fileId=sid_mx2w version=6 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=2640 ts=2026-11-30 14:50:29.093 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/05.slide --page-index 4 ===
+[2026-11-30 14:50:29.093] [INFO ] [pid=2640] [slide-version] fileId=sid_mx2w version=7 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=34112 ts=2026-11-30 14:50:30.964 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/05.slide --page-index 4 --visual ===
+[2026-11-30 14:50:30.964] [INFO ] [pid=34112] [slide-version] fileId=sid_mx2w version=8 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=13448 ts=2026-11-30 14:50:47.989 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/06.slide ===
+[2026-11-30 14:50:47.989] [INFO ] [pid=13448] [slide-version] fileId=sid_mx2w version=8 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=11396 ts=2026-11-30 14:50:49.876 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/06.slide --page-index 5 --visual ===
+[2026-11-30 14:50:49.876] [INFO ] [pid=11396] [slide-version] fileId=sid_mx2w version=9 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=1652 ts=2026-11-30 14:51:07.393 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/07.slide ===
+[2026-11-30 14:51:07.393] [INFO ] [pid=1652] [slide-version] fileId=sid_mx2w version=9 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=27612 ts=2026-11-30 14:51:09.317 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/07.slide --page-index 6 --visual ===
+[2026-11-30 14:51:09.317] [INFO ] [pid=27612] [slide-version] fileId=sid_mx2w version=10 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=32804 ts=2026-11-30 14:51:28.628 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/08.slide ===
+[2026-11-30 14:51:28.627] [INFO ] [pid=32804] [slide-version] fileId=sid_mx2w version=10 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=25008 ts=2026-11-30 14:51:30.812 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/08.slide --page-index 7 --visual ===
+[2026-11-30 14:51:30.812] [INFO ] [pid=25008] [slide-version] fileId=sid_mx2w version=11 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=7592 ts=2026-11-30 14:51:48.550 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/09.slide ===
+[2026-11-30 14:51:48.549] [INFO ] [pid=7592] [slide-version] fileId=sid_mx2w version=11 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=5288 ts=2026-11-30 14:51:50.742 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/09.slide --page-index 8 --visual ===
+[2026-11-30 14:51:50.742] [INFO ] [pid=5288] [slide-version] fileId=sid_mx2w version=12 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=41044 ts=2026-11-30 14:52:06.263 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/10.slide ===
+[2026-11-30 14:52:06.262] [INFO ] [pid=41044] [slide-version] fileId=sid_mx2w version=12 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=11084 ts=2026-11-30 14:52:08.187 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/10.slide --page-index 9 --visual ===
+[2026-11-30 14:52:08.186] [INFO ] [pid=11084] [slide-version] fileId=sid_mx2w version=13 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=9244 ts=2026-11-30 14:52:20.417 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/11.slide ===
+[2026-11-30 14:52:20.417] [INFO ] [pid=9244] [slide-version] fileId=sid_mx2w version=13 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=42132 ts=2026-11-30 14:54:24.999 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/01.slide --page-index 0 ===
+[2026-11-30 14:54:24.999] [ERROR] [pid=42132] [http] editorStatus http 404 url=http://127.0.0.1:39099/localapi/editor/status req={"file_path":"C:\\0_workspace\\项目二2\\ORBIS答辩\\ORBIS答辩.pptx"} resp={"code":-1,"message":"no editor open for file_path=C:\\0_workspace\\项目二2\\ORBIS答辩\\ORBIS答辩.pptx"} ms=48
+[2026-11-30 14:54:25.003] [WARN ] [pid=42132] [slide-version] no editor for filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx, trigger reopen
+[2026-11-30 14:54:25.008] [ERROR] [pid=42132] [http] editorStatus http 404 url=http://127.0.0.1:39099/localapi/editor/status req={"file_path":"C:\\0_workspace\\项目二2\\ORBIS答辩\\ORBIS答辩.pptx"} resp={"code":-1,"message":"no editor open for file_path=C:\\0_workspace\\项目二2\\ORBIS答辩\\ORBIS答辩.pptx"} ms=4
+[2026-11-30 14:54:25.009] [INFO ] [pid=42132] [editor-client] open send url=http://127.0.0.1:39099/localapi/open filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+[2026-11-30 14:54:25.119] [INFO ] [pid=42132] [editor-client] open ok fileId=BEEE05AE fileType=slide filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx ms=109
+[2026-11-30 14:54:25.123] [INFO ] [pid=42132] [slide-version] fileId=BEEE05AE version=0 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=8320 ts=2026-11-30 14:54:39.241 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/02.slide --page-index 1 ===
+[2026-11-30 14:54:39.241] [INFO ] [pid=8320] [slide-version] fileId=BEEE05AE version=1 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=18360 ts=2026-11-30 14:54:41.151 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/02.slide --page-index 1 --visual ===
+[2026-11-30 14:54:41.150] [INFO ] [pid=18360] [slide-version] fileId=BEEE05AE version=2 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=21256 ts=2026-11-30 14:54:56.634 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/03.slide --page-index 2 ===
+[2026-11-30 14:54:56.634] [INFO ] [pid=21256] [slide-version] fileId=BEEE05AE version=2 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=29152 ts=2026-11-30 14:54:58.609 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/03.slide --page-index 2 --visual ===
+[2026-11-30 14:54:58.609] [INFO ] [pid=29152] [slide-version] fileId=BEEE05AE version=3 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=39596 ts=2026-11-30 14:55:16.299 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/04.slide --page-index 3 ===
+[2026-11-30 14:55:16.298] [INFO ] [pid=39596] [slide-version] fileId=BEEE05AE version=3 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=19248 ts=2026-11-30 14:55:18.311 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/04.slide --page-index 3 --visual ===
+[2026-11-30 14:55:18.310] [INFO ] [pid=19248] [slide-version] fileId=BEEE05AE version=4 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=16308 ts=2026-11-30 14:55:23.658 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/05.slide --page-index 4 ===
+[2026-11-30 14:55:23.658] [INFO ] [pid=16308] [slide-version] fileId=BEEE05AE version=4 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=39332 ts=2026-11-30 14:55:25.558 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/05.slide --page-index 4 --visual ===
+[2026-11-30 14:55:25.557] [INFO ] [pid=39332] [slide-version] fileId=BEEE05AE version=5 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=35016 ts=2026-11-30 14:55:54.049 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/04.slide --page-index 3 --visual ===
+[2026-11-30 14:55:54.049] [INFO ] [pid=35016] [slide-version] fileId=BEEE05AE version=5 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=2368 ts=2026-11-30 14:56:00.580 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/05.slide --page-index 4 --visual ===
+[2026-11-30 14:56:00.579] [INFO ] [pid=2368] [slide-version] fileId=BEEE05AE version=5 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=30408 ts=2026-11-30 14:56:15.123 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/04.slide --page-index 3 ===
+[2026-11-30 14:56:15.122] [INFO ] [pid=30408] [slide-version] fileId=BEEE05AE version=5 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=32624 ts=2026-11-30 14:56:17.122 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/04.slide --page-index 3 --visual ===
+[2026-11-30 14:56:17.121] [INFO ] [pid=32624] [slide-version] fileId=BEEE05AE version=6 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=37044 ts=2026-11-30 14:56:21.642 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/05.slide --page-index 4 ===
+[2026-11-30 14:56:21.642] [INFO ] [pid=37044] [slide-version] fileId=BEEE05AE version=6 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=21544 ts=2026-11-30 14:56:23.584 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/05.slide --page-index 4 --visual ===
+[2026-11-30 14:56:23.583] [INFO ] [pid=21544] [slide-version] fileId=BEEE05AE version=7 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=29012 ts=2026-11-30 14:56:45.034 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/06.slide --page-index 5 ===
+[2026-11-30 14:56:45.033] [INFO ] [pid=29012] [slide-version] fileId=BEEE05AE version=7 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=7396 ts=2026-11-30 14:56:47.421 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/06.slide --page-index 5 --visual ===
+[2026-11-30 14:56:47.420] [INFO ] [pid=7396] [slide-version] fileId=BEEE05AE version=8 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=23740 ts=2026-11-30 14:56:55.737 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/07.slide --page-index 6 ===
+[2026-11-30 14:56:55.736] [INFO ] [pid=23740] [slide-version] fileId=BEEE05AE version=8 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=26116 ts=2026-11-30 14:56:57.792 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/07.slide --page-index 6 --visual ===
+[2026-11-30 14:56:57.792] [INFO ] [pid=26116] [slide-version] fileId=BEEE05AE version=9 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=23156 ts=2026-11-30 14:57:19.742 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/08.slide --page-index 7 ===
+[2026-11-30 14:57:19.742] [INFO ] [pid=23156] [slide-version] fileId=BEEE05AE version=9 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=31396 ts=2026-11-30 14:57:21.912 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/08.slide --page-index 7 --visual ===
+[2026-11-30 14:57:21.911] [INFO ] [pid=31396] [slide-version] fileId=BEEE05AE version=10 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=42984 ts=2026-11-30 14:57:25.648 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/09.slide --page-index 8 ===
+[2026-11-30 14:57:25.648] [INFO ] [pid=42984] [slide-version] fileId=BEEE05AE version=10 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=39068 ts=2026-11-30 14:57:27.755 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/09.slide --page-index 8 --visual ===
+[2026-11-30 14:57:27.755] [INFO ] [pid=39068] [slide-version] fileId=BEEE05AE version=11 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=15752 ts=2026-11-30 14:57:42.282 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/10.slide --page-index 9 ===
+[2026-11-30 14:57:42.281] [INFO ] [pid=15752] [slide-version] fileId=BEEE05AE version=11 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=34324 ts=2026-11-30 14:57:44.647 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js upsert-dsl ORBIS答辩.pptx --dsl-file slides/11.slide --page-index 10 ===
+[2026-11-30 14:57:44.647] [INFO ] [pid=34324] [slide-version] fileId=BEEE05AE version=12 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx
+=== boot pid=8996 ts=2026-11-30 14:57:54.585 cwd=C:\0_workspace\项目二2\ORBIS答辩 argv=C:\Users\ASUS\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js lint ORBIS答辩.pptx --dsl-file slides/10.slide --page-index 9 --visual ===
+[2026-11-30 14:57:54.584] [INFO ] [pid=8996] [slide-version] fileId=BEEE05AE version=13 filePath=C:\0_workspace\项目二2\ORBIS答辩\ORBIS答辩.pptx

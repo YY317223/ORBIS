@@ -1,0 +1,40 @@
+<Slide style={{width:'1280px', height:'720px', padding:'56px 60px 44px 60px', background:'#FFFFFF', position:'relative'}}>
+  <Box style={{position:'absolute', top:0, left:0, width:'1280px', height:'6px', background:'#1E4FA8'}} />
+
+  <Box style={{flexDirection:'row', alignItems:'center', gap:'14px'}}>
+    <Box style={{width:'34px', height:'34px', background:'#1E4FA8', borderRadius:'6px', justifyContent:'center', alignItems:'center'}}>
+      <Text style={{fontSize:'16px', fontWeight:'bold', color:'#FFFFFF'}}>01</Text>
+    </Box>
+    <Text style={{fontSize:'34px', fontWeight:'bold', color:'#0E3F8C'}}>一个单文件就能跑起来的 3D 地球数据平台</Text>
+  </Box>
+  <Box style={{width:'1160px', height:'1px', background:'#D6DCE5', marginTop:'14px'}} />
+
+  <Text style={{fontSize:'20px', color:'#1A2230', lineHeight:1.7, marginTop:'20px'}}>
+    拖动地球看各国 GDP、人口、人均、寿命随年份变化的染色与读数；洞察工作台提供排名变化、多国对比与趋势预测；后端负责抓取、审核与订阅。前端交付物是<span style={{fontWeight:'bold', color:'#1E4FA8'}}>一个 5.6MB 的 HTML，双击即可离线运行</span>。
+  </Text>
+
+  <Box style={{flexDirection:'row', gap:'20px', marginTop:'24px'}}>
+    <Box style={{flex:1.15, background:'#0E3F8C', borderRadius:'12px', padding:'24px', flexDirection:'column', justifyContent:'space-between'}}>
+      <Text style={{fontSize:'15px', color:'#8FB0DE', letterSpacing:'1px'}}>覆盖国家 / 地区</Text>
+      <Text style={{fontSize:'96px', fontWeight:'bold', color:'#FFFFFF', lineHeight:1, marginTop:'10px'}}>261</Text>
+      <Text style={{fontSize:'16px', color:'#B9CCE8', lineHeight:1.55, marginTop:'12px'}}>从大国到岛国，按洲分组可逐级下钻到国家</Text>
+    </Box>
+    <Box style={{flex:1, background:'#F0F5FC', border:'1px solid #B9CCE8', borderRadius:'12px', padding:'24px', flexDirection:'column', justifyContent:'space-between'}}>
+      <Text style={{fontSize:'15px', color:'#4A5568', letterSpacing:'1px'}}>时间跨度</Text>
+      <Text style={{fontSize:'80px', fontWeight:'bold', color:'#1E4FA8', lineHeight:1, marginTop:'10px'}}>26<span style={{fontSize:'26px', color:'#4A5568'}}> 年</span></Text>
+      <Text style={{fontSize:'16px', color:'#4A5568', lineHeight:1.55, marginTop:'12px'}}>2000–2025，支持时间轴连续回放看趋势</Text>
+    </Box>
+    <Box style={{flex:1, background:'#F0F5FC', border:'1px solid #B9CCE8', borderRadius:'12px', padding:'24px', flexDirection:'column', justifyContent:'space-between'}}>
+      <Text style={{fontSize:'15px', color:'#4A5568', letterSpacing:'1px'}}>核心指标</Text>
+      <Text style={{fontSize:'80px', fontWeight:'bold', color:'#1E4FA8', lineHeight:1, marginTop:'10px'}}>10<span style={{fontSize:'26px', color:'#4A5568'}}> 项</span></Text>
+      <Text style={{fontSize:'16px', color:'#4A5568', lineHeight:1.55, marginTop:'12px'}}>GDP、人口、人均、寿命、年龄结构、城镇化与三次产业</Text>
+    </Box>
+  </Box>
+
+  <Box style={{flexDirection:'row', alignItems:'center', gap:'16px', marginTop:'22px'}}>
+    <Box style={{width:'120px', height:'44px', background:'#FFC107', borderRadius:'6px', justifyContent:'center', alignItems:'center'}}>
+      <Text style={{fontSize:'17px', fontWeight:'bold', color:'#412402'}}>核心价值</Text>
+    </Box>
+    <Text style={{fontSize:'18px', color:'#1A2230', flex:1}}>把"看数据"从翻表格，变成转动一颗地球——降低公众理解宏观经济数据的门槛。</Text>
+  </Box>
+</Slide>

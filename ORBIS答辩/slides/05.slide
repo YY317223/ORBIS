@@ -1,0 +1,49 @@
+<Slide style={{width:'1280px', height:'720px', padding:'56px 60px 44px 60px', background:'#FFFFFF', position:'relative'}}>
+  <Box style={{position:'absolute', top:0, left:0, width:'1280px', height:'6px', background:'#1E4FA8'}} />
+
+  <Box style={{flexDirection:'row', alignItems:'center', gap:'14px'}}>
+    <Box style={{width:'34px', height:'34px', background:'#1E4FA8', borderRadius:'6px', justifyContent:'center', alignItems:'center'}}>
+      <Text style={{fontSize:'16px', fontWeight:'bold', color:'#FFFFFF'}}>04</Text>
+    </Box>
+    <Text style={{fontSize:'34px', fontWeight:'bold', color:'#0E3F8C'}}>三层优化，让 3D 地球在弱设备上也不卡</Text>
+  </Box>
+  <Box style={{width:'1160px', height:'1px', background:'#D6DCE5', marginTop:'14px'}} />
+
+  <Box style={{flexDirection:'row', alignItems:'stretch', gap:'20px', marginTop:'20px'}}>
+    <Box style={{width:'260px', background:'#0E3F8C', borderRadius:'12px', padding:'22px', flexDirection:'column', justifyContent:'center'}}>
+      <Text style={{fontSize:'96px', fontWeight:'bold', color:'#FFFFFF', lineHeight:1}}>1/4</Text>
+      <Text style={{fontSize:'17px', color:'#FFC107', fontWeight:'bold', marginTop:'8px'}}>拖动时像素量</Text>
+      <Text style={{fontSize:'16px', color:'#B9CCE8', lineHeight:1.6, marginTop:'10px'}}>这是弱设备能跟手的关键</Text>
+    </Box>
+    <Box style={{flex:1, flexDirection:'column', gap:'14px'}}>
+      <Box style={{flexDirection:'row', alignItems:'center', gap:'16px', background:'#F7F9FC', border:'1px solid #D6DCE5', borderRadius:'10px', padding:'14px 18px', flex:1}}>
+        <Text style={{fontSize:'32px', fontWeight:'bold', color:'#1E4FA8', width:'46px'}}>01</Text>
+        <Box style={{flexDirection:'column'}}>
+          <Text style={{fontSize:'20px', fontWeight:'bold', color:'#0E3F8C'}}>脏标记停渲</Text>
+          <Text style={{fontSize:'16px', color:'#1A2230', lineHeight:1.55, marginTop:'2px'}}>画面不变就不重绘，静止时 GPU 彻底空闲</Text>
+        </Box>
+      </Box>
+      <Box style={{flexDirection:'row', alignItems:'center', gap:'16px', background:'#F7F9FC', border:'1px solid #D6DCE5', borderRadius:'10px', padding:'14px 18px', flex:1}}>
+        <Text style={{fontSize:'32px', fontWeight:'bold', color:'#1E4FA8', width:'46px'}}>02</Text>
+        <Box style={{flexDirection:'column'}}>
+          <Text style={{fontSize:'20px', fontWeight:'bold', color:'#0E3F8C'}}>动态分辨率</Text>
+          <Text style={{fontSize:'16px', color:'#1A2230', lineHeight:1.55, marginTop:'2px'}}>拖动降采样保跟手，松手补两帧高清</Text>
+        </Box>
+      </Box>
+      <Box style={{flexDirection:'row', alignItems:'center', gap:'16px', background:'#F7F9FC', border:'1px solid #D6DCE5', borderRadius:'10px', padding:'14px 18px', flex:1}}>
+        <Text style={{fontSize:'32px', fontWeight:'bold', color:'#1E4FA8', width:'46px'}}>03</Text>
+        <Box style={{flexDirection:'column'}}>
+          <Text style={{fontSize:'20px', fontWeight:'bold', color:'#0E3F8C'}}>流畅模式</Text>
+          <Text style={{fontSize:'16px', color:'#1A2230', lineHeight:1.55, marginTop:'2px'}}>常驻低采样并隐藏云层，取舍交给用户</Text>
+        </Box>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{flexDirection:'row', alignItems:'center', gap:'16px', background:'#F0F5FC', border:'1px solid #B9CCE8', borderRadius:'8px', padding:'14px 22px', marginTop:'22px'}}>
+    <Box style={{width:'8px', height:'44px', background:'#D9534F', borderRadius:'4px'}} />
+    <Text style={{fontSize:'18px', color:'#1A2230', lineHeight:1.6}}>
+      <span style={{fontWeight:'bold', color:'#0E3F8C'}}>实测</span>：软件渲染 7801ms、独立显卡 907ms，相差 8.6 倍——不降采样，弱设备根本拖不动。
+    </Text>
+  </Box>
+</Slide>

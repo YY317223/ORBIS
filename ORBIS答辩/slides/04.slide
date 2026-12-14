@@ -1,0 +1,59 @@
+<Slide style={{width:'1280px', height:'720px', padding:'56px 60px 44px 60px', background:'#FFFFFF', position:'relative'}}>
+  <Box style={{position:'absolute', top:0, left:0, width:'1280px', height:'6px', background:'#1E4FA8'}} />
+
+  <Box style={{flexDirection:'row', alignItems:'center', gap:'14px'}}>
+    <Box style={{width:'34px', height:'34px', background:'#1E4FA8', borderRadius:'6px', justifyContent:'center', alignItems:'center'}}>
+      <Text style={{fontSize:'16px', fontWeight:'bold', color:'#FFFFFF'}}>03</Text>
+    </Box>
+    <Text style={{fontSize:'34px', fontWeight:'bold', color:'#0E3F8C'}}>单文件零依赖：把整个应用打进一个 HTML</Text>
+  </Box>
+  <Box style={{width:'1160px', height:'1px', background:'#D6DCE5', marginTop:'14px'}} />
+
+  <Box style={{flexDirection:'row', alignItems:'stretch', gap:'12px', marginTop:'26px'}}>
+    <Box style={{flex:1, background:'#F7F9FC', border:'1px solid #D6DCE5', borderRadius:'12px', padding:'18px', flexDirection:'column'}}>
+      <Text style={{fontSize:'13px', color:'#FFFFFF', background:'#5A6B85', padding:'2px 9px', borderRadius:'4px', alignSelf:'flex-start'}}>输入</Text>
+      <Text style={{fontSize:'17px', color:'#1A2230', lineHeight:1.9, marginTop:'12px'}}>
+        手写模板 3300 行<br />three.js 引擎<br />4 张地球贴图<br />26 年指标数据
+      </Text>
+    </Box>
+    <Box style={{width:'30px', justifyContent:'center', alignItems:'center'}}>
+      <Text style={{fontSize:'24px', color:'#3D7BD9'}}>→</Text>
+    </Box>
+    <Box style={{flex:1, background:'#E8EFF8', border:'1px solid #B9CCE8', borderRadius:'12px', padding:'18px', flexDirection:'column'}}>
+      <Text style={{fontSize:'13px', color:'#FFFFFF', background:'#3D7BD9', padding:'2px 9px', borderRadius:'4px', alignSelf:'flex-start'}}>构建脚本</Text>
+      <Text style={{fontSize:'17px', color:'#1A2230', lineHeight:1.9, marginTop:'12px'}}>
+        贴图转 base64<br />替换 6 个占位符<br />内联引擎与数据<br />成品写入磁盘
+      </Text>
+    </Box>
+    <Box style={{width:'30px', justifyContent:'center', alignItems:'center'}}>
+      <Text style={{fontSize:'24px', color:'#3D7BD9'}}>→</Text>
+    </Box>
+    <Box style={{flex:1.1, background:'#0E3F8C', borderRadius:'12px', padding:'18px', flexDirection:'column'}}>
+      <Text style={{fontSize:'13px', color:'#0E3F8C', background:'#FFC107', padding:'2px 9px', borderRadius:'4px', alignSelf:'flex-start', fontWeight:'bold'}}>交付成品</Text>
+      <Text style={{fontSize:'17px', color:'#FFFFFF', lineHeight:1.9, marginTop:'12px'}}>
+        orbis.html<br />5.6MB 单文件<br />双击离线运行<br />零外部请求
+      </Text>
+    </Box>
+  </Box>
+
+  <Box style={{flexDirection:'row', gap:'20px', marginTop:'26px'}}>
+    <Box style={{flex:1, flexDirection:'column'}}>
+      <Box style={{flexDirection:'row', alignItems:'center', gap:'10px'}}>
+        <Box style={{width:'6px', height:'22px', background:'#1E4FA8', borderRadius:'3px'}} />
+        <Text style={{fontSize:'21px', fontWeight:'bold', color:'#0E3F8C'}}>为什么这样做</Text>
+      </Box>
+      <Text style={{fontSize:'17px', color:'#1A2230', lineHeight:1.8, marginTop:'10px'}}>
+        交付要求是"双击就能用"，不依赖服务器、不装环境。整个应用一个文件，拷给谁都能打开，答辩现场也不怕断网。
+      </Text>
+    </Box>
+    <Box style={{flex:1, flexDirection:'column'}}>
+      <Box style={{flexDirection:'row', alignItems:'center', gap:'10px'}}>
+        <Box style={{width:'6px', height:'22px', background:'#1E4FA8', borderRadius:'3px'}} />
+        <Text style={{fontSize:'21px', fontWeight:'bold', color:'#0E3F8C'}}>代价与对策</Text>
+      </Box>
+      <Text style={{fontSize:'17px', color:'#1A2230', lineHeight:1.8, marginTop:'10px'}}>
+        单文件体积大。对策：8K 贴图降 4K；服务端 gzip 压到 2.52MB，配 ETag 与 304 缓存，二次访问几乎不下载。
+      </Text>
+    </Box>
+  </Box>
+</Slide>

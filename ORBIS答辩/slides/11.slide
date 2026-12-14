@@ -1,0 +1,22 @@
+<Slide style={{width:'1280px', height:'720px', padding:'0', background:'#0E3F8C', position:'relative', overflow:'hidden'}}>
+  <Box style={{position:'absolute', top:0, left:0, width:'1280px', height:'8px', background:'#FFC107'}} />
+
+  <Box style={{position:'absolute', right:'-110px', bottom:'-130px', width:'520px', height:'520px'}}>
+    <svg width={520} height={520} viewBox='0 0 520 520'>
+      <circle cx='260' cy='260' r='232' fill='none' stroke='#1E4FA8' strokeWidth='34' />
+      <circle cx='260' cy='260' r='232' fill='none' stroke='#3D7BD9' strokeWidth='1.5' opacity='0.6' />
+      <ellipse cx='260' cy='260' rx='300' ry='116' fill='none' stroke='#FFC107' strokeWidth='2' opacity='0.55' transform='rotate(-22 260 260)' />
+      <circle cx='260' cy='260' r='120' fill='none' stroke='#3D7BD9' strokeWidth='1' opacity='0.4' />
+    </svg>
+  </Box>
+
+  <Box style={{position:'absolute', left:'90px', top:'250px', flexDirection:'column'}}>
+    <Text style={{fontSize:'14px', color:'#8FB0DE', letterSpacing:'4px', marginBottom:'18px'}}>THANK YOU FOR LISTENING</Text>
+    <Text style={{fontSize:'58px', fontWeight:'bold', color:'#FFFFFF', letterSpacing:'2px'}}>谢谢，请评委指正</Text>
+    <Box style={{width:'100px', height:'4px', background:'#FFC107', margin:'26px 0'}} />
+    <Text style={{fontSize:'20px', color:'#B9CCE8', lineHeight:1.8}}>
+      ORBIS · 从太空看地球<br />
+      纯前端单文件交付 · 纯标准库后端 · 21 项自动化测试通过
+    </Text>
+  </Box>
+</Slide>

@@ -1,0 +1,54 @@
+<Slide style={{width:'1280px', height:'720px', padding:'56px 60px 44px 60px', background:'#FFFFFF', position:'relative'}}>
+  <Box style={{position:'absolute', top:0, left:0, width:'1280px', height:'6px', background:'#1E4FA8'}} />
+
+  <Box style={{flexDirection:'row', alignItems:'center', gap:'14px'}}>
+    <Box style={{width:'34px', height:'34px', background:'#1E4FA8', borderRadius:'6px', justifyContent:'center', alignItems:'center'}}>
+      <Text style={{fontSize:'16px', fontWeight:'bold', color:'#FFFFFF'}}>08</Text>
+    </Box>
+    <Text style={{fontSize:'34px', fontWeight:'bold', color:'#0E3F8C'}}>21 条自动化测试全部通过，且真的抓到过问题</Text>
+  </Box>
+  <Box style={{width:'1160px', height:'1px', background:'#D6DCE5', marginTop:'14px'}} />
+
+  <Box style={{flexDirection:'row', gap:'26px', marginTop:'20px'}}>
+    <Box style={{width:'330px', background:'#0E3F8C', borderRadius:'12px', padding:'26px', flexDirection:'column', justifyContent:'center'}}>
+      <Text style={{fontSize:'88px', fontWeight:'bold', color:'#FFFFFF', lineHeight:1}}>100%</Text>
+      <Text style={{fontSize:'18px', color:'#FFC107', fontWeight:'bold', marginTop:'8px'}}>21 条用例全部通过</Text>
+      <Text style={{fontSize:'15px', color:'#B9CCE8', lineHeight:1.7, marginTop:'12px'}}>unittest + urllib 编写，零第三方测试框架；本地与线上双环境验证。</Text>
+    </Box>
+
+    <Box style={{flex:1, flexDirection:'column'}}>
+      <Table
+        style={{width:'100%', height:'300px'}}
+        defaultTextStyle={{fontSize:'16px', textAlign:'center', color:'#1A2230'}}
+        defaultCellStyle={{
+          border: {
+            left: { width: 1, color: '#D6DCE5' },
+            right: { width: 1, color: '#D6DCE5' },
+            top: { width: 1, color: '#D6DCE5' },
+            bottom: { width: 1, color: '#D6DCE5' },
+          },
+        }}
+        cells={[
+          [
+            { text: '测试分类', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+            { text: '用例', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+            { text: '通过', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+            { text: '覆盖重点', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+          ],
+          [ { text: '基础接口' }, { text: '4' }, { text: '4', textStyle: { color: '#1F7A45', bold: true } }, { text: '状态、规模、汇率、详情', textStyle: { textAlign: 'left' } } ],
+          [ { text: '预测接口' }, { text: '6' }, { text: '6', textStyle: { color: '#1F7A45', bold: true } }, { text: '结构、非法国家、收入边界', textStyle: { textAlign: 'left' } } ],
+          [ { text: '鉴权边界' }, { text: '3' }, { text: '3', textStyle: { color: '#1F7A45', bold: true } }, { text: '未登录拦截、密码校验', textStyle: { textAlign: 'left' } } ],
+          [ { text: '数据完整性' }, { text: '4' }, { text: '4', textStyle: { color: '#1F7A45', bold: true } }, { text: '数组对齐、已知事实', textStyle: { textAlign: 'left' } } ],
+          [ { text: '审核流程' }, { text: '4' }, { text: '4', textStyle: { color: '#1F7A45', bold: true } }, { text: '创建、驳回、重复发布', textStyle: { textAlign: 'left' } } ],
+        ]}
+      />
+    </Box>
+  </Box>
+
+  <Box style={{flexDirection:'row', alignItems:'center', gap:'16px', background:'#F0F5FC', border:'1px solid #B9CCE8', borderRadius:'8px', padding:'14px 22px', marginTop:'18px'}}>
+    <Box style={{width:'8px', height:'48px', background:'#D9534F', borderRadius:'4px'}} />
+    <Text style={{fontSize:'17px', color:'#1A2230', lineHeight:1.6}}>
+      <span style={{fontWeight:'bold', color:'#0E3F8C'}}>测试驱动修复</span>：写契约测试时发现"城镇化与产业"漏了可信度字段，与其他预测项不一致；据此修复后端并回归通过——测试不只是走过场。
+    </Text>
+  </Box>
+</Slide>

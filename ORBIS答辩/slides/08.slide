@@ -1,0 +1,66 @@
+<Slide style={{width:'1280px', height:'720px', padding:'56px 60px 44px 60px', background:'#FFFFFF', position:'relative'}}>
+  <Box style={{position:'absolute', top:0, left:0, width:'1280px', height:'6px', background:'#1E4FA8'}} />
+
+  <Box style={{flexDirection:'row', alignItems:'center', gap:'14px'}}>
+    <Box style={{width:'34px', height:'34px', background:'#1E4FA8', borderRadius:'6px', justifyContent:'center', alignItems:'center'}}>
+      <Text style={{fontSize:'16px', fontWeight:'bold', color:'#FFFFFF'}}>07</Text>
+    </Box>
+    <Text style={{fontSize:'34px', fontWeight:'bold', color:'#0E3F8C'}}>趋势预测：给区间、标可信度，不冒充 AI</Text>
+  </Box>
+  <Box style={{width:'1160px', height:'1px', background:'#D6DCE5', marginTop:'14px'}} />
+
+  <Box style={{flexDirection:'row', gap:'28px', marginTop:'20px'}}>
+    <Box style={{flex:1, flexDirection:'column'}}>
+      <Box style={{flexDirection:'row', alignItems:'center', gap:'10px', background:'#E8EFF8', borderRadius:'6px', padding:'8px 14px'}}>
+        <Text style={{fontSize:'15px', color:'#FFFFFF', background:'#1E4FA8', padding:'2px 8px', borderRadius:'3px'}}>第一档</Text>
+        <Text style={{fontSize:'17px', fontWeight:'bold', color:'#0E3F8C'}}>趋势外推 · 可信度较高</Text>
+      </Box>
+      <Text style={{fontSize:'16px', color:'#1A2230', lineHeight:1.75, marginTop:'10px'}}>
+        人口峰值：近 12 年人口增量外推至归零，±3 年区间<br />
+        老龄化拐点：老年占比与少儿占比趋势线求交点，±2 年<br />
+        人均 GDP 收敛：近 10 年增速外推，算出达到高收入线的年份
+      </Text>
+      <Box style={{flexDirection:'row', alignItems:'center', gap:'10px', background:'#FFF3CD', borderRadius:'6px', padding:'8px 14px', marginTop:'14px'}}>
+        <Text style={{fontSize:'15px', color:'#412402', background:'#FFC107', padding:'2px 8px', borderRadius:'3px', fontWeight:'bold'}}>第二档</Text>
+        <Text style={{fontSize:'17px', fontWeight:'bold', color:'#412402'}}>参考性判断 · 设约束</Text>
+      </Box>
+      <Text style={{fontSize:'16px', color:'#1A2230', lineHeight:1.75, marginTop:'10px'}}>
+        异常预警：至少 16 年数据 + 偏离趋势 2σ + 相对幅度超 5%，三条件同时满足才报<br />
+        陷阱风险：四条件评分，高收入国家直接标"不适用"
+      </Text>
+    </Box>
+
+    <Box style={{flex:1, flexDirection:'column'}}>
+      <Text style={{fontSize:'15px', color:'#4A5568', marginBottom:'10px'}}>以中国为例的实测输出</Text>
+      <Table
+        style={{width:'100%', height:'320px'}}
+        defaultTextStyle={{fontSize:'16px', textAlign:'left', color:'#1A2230'}}
+        defaultCellStyle={{
+          border: {
+            left: { width: 1, color: '#D6DCE5' },
+            right: { width: 1, color: '#D6DCE5' },
+            top: { width: 1, color: '#D6DCE5' },
+            bottom: { width: 1, color: '#D6DCE5' },
+          },
+        }}
+        cells={[
+          [
+            { text: '预测项', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+            { text: '中国结果', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+          ],
+          [ { text: '人口峰值', textStyle: { bold: true, color: '#1E4FA8' } }, { text: '已进入下降（2022 年起）' } ],
+          [ { text: '老龄化拐点', textStyle: { bold: true, color: '#1E4FA8' } }, { text: '2026 年（2024–2028）', textStyle: { color: '#D9534F', bold: true } } ],
+          [ { text: '人均 GDP 达 2 万美元', textStyle: { bold: true, color: '#1E4FA8' } }, { text: '2031 年（2027–2035）' } ],
+          [ { text: '城镇化率', textStyle: { bold: true, color: '#1E4FA8' } }, { text: '66.3% → 10 年后约 73.5%' } ],
+        ]}
+      />
+    </Box>
+  </Box>
+
+  <Box style={{flexDirection:'row', alignItems:'center', gap:'16px', background:'#F0F5FC', border:'1px solid #B9CCE8', borderRadius:'8px', padding:'14px 22px', marginTop:'16px'}}>
+    <Box style={{width:'8px', height:'44px', background:'#1E4FA8', borderRadius:'4px'}} />
+    <Text style={{fontSize:'17px', color:'#1A2230', lineHeight:1.6}}>
+      最长外推 15 年，缺测过半不预测；每条结论带区间、可信度与免责声明——<span style={{fontWeight:'bold', color:'#0E3F8C'}}>宁可说"不确定"，也不给假精确</span>。
+    </Text>
+  </Box>
+</Slide>

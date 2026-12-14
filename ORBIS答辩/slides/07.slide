@@ -1,0 +1,66 @@
+<Slide style={{width:'1280px', height:'720px', padding:'56px 60px 44px 60px', background:'#FFFFFF', position:'relative'}}>
+  <Box style={{position:'absolute', top:0, left:0, width:'1280px', height:'6px', background:'#1E4FA8'}} />
+
+  <Box style={{flexDirection:'row', alignItems:'center', gap:'14px'}}>
+    <Box style={{width:'34px', height:'34px', background:'#1E4FA8', borderRadius:'6px', justifyContent:'center', alignItems:'center'}}>
+      <Text style={{fontSize:'16px', fontWeight:'bold', color:'#FFFFFF'}}>06</Text>
+    </Box>
+    <Text style={{fontSize:'34px', fontWeight:'bold', color:'#0E3F8C'}}>抓来的数据先审后用，发布出错还能回滚</Text>
+  </Box>
+  <Box style={{width:'1160px', height:'1px', background:'#D6DCE5', marginTop:'14px'}} />
+
+  <Box style={{flexDirection:'row', alignItems:'stretch', gap:'10px', marginTop:'26px'}}>
+    <Box style={{flex:1, background:'#F7F9FC', border:'1px solid #D6DCE5', borderRadius:'12px', padding:'18px', flexDirection:'column'}}>
+      <Box style={{width:'44px', height:'44px', background:'#E8EFF8', borderRadius:'22px', justifyContent:'center', alignItems:'center'}}>
+        <Text style={{fontSize:'18px', fontWeight:'bold', color:'#1E4FA8'}}>1</Text>
+      </Box>
+      <Text style={{fontSize:'20px', fontWeight:'bold', color:'#0E3F8C', marginTop:'12px'}}>抓取</Text>
+      <Text style={{fontSize:'16px', color:'#1A2230', lineHeight:1.7, marginTop:'6px'}}>从世行、汇率、贸易接口拉最新数据，先落成待审文件。</Text>
+    </Box>
+    <Box style={{width:'20px', justifyContent:'center', alignItems:'center'}}><Text style={{fontSize:'20px', color:'#3D7BD9'}}>→</Text></Box>
+    <Box style={{flex:1, background:'#F7F9FC', border:'1px solid #D6DCE5', borderRadius:'12px', padding:'18px', flexDirection:'column'}}>
+      <Box style={{width:'44px', height:'44px', background:'#E8EFF8', borderRadius:'22px', justifyContent:'center', alignItems:'center'}}>
+        <Text style={{fontSize:'18px', fontWeight:'bold', color:'#1E4FA8'}}>2</Text>
+      </Box>
+      <Text style={{fontSize:'20px', fontWeight:'bold', color:'#0E3F8C', marginTop:'12px'}}>暂存</Text>
+      <Text style={{fontSize:'16px', color:'#1A2230', lineHeight:1.7, marginTop:'6px'}}>只进暂存区，绝不碰正式数据，线上始终是已审版本。</Text>
+    </Box>
+    <Box style={{width:'20px', justifyContent:'center', alignItems:'center'}}><Text style={{fontSize:'20px', color:'#3D7BD9'}}>→</Text></Box>
+    <Box style={{flex:1.1, background:'#E8EFF8', border:'1px solid #B9CCE8', borderRadius:'12px', padding:'18px', flexDirection:'column'}}>
+      <Box style={{width:'44px', height:'44px', background:'#3D7BD9', borderRadius:'22px', justifyContent:'center', alignItems:'center'}}>
+        <Text style={{fontSize:'18px', fontWeight:'bold', color:'#FFFFFF'}}>3</Text>
+      </Box>
+      <Text style={{fontSize:'20px', fontWeight:'bold', color:'#0E3F8C', marginTop:'12px'}}>人工检查</Text>
+      <Text style={{fontSize:'16px', color:'#1A2230', lineHeight:1.7, marginTop:'6px'}}>审核页给出摘要、逐字段差异与预览，一眼看出哪国哪项变了。</Text>
+    </Box>
+    <Box style={{width:'20px', justifyContent:'center', alignItems:'center'}}><Text style={{fontSize:'20px', color:'#3D7BD9'}}>→</Text></Box>
+    <Box style={{flex:1, background:'#0E3F8C', borderRadius:'12px', padding:'18px', flexDirection:'column'}}>
+      <Box style={{width:'44px', height:'44px', background:'#FFC107', borderRadius:'22px', justifyContent:'center', alignItems:'center'}}>
+        <Text style={{fontSize:'18px', fontWeight:'bold', color:'#0E3F8C'}}>4</Text>
+      </Box>
+      <Text style={{fontSize:'20px', fontWeight:'bold', color:'#FFFFFF', marginTop:'12px'}}>发布</Text>
+      <Text style={{fontSize:'16px', color:'#B9CCE8', lineHeight:1.7, marginTop:'6px'}}>发布前自动备份，写失败即回滚；驳回清空暂存并留审计。</Text>
+    </Box>
+  </Box>
+
+  <Box style={{flexDirection:'row', gap:'20px', marginTop:'26px'}}>
+    <Box style={{flex:1, flexDirection:'column'}}>
+      <Box style={{flexDirection:'row', alignItems:'center', gap:'10px'}}>
+        <Box style={{width:'6px', height:'22px', background:'#1E4FA8', borderRadius:'3px'}} />
+        <Text style={{fontSize:'21px', fontWeight:'bold', color:'#0E3F8C'}}>两条更新路径</Text>
+      </Box>
+      <Text style={{fontSize:'17px', color:'#1A2230', lineHeight:1.75, marginTop:'8px'}}>
+        月度全量自动发布、无需审核；实时与按需抓取必须走人工审核，防止异常数据直接上线。
+      </Text>
+    </Box>
+    <Box style={{flex:1, flexDirection:'column'}}>
+      <Box style={{flexDirection:'row', alignItems:'center', gap:'10px'}}>
+        <Box style={{width:'6px', height:'22px', background:'#1E4FA8', borderRadius:'3px'}} />
+        <Text style={{fontSize:'21px', fontWeight:'bold', color:'#0E3F8C'}}>防错设计</Text>
+      </Box>
+      <Text style={{fontSize:'17px', color:'#1A2230', lineHeight:1.75, marginTop:'8px'}}>
+        已发布批次禁止重复发布；发布目标走白名单杜绝路径穿越；每批次独立目录互不干扰。
+      </Text>
+    </Box>
+  </Box>
+</Slide>

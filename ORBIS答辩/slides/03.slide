@@ -1,0 +1,59 @@
+<Slide style={{width:'1280px', height:'720px', padding:'56px 60px 44px 60px', background:'#FFFFFF', position:'relative'}}>
+  <Box style={{position:'absolute', top:0, left:0, width:'1280px', height:'6px', background:'#1E4FA8'}} />
+
+  <Box style={{flexDirection:'row', alignItems:'center', gap:'14px'}}>
+    <Box style={{width:'34px', height:'34px', background:'#1E4FA8', borderRadius:'6px', justifyContent:'center', alignItems:'center'}}>
+      <Text style={{fontSize:'16px', fontWeight:'bold', color:'#FFFFFF'}}>02</Text>
+    </Box>
+    <Text style={{fontSize:'34px', fontWeight:'bold', color:'#0E3F8C'}}>数据从哪来，怎么到用户眼前</Text>
+  </Box>
+  <Box style={{width:'1160px', height:'1px', background:'#D6DCE5', marginTop:'14px'}} />
+
+  <Box style={{flexDirection:'row', alignItems:'stretch', gap:'12px', marginTop:'26px'}}>
+    <Box style={{flex:1, background:'#F7F9FC', border:'1px solid #D6DCE5', borderRadius:'12px', padding:'20px', flexDirection:'column'}}>
+      <Text style={{fontSize:'13px', color:'#FFFFFF', background:'#3D7BD9', padding:'3px 10px', borderRadius:'4px', alignSelf:'flex-start'}}>数据源</Text>
+      <Text style={{fontSize:'19px', fontWeight:'bold', color:'#0E3F8C', marginTop:'14px'}}>世界银行 WDI</Text>
+      <Text style={{fontSize:'16px', color:'#4A5568', marginTop:'2px'}}>10 项发展指标</Text>
+      <Text style={{fontSize:'19px', fontWeight:'bold', color:'#0E3F8C', marginTop:'12px'}}>Frankfurter</Text>
+      <Text style={{fontSize:'16px', color:'#4A5568', marginTop:'2px'}}>148 个币种汇率</Text>
+      <Text style={{fontSize:'19px', fontWeight:'bold', color:'#0E3F8C', marginTop:'12px'}}>UN Comtrade</Text>
+      <Text style={{fontSize:'16px', color:'#4A5568', marginTop:'2px'}}>进出口贸易</Text>
+    </Box>
+
+    <Box style={{width:'34px', justifyContent:'center', alignItems:'center'}}>
+      <Box style={{width:'34px', height:'34px', background:'#E8EFF8', borderRadius:'17px', justifyContent:'center', alignItems:'center'}}>
+        <Text style={{fontSize:'18px', color:'#1E4FA8'}}>→</Text>
+      </Box>
+    </Box>
+
+    <Box style={{flex:1.4, background:'#0E3F8C', borderRadius:'12px', padding:'20px', flexDirection:'column'}}>
+      <Text style={{fontSize:'13px', color:'#0E3F8C', background:'#FFC107', padding:'3px 10px', borderRadius:'4px', alignSelf:'flex-start', fontWeight:'bold'}}>后端 · 纯标准库</Text>
+      <Text style={{fontSize:'17px', color:'#FFFFFF', lineHeight:1.85, marginTop:'14px'}}>
+        <span style={{fontWeight:'bold', color:'#FFC107'}}>抓取</span>　世行 / 汇率 / 贸易<br />
+        <span style={{fontWeight:'bold', color:'#FFC107'}}>审核</span>　暂存区 → 人工检查 → 发布<br />
+        <span style={{fontWeight:'bold', color:'#FFC107'}}>重建</span>　合并数据 → 重打包页面
+      </Text>
+    </Box>
+
+    <Box style={{width:'34px', justifyContent:'center', alignItems:'center'}}>
+      <Box style={{width:'34px', height:'34px', background:'#E8EFF8', borderRadius:'17px', justifyContent:'center', alignItems:'center'}}>
+        <Text style={{fontSize:'18px', color:'#1E4FA8'}}>→</Text>
+      </Box>
+    </Box>
+
+    <Box style={{flex:1, background:'#F7F9FC', border:'1px solid #D6DCE5', borderRadius:'12px', padding:'20px', flexDirection:'column'}}>
+      <Text style={{fontSize:'13px', color:'#FFFFFF', background:'#3D7BD9', padding:'3px 10px', borderRadius:'4px', alignSelf:'flex-start'}}>前端 · 单文件</Text>
+      <Text style={{fontSize:'19px', fontWeight:'bold', color:'#0E3F8C', marginTop:'14px'}}>orbis.html</Text>
+      <Text style={{fontSize:'16px', color:'#4A5568', marginTop:'2px'}}>5.6MB 离线可跑</Text>
+      <Text style={{fontSize:'19px', fontWeight:'bold', color:'#0E3F8C', marginTop:'12px'}}>3D 地球 · 洞察台</Text>
+      <Text style={{fontSize:'16px', color:'#4A5568', marginTop:'2px'}}>预测 · 订阅 · 登录</Text>
+    </Box>
+  </Box>
+
+  <Box style={{flexDirection:'row', alignItems:'center', gap:'16px', background:'#F0F5FC', border:'1px solid #B9CCE8', borderRadius:'8px', padding:'16px 22px', marginTop:'26px'}}>
+    <Box style={{width:'8px', height:'52px', background:'#1E4FA8', borderRadius:'4px'}} />
+    <Text style={{fontSize:'18px', color:'#1A2230', lineHeight:1.6}}>
+      <span style={{fontWeight:'bold', color:'#0E3F8C'}}>关键设计</span>：两条更新路径——月度自动直接发布，实时按需进暂存人工审核；前后端靠"上一级目录"约定联动，无需改任何路径。
+    </Text>
+  </Box>
+</Slide>
