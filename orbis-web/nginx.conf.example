@@ -1,0 +1,75 @@
+# ORBIS 前端部署示例（nginx）
+#
+# 前后端分离后：
+#   - 前端：本工程 dist/ 由 nginx 直接托管
+#   - 后端：Spring Boot 只提供 /api（默认 8081），由 nginx 反代
+#
+# 同源部署意味着 Cookie（orbis_sid / orbis_admin，SameSite=Lax）无需任何改动。
+# 若将来前端改用独立域名，则必须：Cookie 加 Secure、SameSite=None、全站 HTTPS。
+
+server {
+    listen 80;
+    server_name _;
+
+    # 指向 npm run build 产出的 dist 目录
+    root /var/www/orbis/dist;
+    index index.html;
+
+    # gzip 由 nginx 负责（原来在后端 app 里做）
+    gzip on;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+
+    # ---------- API 反代 ----------
+    location /api/ {
+        proxy_pass http://127.0.0.1:8081;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # 数据抓取/报告生成可能较慢
+        proxy_read_timeout 120s;
+    }
+
+    # ---------- 页面短路由（原来由后端 WebConfig 转发，现交给 nginx） ----------
+    location = /login { return 302 /auth.html; }
+    location = /auth  { return 302 /auth.html; }
+    location = /admin { return 302 /admin.html; }
+    location = /atlas { return 302 /atlas.html; }
+    location = /earth { return 302 /earth.html; }
+
+    # ---------- 缓存策略 ----------
+    # Vite 产物带 hash：可长缓存
+    location /web/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    # 静态图片 / 字体
+    location /assets/ {
+        expires 30d;
+        add_header Cache-Control "public";
+        try_files $uri =404;
+    }
+
+    # HTML 不缓存，保证发版即生效
+    location ~* \.html$ {
+        expires -1;
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
+    # data.js 会被页面内联加载，允许中等缓存
+    location = /data.js {
+        expires 1h;
+        add_header Cache-Control "public";
+    }
+
+    # ---------- 兜底 ----------
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

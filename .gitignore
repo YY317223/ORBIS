@@ -17,8 +17,10 @@ __pycache__/
 orbis-server/target/
 *.class
 *.log
-orbis-server/frontend/node_modules/
-orbis-server/frontend/dist/
+
+# 前端依赖与构建产物（dist 由 nginx 托管，不入仓库）
+orbis-web/node_modules/
+orbis-web/dist/
 
 # 前端验收截图与临时 profile
 orbis-server/_shots/

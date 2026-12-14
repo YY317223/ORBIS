@@ -2,28 +2,19 @@ package com.orbis.config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Web 层配置：
- * 1) 页面短路由 —— 对齐原 Python 版的 /admin、/atlas、/login、/auth；
- * 2) CORS —— 前端若单独起服务（如 VSCode Live Server）也能带 Cookie 调接口。
+ * Web 层配置：仅保留 CORS，且只用于本地开发。
  *
- * <p>静态资源本身由 Spring Boot 的 static 目录自动托管，无需额外映射。</p>
+ * <p>前后端已分离：页面由 nginx 托管、/api 反代到本服务，生产环境同源，不需要 CORS。
+ * 这里放行 localhost 是为了本地用 Vite（5173）直连后端（8081）调试时仍能带 Cookie。</p>
+ *
+ * <p>页面短路由（/admin、/atlas、/login、/auth）已交给 nginx 处理，
+ * 后端不再 forward 到 html。</p>
  */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
-
-    @Override
-    public void addViewControllers(ViewControllerRegistry registry) {
-        registry.addViewController("/admin").setViewName("forward:/admin.html");
-        registry.addViewController("/admin/").setViewName("forward:/admin.html");
-        registry.addViewController("/atlas").setViewName("forward:/atlas.html");
-        // 登录与注册是同一页面（tabs 切换），/login 与 /auth 都指向 auth.html
-        registry.addViewController("/login").setViewName("forward:/auth.html");
-        registry.addViewController("/auth").setViewName("forward:/auth.html");
-    }
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {

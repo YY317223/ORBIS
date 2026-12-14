@@ -17,8 +17,9 @@ spring:
     default-property-inclusion: non_null
   web:
     resources:
-      # 前端页面由 static 目录托管，/ 自动指向 index.html
-      static-locations: classpath:/static/
+      # 前后端分离：后端不再托管前端页面与静态资源。
+      # 前端 dist 由 nginx 托管，/api 反代到本服务；开发期由 Vite 代理。
+      add-mappings: false
 
 mybatis-plus:
   configuration:
