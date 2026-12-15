@@ -1,0 +1,28 @@
+# IDE 与工具配置（非项目文件）
+.idea/
+.workbuddy/
+
+# Python 编译缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# 运行数据与真实凭据（不入仓库）
+*.db
+server/config.json
+server/data/
+**/data/admin.json
+**/data/trade_cache/
+**/data/backups/
+**/data/staging/
+*.log
+
+# 本地备份文件
+*.bak
+*.bak-*
+*.bak.*
+*.pre-atlas
+
+# 系统文件
+.DS_Store
+Thumbs.db

@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ORBIS 技术版提词</title><style>
+ :root{--gold:#C9A55D;--ink:#F2EEE6;--dim:#8A8F96;--cue:#6FB0D8}
+ *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+ html,body{margin:0;background:#0B0D10;color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+ #top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:8px;
+   padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));
+   background:rgba(11,13,16,.94);backdrop-filter:blur(12px);border-bottom:1px solid #1D2228}
+ #top .t{font-size:12px;letter-spacing:.14em;color:var(--dim)}
+ #top .sp{flex:1}
+ #top button{background:#171B21;border:1px solid #2A3138;color:#DDE3EA;font:inherit;font-size:12px;
+   padding:7px 10px;border-radius:9px;cursor:pointer}
+ #top button.on{border-color:var(--gold);color:var(--gold)}
+ #speed{width:70px;display:none}#top.show-speed #speed{display:block}
+ #body{padding:72px 18px 50vh;max-width:780px;margin:0 auto}
+ .nav{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+ .nav a{flex:1 1 auto;text-align:center;text-decoration:none;font-size:11px;color:#9FB4C6;
+   background:#141A21;border:1px solid #232B34;border-radius:7px;padding:6px 4px}
+ .sec{margin:28px 0 2px;padding-top:12px;border-top:1px solid #1E242B}
+ .sec .t{font-size:12px;letter-spacing:.18em;color:var(--gold)}
+ .sec .scr{display:block;margin-top:5px;font-size:12px;color:#7E8B98;line-height:1.5}
+ .line{margin:13px 0 0}
+ .cue{display:inline-block;font-size:12px;color:var(--cue);background:rgba(111,176,216,.1);
+   border:1px solid rgba(111,176,216,.28);border-radius:5px;padding:2px 7px;margin-bottom:5px}
+ p{font-size:var(--fs,20px);line-height:1.78;margin:0}
+ #hint{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+   text-align:center;font-size:11px;color:#5C646D;background:linear-gradient(transparent,#0B0D10 55%)}
+ #bar{position:fixed;left:0;top:0;height:2px;background:var(--gold);width:0;z-index:11}
+</style></head><body><div id="bar"></div><div id="top"><span class="t">ORBIS 技术版</span><span class="sp"></span><button id="f-">A−</button><button id="f+">A+</button><input id="speed" type="range" min="1" max="10" value="5"><button id="go">▶ 自动</button></div><div id="body"><div class="nav"><a href="#t1">T1</a><a href="#t2">T2</a><a href="#t3">T3</a><a href="#t4">T4</a><a href="#t5">T5</a><a href="#t6">T6</a><a href="#t7">T7</a><a href="#t8">T8</a><a href="#t9">T9</a><a href="#t10">T10</a><a href="#t11">T11</a></div><div class="sec" id="t1"><span class="t">0:00　架构总览</span><span class="scr">屏幕：首页 · 地球自转，鼠标不动</span></div><div class="line"><span class="cue">▸ 画面｜主界面</span><p>ORBIS 采用单文件前端加轻量后端的两层架构。前端是一个 6.8 兆的 HTML，内联三维引擎、矢量边界与统计数据。</p></div><div class="line"><span class="cue">▸ 鼠标不动</span><p>后端是 Python 标准库实现的 HTTP 服务，负责抓取、审核发布与订阅投递；两者通过 JSON 接口通信，静态资源由 nginx 直出。</p></div><div class="sec" id="t2"><span class="t">0:30　数据层</span><span class="scr">屏幕：首页 · 指左下角数据来源</span></div><div class="line"><span class="cue">▸ 指数据源行</span><p>统计数据以年份数组内联，每个国家一条记录，索引对应 2000 到 2025 年，共 217 个国家与地区。</p></div><div class="line"><span class="cue">▸ 鼠标回到地球</span><p>前端不做运行时查询，直接把数组读进内存，首屏没有网络依赖。</p></div><div class="line"><span class="cue">▸ 指底部更新时间</span><p>抓取侧由调度器每 12 小时轮询世行接口，结果先落 JSON 与 SQLite，再做版本比对与增量合并。</p></div><div class="sec" id="t3"><span class="t">1:05　三维渲染层</span><span class="scr">屏幕：首页 · 拖拽地球、滚轮缩放</span></div><div class="line"><span class="cue">▸ 拖拽地球转半圈</span><p>三维层用 three.js 的 WebGLRenderer，场景包含地球网格、云层、星空与大气。</p></div><div class="line"><span class="cue">▸ 滚轮放大观察边缘</span><p>材质是自定义 ShaderMaterial，其中大气层用菲涅尔近似，边缘随视角增亮；纹理为 NASA 地表与云层贴图，经 CanvasTexture 与 Float32 属性上传。</p></div><div class="line"><span class="cue">▸ 慢速拖拽两下</span><p>相机为透视投影，开启 setPixelRatio 适配高分屏，渲染循环基于 requestAnimationFrame。</p></div><div class="sec" id="t4"><span class="t">1:50　矢量叠加层</span><span class="scr">屏幕：首页 · 缩放到国家边界</span></div><div class="line"><span class="cue">▸ 放大到边界清晰</span><p>国家边界是 Natural Earth 的 1:10m 矢量。每一帧把经纬度转成单位球坐标，乘相机矩阵得到屏幕坐标，再交给二维画布绘制。</p></div><div class="line"><span class="cue">▸ 拖到地球背面再拖回</span><p>绘制前做两级剔除：背面用视线与法线的点积判断，路径剔除用屏幕包围盒裁剪，因此放大到国家级仍然流畅。</p></div><div class="sec" id="t5"><span class="t">2:25　拾取与相机</span><span class="scr">屏幕：首页 · 点击国家进入视图</span></div><div class="line"><span class="cue">▸ 点击一个国家</span><p>点击拾取用 Raycaster 与包围体求交，再回到多边形判定，避免纯像素判断的误差。</p></div><div class="line"><span class="cue">▸ 返回地球</span><p>相机过渡用四元数球面插值，镜头沿大圆路径移动，而不是直接跳转。</p></div><div class="sec" id="t6"><span class="t">2:55　图表渲染与缩放</span><span class="scr">屏幕：加入中国、日本 → 对比卡 → 滚轮缩放</span></div><div class="line"><span class="cue">▸ 加入中国、日本</span><p>图表层是 Canvas 2D 逐帧绘制，坐标变换自己实现，刻度按 nice number 算法生成。</p></div><div class="line"><span class="cue">▸ 滚轮放大时间轴，双击复位</span><p>缩放以光标位置为锚点：先反解光标对应的时间值，缩放后再保持该值不动，所以时间轴能一路细化到七天。</p></div><div class="sec" id="t7"><span class="t">3:25　预测算法</span><span class="scr">屏幕：洞察工作台 → 趋势预测 → 生成</span></div><div class="line"><span class="cue">▸ 点开趋势预测并生成</span><p>预测在服务端用 Python 实现。拟合用最小二乘线性回归，配合 CAGR 与尾部均值。</p></div><div class="line"><span class="cue">▸ 指人口峰值卡片</span><p>人口峰值取序列极值并结合趋势符号判定；老龄化取 65 岁以上占比的拐点；收敛用人均 GDP 相对世界均值的比率增速。</p></div><div class="line"><span class="cue">▸ 指异常预警卡片</span><p>异常检测用拟合残差与标准差比较，超过阈值才标记。所有结果附带置信区间与约束说明。</p></div><div class="sec" id="t8"><span class="t">4:05　后端与数据治理</span><span class="scr">屏幕：新标签 /admin → 数据审核</span></div><div class="line"><span class="cue">▸ 切到后台数据审核</span><p>后端是 ThreadingHTTPServer，路由用前缀匹配，账户、订阅与暂存批次都存在 SQLite。</p></div><div class="line"><span class="cue">▸ 点抓取，等列表出现</span><p>抓取写入暂存表并生成批次号，记录来源、字节数、时间与请求用户。</p></div><div class="line"><span class="cue">▸ 展开差异比对</span><p>审核接口提供批次列表、逐国明细与差异比对；发布走事务，先校验再覆盖，失败回滚。</p></div><div class="line"><span class="cue">▸ 切到左侧「数据抓取」页</span><p>抓取调度分两种模式：定时模式由后台线程计算下次执行时刻，到点触发，抓完直接合并数据并重建页面，旧文件保留备份。</p></div><div class="line"><span class="cue">▸ 指运行状态与日志</span><p>实时模式只写暂存表等人工审核。两个数据源都是公开 JSON 接口，通过 HTTPS 分页拉取，逐指标落盘。</p></div><div class="line"><span class="cue">▸ 指贸易数据区块</span><p>Comtrade 有配额限制与 429 限流，实现上做指数退避与超时重试；每完成一个国家写入进度文件，配额耗尽先停，次日从断点续抓。</p></div><div class="line"><span class="cue">▸ 鼠标停在进度条</span><p>所有写盘都是临时文件加原子替换，进程中断不会留下半个文件。</p></div><div class="sec" id="t9"><span class="t">4:40　订阅与投递</span><span class="scr">屏幕：前台 → 右侧「订阅」</span></div><div class="line"><span class="cue">▸ 点右侧「订阅」</span><p>订阅的数据模型是邮箱、关注国家列表、退订令牌三列，存在 SQLite 的 subs 表。</p></div><div class="line"><span class="cue">▸ 选国家、填邮箱</span><p>重复订阅走同一行：把新国家并入列表，复用原令牌，避免同一个邮箱产生多条记录。</p></div><div class="line"><span class="cue">▸ 鼠标停在「订阅」</span><p>投递由差异事件驱动：以国家、指标、年份与数值拼成事件键，写入 sent 表做去重，重启后也不会重发。</p></div><div class="line"><span class="cue">▸ 不点，停 1 秒</span><p>邮件用 MIME 多段构造，HTML 与纯文本各一份；退订走令牌化链接，直接返回结果页而不是 JSON。</p></div><div class="sec" id="t10"><span class="t">5:05　名片合成</span><span class="scr">屏幕：国家视图 → 点快照</span></div><div class="line"><span class="cue">▸ 点快照</span><p>名片用离屏 Canvas 合成：先按 1080×1440 建画布，加载地标图片。</p></div><div class="line"><span class="cue">▸ 鼠标划过名片</span><p>再按文字测量结果做换行与动态行高，最后 toDataURL 导出 PNG，全程在浏览器完成，没有服务端渲染。</p></div><div class="sec" id="t11"><span class="t">5:30　部署、性能与结语</span><span class="scr">屏幕：返回地球 · 拉远 · 停在标题</span></div><div class="line"><span class="cue">▸ 点返回地球</span><p>部署上 nginx 反向代理到本地 8080，静态资源带缓存头与 gzip，服务由 systemd 托管。</p></div><div class="line"><span class="cue">▸ 鼠标不动</span><p>性能上首屏只加载一个文件，城市点做视口裁剪与拖拽降采样，图表按需重绘，避免整页重排。</p></div><div class="line"><span class="cue">▸ 画面留白</span><p>整套系统构建在浏览器原生能力与 Python 标准库之上，把抓取、审核、渲染与投递连成一条可复现的链路。</p></div><div class="line"><span class="cue">▸ 停在标题，停 3 秒</span><p>技术上我们在意的只有两件事：让数据在浏览器里实时可交互，让每一次数据变更都可追溯。可交互，人才愿意看；可追溯，人才敢于相信。</p></div><div class="line"><span class="cue">▸ 画面淡出</span><p>以上是 ORBIS 的技术汇报，谢谢各位评委。</p></div></div><div id="hint">技术版 · 蓝色标签＝操作提示</div><script>
+(function(){
+ var b=document.body,go=document.getElementById('go'),sp=document.getElementById('speed'),
+     top=document.getElementById('top'),bar=document.getElementById('bar');
+ var fs=20,run=false,timer=null,speed=5,lastT=0;
+ document.getElementById('f+').onclick=function(e){e.stopPropagation();fs=Math.min(32,fs+1);b.style.setProperty('--fs',fs+'px')};
+ document.getElementById('f-').onclick=function(e){e.stopPropagation();fs=Math.max(14,fs-1);b.style.setProperty('--fs',fs+'px')};
+ top.addEventListener('dblclick',function(){top.classList.toggle('show-speed')});
+ function tick(t){ if(!run)return; if(!lastT)lastT=t; var dt=Math.min(80,t-lastT); lastT=t;
+   window.scrollBy(0,dt*speed*0.0042*(fs/20));
+   bar.style.width=(window.scrollY/Math.max(1,b.scrollHeight-window.innerHeight)*100)+'%';
+   if(window.scrollY+window.innerHeight>=b.scrollHeight-2)stop(); timer=requestAnimationFrame(tick); }
+ function start(){run=true;lastT=0;go.textContent='❚❚ 暂停';go.classList.add('on');timer=requestAnimationFrame(tick)}
+ function stop(){run=false;cancelAnimationFrame(timer);go.textContent='▶ 自动';go.classList.remove('on')}
+ go.onclick=function(e){e.stopPropagation();run?stop():start()};
+ b.addEventListener('click',function(){if(run)stop()});
+ window.addEventListener('scroll',function(){bar.style.width=(window.scrollY/Math.max(1,b.scrollHeight-window.innerHeight)*100)+'%'});
+})();
+</script></body></html>

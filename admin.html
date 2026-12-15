@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORBIS 管理控制台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#050a12;--panel:#0a1420;--panel2:#0d1a28;--line:rgba(120,160,210,.16);
+ --ink:#e6f0f8;--ink2:#a8bfd2;--ink3:#6b869c;--acc:#f0a868;--acc2:#7fc8ef;--ok:#48d08a;--warn:#e8ae3e;--err:#ef7a7a}
+body{background:var(--bg);color:var(--ink);font:13px/1.6 "PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:var(--acc2)}
+
+/* 登录 */
+#login{position:fixed;inset:0;z-index:100;display:grid;place-items:center;
+ background:radial-gradient(ellipse at 50% 40%,#0d2740 0%,#071524 45%,#03070e 85%)}
+#login.gone{display:none}
+.lg{width:min(380px,92vw);padding:34px;border-radius:16px;background:rgba(9,18,30,.94);
+ border:1px solid rgba(120,170,215,.22);box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.lg .mark{display:flex;align-items:center;gap:11px;margin-bottom:8px}
+.lg .orb{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#8FD0FF,#2E7BD6 45%,#123A73 80%,#0A1C38);box-shadow:0 0 18px rgba(80,150,255,.5)}
+.lg h1{font-size:17px;letter-spacing:.24em;font-weight:700}
+.lg .sub{font-size:11px;color:var(--ink3);letter-spacing:.1em;margin:0 0 24px 39px}
+.lg label{display:block;font-size:11.5px;color:var(--ink2);margin-bottom:16px}
+.lg input{display:block;width:100%;margin-top:8px;padding:12px 13px;border-radius:9px;
+ background:rgba(255,255,255,.04);border:1px solid rgba(130,180,215,.25);color:var(--ink);outline:none}
+.lg input:focus{border-color:var(--acc2)}
+.lg .go{width:100%;padding:12px;border:0;border-radius:9px;background:linear-gradient(135deg,#f6b877,#e89350);
+ color:#1a1206;font-weight:700;font-size:13px;margin-top:4px}
+.lg .err{min-height:20px;color:var(--err);font-size:11.5px;margin-top:10px}
+.lg .note{margin-top:14px;font-size:10.5px;color:var(--ink3);line-height:1.7}
+.lg .back{display:block;text-align:center;margin-top:16px;font-size:11px}
+
+/* 布局 */
+#app{display:none;min-height:100vh}
+#app.on{display:flex}
+.side{width:212px;flex:none;background:#070e18;border-right:1px solid var(--line);
+ position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.side .brand{padding:22px 18px 18px;border-bottom:1px solid var(--line)}
+.side .brand .r{display:flex;align-items:center;gap:10px}
+.side .brand h2{font-size:14px;letter-spacing:.2em}
+.side .brand small{display:block;margin:6px 0 0 34px;font-size:9px;letter-spacing:.16em;color:var(--ink3)}
+.nav{padding:10px 8px;flex:1;overflow:auto}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;
+ color:var(--ink2);font-size:12.5px;padding:11px 12px;border-radius:9px;margin-bottom:3px;transition:.14s}
+.nav button:hover{background:rgba(120,170,255,.08);color:var(--ink)}
+.nav button.on{background:rgba(240,168,104,.13);color:var(--acc)}
+.nav button i{font-style:normal;width:18px;text-align:center;opacity:.8;font-size:14px}
+.side .ft{padding:14px 16px;border-top:1px solid var(--line);font-size:10.5px;color:var(--ink3)}
+.side .ft button{display:block;background:none;border:0;color:var(--ink3);font-size:11px;padding:4px 0}
+.side .ft button:hover{color:var(--err)}
+.main{flex:1;min-width:0;padding:26px 32px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;gap:16px;flex-wrap:wrap}
+.top h1{font-size:20px;font-weight:600;letter-spacing:.03em}
+.top h1 small{font-size:10px;letter-spacing:.14em;color:var(--ink3);font-weight:400;margin-left:10px}
+.top .who{font-size:11px;color:var(--ink3);display:flex;align-items:center;gap:8px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(72,208,138,.18)}
+.page{display:none}.page.on{display:block}
+
+/* 通用卡片/组件 */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px 18px}
+.card .k{font-size:10.5px;color:var(--ink3);letter-spacing:.08em;margin-bottom:8px}
+.card .v{font-size:26px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.card .d{font-size:10px;color:var(--ink3);margin-top:6px}
+.card .v.ok{color:var(--ok)}.card .v.warn{color:var(--warn)}.card .v.err{color:var(--err)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px 20px;margin-bottom:18px}
+.box>h3{font-size:13px;font-weight:600;color:var(--acc2);letter-spacing:.04em;margin-bottom:14px;
+ padding-bottom:10px;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(120,160,210,.08);flex-wrap:wrap}
+.row:last-child{border-bottom:0}
+.row .k{color:var(--ink3);font-size:11.5px}
+.row .v{color:var(--ink2);font-size:12px;text-align:right;word-break:break-all}
+.row .v b{color:var(--ink)}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600}
+.badge.ok{background:rgba(72,208,138,.14);color:var(--ok)}
+.badge.warn{background:rgba(232,174,62,.14);color:var(--warn)}
+.badge.err{background:rgba(239,122,122,.14);color:var(--err)}
+.badge.info{background:rgba(127,200,239,.14);color:var(--acc2)}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.bar input,.bar select{padding:8px 11px;border-radius:8px;background:rgba(255,255,255,.04);
+ border:1px solid var(--line);color:var(--ink);outline:none;font-size:12px}
+.bar input:focus,.bar select:focus{border-color:var(--acc2)}
+.btn{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+ color:var(--ink2);font-size:11.5px;transition:.14s}
+.btn:hover{border-color:var(--acc2);color:var(--ink)}
+.btn.pri{background:rgba(240,168,104,.16);border-color:rgba(240,168,104,.45);color:var(--acc)}
+.btn.pri:hover{background:rgba(240,168,104,.28)}
+.btn.danger{color:var(--err);border-color:rgba(239,122,122,.3)}
+.btn:disabled{opacity:.45;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th,td{padding:10px 10px;text-align:left;border-bottom:1px solid rgba(120,160,220,.09)}
+th{color:var(--ink3);font-weight:500;font-size:10.5px;letter-spacing:.06em;background:rgba(120,160,220,.04)}
+td{color:var(--ink2)}td b{color:var(--ink)}
+tr:hover td{background:rgba(120,160,220,.04)}
+.empty{text-align:center;color:var(--ink3);padding:36px 10px;font-size:12px}
+.empty span{display:block;font-size:26px;opacity:.35;margin-bottom:10px}
+.pager{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:14px;font-size:11px;color:var(--ink3)}
+.hint{font-size:10.5px;color:var(--ink3);line-height:1.8;margin-top:10px}
+pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consolas,monospace;
+ background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:9px;padding:14px;max-height:340px;overflow:auto;color:var(--ink2)}
+#toast{position:fixed;right:24px;bottom:24px;z-index:200;padding:11px 17px;border-radius:10px;
+ background:rgba(12,22,34,.97);border:1px solid rgba(240,168,104,.45);color:var(--acc);
+ font-size:12px;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;transform:translateY(8px);
+ pointer-events:none;transition:.22s}
+#toast.on{opacity:1;transform:none}
+#toast.err{border-color:rgba(239,122,122,.5);color:var(--err)}
+/* 数据审核 */
+.rv-item{padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;cursor:pointer;transition:.14s}
+.rv-item:hover{border-color:var(--acc2);background:rgba(127,200,239,.05)}
+.rv-item.sel{border-color:var(--acc);background:rgba(240,168,104,.07)}
+.rv-item .r1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rv-item .r1 b{font-size:12.5px;color:var(--ink)}
+.rv-item .r1 .id{font:10px ui-monospace,Consolas,monospace;color:var(--ink3)}
+.rv-item .r1 .t{margin-left:auto;font-size:10.5px;color:var(--ink3)}
+.rv-item .note{font-size:11px;color:var(--ink2);margin-top:7px;line-height:1.6}
+.rv-item .files{font-size:10px;color:var(--ink3);margin-top:5px}
+/* 待审列表分页条（复用 .pager / .btn，只补页码选中态） */
+.rv-pager{margin-top:14px;padding-top:13px;border-top:1px solid var(--line);gap:6px}
+.rv-pager .pg-info{margin-right:auto;color:var(--ink3)}
+.rv-pager .pg-info b{color:var(--ink2);font-weight:600}
+.rv-pager .btn{min-width:32px;padding:5px 8px}
+.rv-pager .btn.on{background:rgba(240,168,104,.16);border-color:var(--acc);color:var(--acc);font-weight:600}
+.rv-pager .btn.on:hover{background:rgba(240,168,104,.26)}
+.rv-pager .pg-ell{color:var(--ink3);font-size:11px;padding:0 1px}
+.rv-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.rv-kv div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.rv-kv .k{font-size:10px;color:var(--ink3);letter-spacing:.06em}
+.rv-kv .v{font-size:15px;color:var(--ink);font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+#rvDetail h4{font-size:12px;color:var(--acc2);margin:16px 0 8px;font-weight:600}
+.diff-ok{color:var(--ink3)}.diff-add{color:var(--ok)}.diff-chg{color:var(--warn)}
+#rvDetail pre{max-height:220px}
+@media(max-width:820px){.side{width:62px}.side .brand .r h2,.side .brand small,.nav button span,.side .ft{display:none}
+ .nav button{justify-content:center}.main{padding:20px 16px 50px}}
+</style>
+</head>
+<body>
+
+<!-- 登录 -->
+<div id="login">
+  <div class="lg">
+    <div class="mark"><span class="orb"></span><h1>ORBIS</h1></div>
+    <p class="sub">ADMIN CONSOLE · 管理控制台</p>
+    <label>管理员账号<input id="user" type="text" placeholder="管理员账号（默认 admin）" autocomplete="username" value="admin"></label>
+    <label>管理员密码<input id="pw" type="password" placeholder="请输入管理员密码" autocomplete="current-password"></label>
+    <button class="go" id="lgGo">进入控制台</button>
+    <button class="btn" id="lgDirect" style="display:none;width:100%;margin-top:8px">已有会话 · 直接进入控制台</button>
+    <div class="err" id="lgErr"></div>
+    <p class="note">默认账号 <b>admin</b> / 密码 <b>orbis2026</b>（登录后请修改）。独立管理员账号，与普通用户无关。连续 5 次错误锁定 15 分钟。</p>
+    <a class="back" href="/">← 返回主站</a>
+  </div>
+</div>
+
+<div id="app">
+  <aside class="side">
+    <div class="brand"><div class="r"><span class="orb" style="width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#8FD0FF,#2E7BD6 45%,#123A73 80%);display:inline-block"></span><h2>ORBIS</h2></div><small>ADMIN CONSOLE</small></div>
+    <nav class="nav" id="nav">
+      <button data-p="overview" class="on"><i>◈</i><span>总览</span></button>
+      <button data-p="users"><i>◎</i><span>用户管理</span></button>
+      <button data-p="subs"><i>✉</i><span>订阅管理</span></button>
+      <button data-p="data"><i>▤</i><span>数据管理</span></button>
+      <button data-p="review"><i>◉</i><span>数据审核</span></button>
+      <button data-p="crawler"><i>⟳</i><span>数据抓取</span></button>
+      <button data-p="mail"><i>✦</i><span>邮件中心</span></button>
+      <button data-p="settings"><i>⚙</i><span>系统设置</span></button>
+    </nav>
+    <div class="ft"><div id="whoSide">管理员</div><button id="logout">退出登录</button><a href="/" style="font-size:11px;color:var(--ink3);text-decoration:none;display:block;padding-top:4px">← 返回主站</a></div>
+  </aside>
+  <main class="main">
+    <div class="top"><h1 id="ptitle">总览<small>OVERVIEW</small></h1><div class="who"><span class="dot"></span>数据服务在线</div></div>
+
+    <!-- 总览 -->
+    <section class="page on" id="p-overview">
+      <div class="cards" id="ovCards"></div>
+      <div class="box"><h3>数据管道状态</h3><div id="ovStatus"></div></div>
+      <div class="box"><h3>最近数据事件</h3><div id="ovEvents"></div></div>
+    </section>
+
+    <!-- 用户 -->
+    <section class="page" id="p-users">
+      <div class="bar"><input id="uq" placeholder="搜索邮箱" style="width:220px"><button class="btn pri" id="uSearch">搜索</button><span class="hint" style="margin:0">共 <b id="uTotal">0</b> 个用户</span></div>
+      <div class="box"><table><thead><tr><th>ID</th><th>邮箱</th><th>虚拟币</th><th>会员</th><th>开通时间</th><th>注册时间</th></tr></thead><tbody id="uRows"></tbody></table><div class="pager"><button class="btn" id="uPrev">← 上一页</button><span id="uPage">1</span><button class="btn" id="uNext">下一页 →</button></div></div>
+    </section>
+
+    <!-- 订阅 -->
+    <section class="page" id="p-subs">
+      <div class="bar"><input id="sq" placeholder="搜索邮箱或国家代码" style="width:240px"><button class="btn pri" id="sSearch">搜索</button><span class="hint" style="margin:0">共 <b id="sTotal">0</b> 条订阅</span></div>
+      <div class="box"><table><thead><tr><th>ID</th><th>邮箱</th><th>关注国家</th><th>订阅时间</th><th>操作</th></tr></thead><tbody id="sRows"></tbody></table><div class="pager"><button class="btn" id="sPrev">← 上一页</button><span id="sPage">1</span><button class="btn" id="sNext">下一页 →</button></div></div>
+    </section>
+
+    <!-- 数据 -->
+    <section class="page" id="p-data">
+      <div class="box"><h3>数据源状态</h3><div id="dStatus"></div></div>
+      <div class="box"><h3>手动刷新</h3>
+        <div class="bar"><button class="btn pri" data-refresh="wb">刷新世行数据</button><button class="btn pri" data-refresh="fx">刷新汇率</button><button class="btn pri" data-refresh="all">全部刷新</button></div>
+        <p class="hint">刷新在后台异步执行，世行数据约需数十秒。可到「总览」查看状态灯变化。</p>
+      </div>
+      <div class="box"><h3>数据事件（大变记录）</h3><div id="dEvents"></div></div>
+    </section>
+
+    <!-- 数据审核：抓取→暂存→人工检查→发布 -->
+    <section class="page" id="p-review">
+      <div class="box"><h3>抓取新数据到待审区</h3>
+        <div class="bar">
+          <button class="btn pri" data-stage="wb">抓取世行数据</button>
+          <button class="btn pri" data-stage="fx">抓取汇率</button>
+          <button class="btn pri" data-stage="all">全部抓取</button>
+          <span class="hint" style="margin:0">抓取结果只进暂存区，不会自动覆盖项目数据</span>
+        </div>
+        <p class="hint">抓取可能需要数十秒。完成后在下方待审列表检查，确认无误再点「发布」更新到项目。</p>
+      </div>
+      <div class="box"><h3>待审批次</h3><div id="rvList"></div></div>
+      <div class="box" id="rvDetailBox" style="display:none"><h3>批次详情 · 人工检查</h3><div id="rvDetail"></div>
+        <div class="bar" style="margin-top:14px">
+          <button class="btn pri" id="rvPublish">✓ 通过并发布到项目</button>
+          <button class="btn danger" id="rvReject">✕ 驳回并丢弃</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 爬虫：两种更新模式 -->
+    <section class="page" id="p-crawler">
+      <div class="cards" id="cwCards"></div>
+
+      <div class="box"><h3>模式一 · 每月自动更新（无需审核）</h3>
+        <div class="bar">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="cwEnabled"> 启用每月自动更新</label>
+          <span class="hint" style="margin:0">每月</span>
+          <input id="cwDay" type="number" min="1" max="28" value="5" style="width:70px">
+          <span class="hint" style="margin:0">号</span>
+          <input id="cwHour" type="number" min="0" max="23" value="6" style="width:64px">
+          <span class="hint" style="margin:0">时</span>
+          <input id="cwMin" type="number" min="0" max="59" value="0" style="width:64px">
+          <span class="hint" style="margin:0">分</span>
+          <button class="btn pri" id="cwSave">保存计划</button>
+          <button class="btn" id="cwRunAuto">立即执行一次</button>
+        </div>
+        <p class="hint">到点自动抓取世行与汇率，<b>直接</b>合并进 data.js 并重建 orbis.html，用户刷新即可看到。旧数据自动备份到 <code>data/backups/</code>。</p>
+      </div>
+
+      <div class="box"><h3>模式二 · 实时更新（需管理员审批）</h3>
+        <div class="bar">
+          <button class="btn pri" id="cwRunReview">抓取到待审区</button>
+          <button class="btn" id="cwGoReview">去数据审核页</button>
+        </div>
+        <p class="hint">抓取结果只进暂存区，<b>不会</b>覆盖正式数据。在「数据审核」页对比差异、确认无误后点「通过并发布」，才会合并进 data.js 并重建页面。</p>
+      </div>
+
+      <div class="box"><h3>贸易数据 · 出口 / 进口前三</h3>
+        <div class="bar">
+          <button class="btn pri" id="twBoth">抓取全部</button>
+          <button class="btn" id="twX">只抓出口</button>
+          <button class="btn" id="twM">只抓进口</button>
+          <span class="hint" style="margin:0">UN Comtrade · 约 45 秒/国</span>
+        </div>
+        <div id="twStatus" style="margin-top:12px"></div>
+        <p class="hint">免费接口每日配额有限，配额用尽会自动停下并保留已抓进度；第二天再点「抓取全部」即可从断点继续。</p>
+      </div>
+
+      <div class="box"><h3>运行状态</h3><div id="cwStatus"></div></div>
+      <div class="box"><h3>最近运行记录</h3><div id="cwLog"></div></div>
+    </section>
+
+    <!-- 邮件 -->
+    <section class="page" id="p-mail">
+      <div class="box"><h3>发信测试</h3>
+        <div class="bar"><input id="mtTo" placeholder="收件邮箱" style="width:200px"><input id="mtSub" placeholder="主题（可选）" style="width:220px"></div>
+        <div class="bar"><input id="mtText" placeholder="正文（可选）" style="width:400px"><button class="btn pri" id="mtGo">发送测试邮件</button></div>
+        <p class="hint" id="mtMode"></p>
+      </div>
+      <div class="box"><h3>发件箱（outbox）</h3><div id="mList"></div></div>
+      <div class="box" id="mDetail" style="display:none"><h3>邮件详情</h3><div id="mDetailBody"></div></div>
+    </section>
+
+    <!-- 设置 -->
+    <section class="page" id="p-settings">
+      <div class="box"><h3>SMTP 邮件配置</h3><div id="setSmtp"></div>
+        <p class="hint">SMTP 配置保存在后端 <code>config.json</code>。当前版本只展示状态，修改请直接编辑该文件后重启服务。</p>
+      </div>
+      <div class="box"><h3>管理员账号</h3>
+        <div class="bar"><input id="unNew" type="text" placeholder="新账号（3-24位小写字母/数字/_）" style="width:250px"><input id="unPw" type="password" placeholder="当前密码" style="width:170px"><button class="btn pri" id="unGo">修改账号</button></div>
+        <p class="hint" id="unNote"></p>
+      </div>
+      <div class="box"><h3>修改管理员密码</h3>
+        <div class="bar"><input id="pwOld" type="password" placeholder="当前密码" style="width:180px"><input id="pwNew" type="password" placeholder="新密码（至少8位）" style="width:200px"><button class="btn pri" id="pwGo">修改密码</button></div>
+        <p class="hint" id="pwNote"></p>
+      </div>
+      <div class="box"><h3>安全提示</h3><div class="hint">
+        · 管理后台使用独立 Cookie（SameSite=Strict），与普通用户登录完全隔离。<br>
+        · 建议设置环境变量 <code>ADMIN_PASSWORD</code> 覆盖默认密码，密码不会明文落盘。<br>
+        · 公网部署管理页建议加 IP 白名单或 HTTPS。
+      </div></div>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  var API='';
+  function $(s){return document.querySelector(s)}
+  function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+  function toast(msg,err){var t=$('#toast');t.textContent=msg;t.className='on'+(err?' err':'');clearTimeout(t._t);t._t=setTimeout(function(){t.className=''},2600)}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function api(path,opt){
+    opt=opt||{};opt.credentials='include';
+    if(opt.body){opt.headers=opt.headers||{};opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(opt.body)}
+    return fetch(API+path,opt).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}}).catch(function(){return {ok:r.ok,j:{}}})})
+      .catch(function(){return {ok:false,j:{error:'连不上服务'}}})
+  }
+  function needAuth(res){if(res&&res.status===401){location.reload();return true}return false}
+
+  /* 登录 */
+  function checkLogin(){
+    api('/api/admin/login').then(function(r){
+      $('#login').classList.remove('gone');
+      if(r.ok&&r.j.authed){
+        /* 已有有效会话：显示提示与选择，不静默跳过 */
+        $('#lgErr').style.color='var(--acc2)';
+        $('#lgErr').textContent='当前已有管理员登录会话：可直接进入，或填账号密码重新登录。';
+        $('#lgDirect').style.display='';
+        $('#lgDirect').onclick=enter;
+      }
+    });
+  }
+  function doLogin(){
+    var un=$('#user').value.trim(), pw=$('#pw').value, btn=$('#lgGo'); btn.disabled=true; btn.textContent='验证中…'; $('#lgErr').textContent='';
+    api('/api/admin/login',{method:'POST',body:{username:un,password:pw}}).then(function(r){
+      btn.disabled=false;btn.textContent='进入控制台';
+      if(r.ok&&r.j.ok){enter();if(r.j.default_password)toast('当前使用默认密码，请到系统设置修改')}
+      else $('#lgErr').textContent=r.j.error||'登录失败';
+    });
+  }
+  $('#lgGo').onclick=doLogin;
+  $('#user').onkeydown=function(e){if(e.key==='Enter')$('#pw').focus()};
+  $('#pw').onkeydown=function(e){if(e.key==='Enter')doLogin()};
+  function enter(){ $('#login').classList.add('gone'); $('#app').classList.add('on'); loadPage('overview'); }
+
+  /* 导航 */
+  var TITLES={overview:['总览','OVERVIEW'],users:['用户管理','USERS'],subs:['订阅管理','SUBSCRIPTIONS'],
+    data:['数据管理','DATA'],review:['数据审核','DATA REVIEW'],crawler:['数据抓取','DATA FETCH'],
+    mail:['邮件中心','MAIL'],settings:['系统设置','SETTINGS']};
+  function loadPage(p){
+    $$('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.p===p)});
+    $$('.page').forEach(function(s){s.classList.toggle('on',s.id==='p-'+p)});
+    var t=TITLES[p]||['','']; $('#ptitle').innerHTML=t[0]+'<small>'+t[1]+'</small>';
+    if(p==='overview')loadOverview();
+    else if(p==='users')loadUsers();
+    else if(p==='subs')loadSubs();
+    else if(p==='data')loadData();
+    else if(p==='review')loadReview();
+    else if(p==='crawler')loadCrawler();
+    else if(p==='mail')loadMail();
+    else if(p==='settings')loadSettings();
+  }
+  $$('#nav button').forEach(function(b){b.onclick=function(){loadPage(b.dataset.p)}});
+  $('#logout').onclick=function(){api('/api/admin/logout',{method:'POST'}).then(function(){location.reload()})};
+
+  /* 总览 */
+  function loadOverview(){
+    api('/api/admin/overview').then(function(r){
+      if(!r.ok){toast('加载失败',true);return}
+      var d=r.j,s=d.status||{},f=d.fetch||{};
+      var cards=[['用户数',d.users,'人',''],['订阅数',d.subs,'条',''],['已发送事件',d.sent,'条',''],
+        ['发件箱邮件',d.outbox,'封',''],['数据年份',(s.years&&s.years[1])||'—','年',''],
+        ['数据状态',s.ok?'正常':'异常',s.ok?'在线':'检查',s.ok?'ok':'err']];
+      $('#ovCards').innerHTML=cards.map(function(c){return '<div class="card"><div class="k">'+c[0]+'</div><div class="v '+(c[3]||'')+'">'+esc(c[1])+'</div><div class="d">'+c[2]+'</div></div>'}).join('');
+      var rows=[['数据抓取',f.fetching?'<span class="badge warn">进行中</span>':'<span class="badge ok">空闲</span>'],
+        ['汇率抓取',f.fx_fetching?'<span class="badge warn">进行中</span>':'<span class="badge ok">空闲</span>'],
+        ['上次抓取',esc(s.last_fetch||'—')],['世行更新日期',esc(s.source_updated||'—')],
+        ['国家数',s.countries||0],['最后尝试',esc(f.last_try||'—')],
+        ['错误',f.error?'<span class="badge err">'+esc(f.error)+'</span>':'<span class="badge ok">无</span>'],
+        ['汇率',s.fx?('date '+esc(s.fx.date)+' · '+s.fx.count+' 币种'):'—']];
+      $('#ovStatus').innerHTML=rows.map(function(x){return '<div class="row"><span class="k">'+x[0]+'</span><span class="v">'+x[1]+'</span></div>'}).join('');
+      if(d.admin_default_password) $('#ovStatus').insertAdjacentHTML('beforeend','<div class="row"><span class="k">安全</span><span class="v"><span class="badge warn">正在使用默认管理员密码，请尽快修改</span></span></div>');
+    });
+    api('/api/admin/events?limit=8').then(function(r){
+      var rows=(r.j&&r.j.rows)||[];
+      $('#ovEvents').innerHTML=rows.length?('<table><thead><tr><th>国家</th><th>指标</th><th>年份</th><th>类型</th><th>旧值</th><th>新值</th></tr></thead><tbody>'+
+        rows.map(function(e){return '<tr><td><b>'+esc(e.iso)+'</b></td><td>'+esc(e.ind)+'</td><td>'+esc(e.year)+'</td><td>'+esc(e.kind)+'</td><td>'+esc(e.old)+'</td><td>'+esc(e.new)+'</td></tr>'}).join('')+'</tbody></table>')
+        :'<div class="empty"><span>◌</span>暂无数据变化事件</div>';
+    });
+  }
+
+  /* 用户 */
+  var up=1;
+  function loadUsers(){
+    var q=$('#uq').value.trim();
+    api('/api/admin/users?page='+up+'&size=20&q='+encodeURIComponent(q)).then(function(r){
+      if(!r.ok){toast('加载失败',true);return}
+      var d=r.j; $('#uTotal').textContent=d.total; $('#uPage').textContent=up;
+      $('#uPrev').disabled=up<=1; $('#uNext').disabled=up*20>=d.total;
+      $('#uRows').innerHTML=d.rows.length?d.rows.map(function(u){
+        return '<tr><td>'+u.id+'</td><td><b>'+esc(u.email)+'</b></td><td>'+u.coins+'</td><td><span class="badge '+(u.member?'ok':'info')+'">'+(u.member?'完整版':'免费版')+'</span></td><td>'+esc(u.since||'—')+'</td><td>'+esc(u.created||'—')+'</td></tr>'
+      }).join(''):'<tr><td colspan="6"><div class="empty"><span>◎</span>还没有注册用户</div></td></tr>';
+    });
+  }
+  $('#uSearch').onclick=function(){up=1;loadUsers()};
+  $('#uPrev').onclick=function(){if(up>1){up--;loadUsers()}};
+  $('#uNext').onclick=function(){up++;loadUsers()};
+
+  /* 订阅 */
+  var sp=1;
+  function loadSubs(){
+    var q=$('#sq').value.trim();
+    api('/api/admin/subscriptions?page='+sp+'&size=20&q='+encodeURIComponent(q)).then(function(r){
+      if(!r.ok){toast('加载失败',true);return}
+      var d=r.j; $('#sTotal').textContent=d.total; $('#sPage').textContent=sp;
+      $('#sPrev').disabled=sp<=1; $('#sNext').disabled=sp*20>=d.total;
+      $('#sRows').innerHTML=d.rows.length?d.rows.map(function(x){
+        return '<tr><td>'+x.id+'</td><td><b>'+esc(x.email)+'</b></td><td>'+esc(x.codes||'—')+' <span class="badge info">'+x.count+' 国</span></td><td>'+esc(x.created||'—')+'</td><td><button class="btn danger" data-del="'+esc(x.email)+'">退订</button></td></tr>'
+      }).join(''):'<tr><td colspan="5"><div class="empty"><span>✉</span>还没有订阅记录</div></td></tr>';
+      $$('#sRows [data-del]').forEach(function(b){b.onclick=function(){
+        if(!confirm('确定退订 '+b.dataset.del+' 的全部提醒？'))return;
+        api('/api/admin/subs/delete',{method:'POST',body:{email:b.dataset.del}}).then(function(r){
+          toast(r.j.ok?'已退订':(r.j.error||'失败'),!r.j.ok);loadSubs();
+        });
+      }});
+    });
+  }
+  $('#sSearch').onclick=function(){sp=1;loadSubs()};
+  $('#sPrev').onclick=function(){if(sp>1){sp--;loadSubs()}};
+  $('#sNext').onclick=function(){sp++;loadSubs()};
+
+  /* 数据 */
+  function loadData(){
+    api('/api/admin/data/status').then(function(r){
+      if(!r.ok){toast('加载失败',true);return}
+      var d=r.j,w=d.wb||{},f=d.fx||{};
+      var m1=w.meta||{},m2=f.meta||{};
+      $('#dStatus').innerHTML=[
+        ['世行抓取时间',esc(w.fetched_at||'—')],['世行更新日期',esc(w.source_updated||'—')],
+        ['年份范围',(w.years&&w.years.join(' – '))||'—'],['国家数',w.countries||0],
+        ['变化事件',w.events||0],['wb.json',esc(m1.size||0)+' 字节 · 修改于 '+esc(m1.mtime||'—')],
+        ['汇率日期',esc(f.date||'—')],['汇率更新',esc(f.updated||'—')],['币种数',f.count||0],
+        ['汇率来源',esc(f.source||'—')],['fx.json',esc(m2.size||0)+' 字节 · 修改于 '+esc(m2.mtime||'—')]
+      ].map(function(x){return '<div class="row"><span class="k">'+x[0]+'</span><span class="v">'+x[1]+'</span></div>'}).join('');
+    });
+    api('/api/admin/events?limit=50').then(function(r){
+      var rows=(r.j&&r.j.rows)||[];
+      $('#dEvents').innerHTML=rows.length?('<table><thead><tr><th>国家</th><th>指标</th><th>年份</th><th>类型</th><th>旧值</th><th>新值</th></tr></thead><tbody>'+
+        rows.map(function(e){return '<tr><td><b>'+esc(e.iso)+'</b></td><td>'+esc(e.ind)+'</td><td>'+esc(e.year)+'</td><td>'+esc(e.kind)+'</td><td>'+esc(e.old)+'</td><td>'+esc(e.new)+'</td></tr>'}).join('')+'</tbody></table>')
+        :'<div class="empty"><span>◌</span>暂无变化事件</div>';
+    });
+  }
+  $$('[data-refresh]').forEach(function(b){b.onclick=function(){
+    b.disabled=true;var old=b.textContent;b.textContent='已提交…';
+    api('/api/admin/data/refresh',{method:'POST',body:{kind:b.dataset.refresh}}).then(function(r){
+      toast(r.j.ok?'刷新已在后台开始':'失败',!r.j.ok);
+      setTimeout(function(){b.disabled=false;b.textContent=old},2500);
+    });
+  }});
+
+  /* 数据审核：抓取 → 暂存 → 人工检查 → 发布 */
+  var RV_SEL=null, RV_ROWS=[], RV_PAGE=1, RV_SIZE=6;   /* 每页最多 6 条 */
+  function loadReview(){
+    api('/api/admin/staging/list').then(function(r){
+      if(!r.ok){toast('加载待审列表失败',true);return}
+      RV_ROWS=r.j.rows||[];
+      if(!RV_ROWS.length){
+        $('#rvList').innerHTML='<div class="empty"><span>◉</span>暂无待审数据 · 点上方按钮抓取新数据</div>';
+        $('#rvDetailBox').style.display='none'; RV_SEL=null; return;
+      }
+      /* 条数变化后把页码夹到合法范围（例如驳回/发布后最后一页被清空） */
+      var total=Math.ceil(RV_ROWS.length/RV_SIZE);
+      if(RV_PAGE>total) RV_PAGE=total;
+      if(RV_PAGE<1) RV_PAGE=1;
+      renderRvList();
+      if(RV_SEL&&RV_ROWS.some(function(x){return x.id===RV_SEL})) loadReviewDetail(RV_SEL);
+      else $('#rvDetailBox').style.display='none';
+    });
+  }
+  /* 页码序列：首页、末页、当前页左右各一页，中间折叠成 … */
+  function rvPages(cur,total){
+    var out=[],i,prev=0;
+    for(i=1;i<=total;i++){
+      if(i===1||i===total||(i>=cur-1&&i<=cur+1)){
+        if(prev&&i-prev>1) out.push('…');
+        out.push(i); prev=i;
+      }
+    }
+    return out;
+  }
+  function renderRvList(){
+    var total=Math.ceil(RV_ROWS.length/RV_SIZE), start=(RV_PAGE-1)*RV_SIZE;
+    var html=RV_ROWS.slice(start,start+RV_SIZE).map(function(x){
+      var badge=x.status==='published'?'<span class="badge ok">已发布</span>'
+        :'<span class="badge warn">待审核</span>';
+      return '<div class="rv-item'+(RV_SEL===x.id?' sel':'')+'" data-id="'+esc(x.id)+'">'+
+        '<div class="r1"><b>'+esc(x.source||'manual')+'</b>'+badge+
+        '<span class="id">'+esc(x.id)+'</span><span class="t">'+esc(x.created)+'</span></div>'+
+        (x.note?'<div class="note">'+esc(x.note)+'</div>':'')+
+        '<div class="files">'+esc((x.files||[]).join(', '))+' · '+(x.size||0)+' 字节</div></div>';
+    }).join('');
+    /* 分页条 */
+    var selPage=0;
+    if(RV_SEL){ for(var i=0;i<RV_ROWS.length;i++){ if(RV_ROWS[i].id===RV_SEL){ selPage=Math.floor(i/RV_SIZE)+1; break; } } }
+    var pg='<div class="pager rv-pager">'+
+      '<span class="pg-info">共 <b>'+RV_ROWS.length+'</b> 条 · 第 <b>'+RV_PAGE+'</b> / '+total+' 页'+
+        (selPage&&selPage!==RV_PAGE?' · 详情里的批次在第 '+selPage+' 页':'')+'</span>'+
+      '<button class="btn" data-pg="'+(RV_PAGE-1)+'"'+(RV_PAGE<=1?' disabled':'')+'>← 上一页</button>';
+    rvPages(RV_PAGE,total).forEach(function(n){
+      pg+= n==='…' ? '<span class="pg-ell">…</span>'
+        : '<button class="btn'+(n===RV_PAGE?' on':'')+'" data-pg="'+n+'">'+n+'</button>';
+    });
+    pg+='<button class="btn" data-pg="'+(RV_PAGE+1)+'"'+(RV_PAGE>=total?' disabled':'')+'>下一页 →</button></div>';
+    $('#rvList').innerHTML=html+pg;
+    $$('#rvList .rv-item').forEach(function(el){
+      el.onclick=function(){ RV_SEL=el.dataset.id; loadReviewDetail(RV_SEL);
+        $$('#rvList .rv-item').forEach(function(x){x.classList.toggle('sel',x===el)}); };
+    });
+    $$('#rvList .rv-pager .btn').forEach(function(b){b.onclick=function(){
+      var n=parseInt(b.dataset.pg,10);
+      if(!n||n<1||n>total||n===RV_PAGE) return;
+      RV_PAGE=n; renderRvList();
+      /* 翻页后把列表顶端滚进视口，别让人停在底部看不见新内容 */
+      try{
+        var top=$('#rvList').getBoundingClientRect().top+window.pageYOffset-84;
+        if(window.pageYOffset>top) window.scrollTo({top:Math.max(0,top),behavior:'smooth'});
+      }catch(e){}
+    };});
+  }
+  function loadReviewDetail(bid){
+    api('/api/admin/staging/get/'+encodeURIComponent(bid)).then(function(r){
+      if(!r.ok){toast('读取批次失败',true);return}
+      var m=r.j.batch, html='', files=m.files_detail||{};
+      /* 元信息卡 */
+      html+='<div class="rv-kv">'+
+        '<div><div class="k">来源</div><div class="v" style="font-size:13px">'+esc(m.source||'—')+'</div></div>'+
+        '<div><div class="k">创建时间</div><div class="v" style="font-size:12px">'+esc(m.created)+'</div></div>'+
+        '<div><div class="k">状态</div><div class="v" style="font-size:13px">'+
+          (m.status==='published'?'<span class="badge ok">已发布</span>':'<span class="badge warn">待审核</span>')+'</div></div>'+
+        '</div>';
+      if(m.note) html+='<div class="row"><span class="k">说明</span><span class="v">'+esc(m.note)+'</span></div>';
+      /* 每个文件的摘要 + 差异 */
+      Object.keys(files).forEach(function(name){
+        var f=files[name], s=f.summary||{};
+        html+='<h4>文件：'+esc(name)+(f.publishable?' <span class="badge info">可发布</span>':'')+'</h4>';
+        var kv=Object.keys(s).map(function(k){
+          var v=s[k]; if(Array.isArray(v)) v=v.join(' – ');
+          return '<div><div class="k">'+esc(k)+'</div><div class="v" style="font-size:13px">'+esc(v)+'</div></div>';
+        }).join('');
+        html+='<div class="rv-kv">'+kv+'</div>';
+        /* 差异对比按钮（可发布文件） */
+        if(f.publishable){
+          html+='<div class="bar"><button class="btn" data-diff="'+esc(name)+'">与当前项目数据对比差异</button>'+
+            '<button class="btn" data-peek="'+esc(name)+'">查看内容预览</button></div>'+
+            '<div id="rv-diff-'+esc(name)+'"></div>';
+        }
+      });
+      $('#rvDetail').innerHTML=html;
+      $('#rvDetailBox').style.display='';
+      var pub=m.status==='published';
+      $('#rvPublish').disabled=pub; $('#rvReject').disabled=pub;
+      $('#rvPublish').textContent=pub?'该批次已发布':'✓ 通过并发布到项目';
+      $$('#rvDetail [data-diff]').forEach(function(b){b.onclick=function(){
+        var box=document.getElementById('rv-diff-'+b.dataset.diff);
+        box.innerHTML='<p class="hint">正在比对…</p>';
+        api('/api/admin/staging/compare/'+encodeURIComponent(bid)+'/'+encodeURIComponent(b.dataset.diff)).then(function(r){
+          if(!r.ok){ box.innerHTML='<p class="hint">'+esc(r.j.error||'对比失败')+'</p>'; return; }
+          var empty=!r.j.kind && !(r.j.diffs||[]).length;
+          box.innerHTML=(empty?'<p class="hint">这次没有拿到对比结果，可能是数据未变化或接口异常。</p>':'')
+            +renderCompare(r.j)
+            +(b.dataset.diff==='wb.json'?'<div class="dc-ct"><p class="hint">正在加载逐国明细…</p></div>':'');
+          var ct=box.querySelector('.dc-ct');
+          if(ct) loadCountries(ct, bid, b.dataset.diff);
+          /* 渲染完把结果滚进视口，并闪一下，避免"点了没反应"的错觉 */
+          try{
+            var top = box.getBoundingClientRect().top + window.pageYOffset - 84;
+            window.scrollTo({top: Math.max(0, top), behavior:'smooth'});
+            box.classList.add('dc-flash');
+            setTimeout(function(){box.classList.remove('dc-flash')},1600);
+          }catch(e){
+            try{ box.scrollIntoView(); }catch(_e){}
+          }
+        });
+      }});
+      $$('#rvDetail [data-peek]').forEach(function(b){b.onclick=function(){
+        api('/api/admin/staging/preview/'+encodeURIComponent(bid)+'/'+encodeURIComponent(b.dataset.peek)).then(function(r){
+          if(!r.ok){toast('预览失败',true);return}
+          var box=document.getElementById('rv-diff-'+b.dataset.peek);
+          box.innerHTML='<pre>'+esc(JSON.stringify(r.j.data,null,2))+'</pre>';
+        });
+      }});
+    });
+  }
+  /* ---- 数据对比渲染：让变化一眼可见 ---- */
+  function dcPct(p){ if(p===null||p===undefined) return '—'; return (p>0?'+':'')+p.toFixed(2)+'%' }
+  function dcColor(p){ return (p>0)?'var(--err)':(p<0?'var(--ok)':'var(--ink3)') }
+  function dcBar(p,max){
+    var w=Math.min(100,Math.abs(p||0)/Math.max(max||0,0.01)*100);
+    return '<span class="dc-bar"><i style="width:'+w.toFixed(0)+'%;background:'+dcColor(p)+'"></i></span>';
+  }
+  function dcChip(k,v,extra){
+    return '<div class="dc-chip"><div class="k">'+esc(k)+'</div><div class="v">'+v+(extra?'<em>'+esc(extra)+'</em>':'')+'</div></div>';
+  }
+  function fmtVal(v,key){
+    if(v===null||v===undefined) return '—';
+    if(key==='gdp') return Math.abs(v)>=1e12?(v/1e12).toFixed(2)+' 万亿':(v/1e8).toFixed(1)+' 亿';
+    if(key==='pop') return v>=1e8?(v/1e8).toFixed(2)+' 亿':(v/1e4).toFixed(0)+' 万';
+    if(key==='pc') return Math.round(v).toLocaleString()+' 美元';
+    if(key==='le') return v.toFixed(1)+' 岁';
+    return String(v);
+  }
+  function dcRank(title, rows){
+    if(!rows||!rows.length) return '<div class="dc-rank"><h5>'+esc(title)+'</h5><p class="hint">无数据</p></div>';
+    var mx=0.01; rows.forEach(function(r){mx=Math.max(mx,Math.abs(r.pct))});
+    return '<div class="dc-rank"><h5>'+esc(title)+'</h5>'+rows.map(function(r){
+      return '<div class="dc-line"><span class="n">'+esc(r.name)+'</span><span class="b">'+dcBar(r.pct,mx)+'</span>'+
+             '<span class="p" style="color:'+dcColor(r.pct)+'">'+dcPct(r.pct)+'</span></div>';
+    }).join('')+'</div>';
+  }
+  function renderCompare(j){
+    if(!j.kind && j.diffs){   /* 老格式兜底 */
+      return '<table><thead><tr><th>字段</th><th>变化</th><th>详情</th></tr></thead><tbody>'+
+        j.diffs.map(function(d){return '<tr><td>'+esc(d.field)+'</td><td>'+esc(d.change)+'</td><td>'+esc(d.sample||d.new||'—')+'</td></tr>'}).join('')+'</tbody></table>';
+    }
+    var h='';
+    h+='<div class="dc-head '+(j.changed?'chg':'same')+'"><b>'+(j.changed?'有更新':'无变化')+'</b><span>'+esc(j.summary||'')+'</span></div>';
+    if(j.first) return h;
+
+    if(j.kind==='wb'){
+      var yrs=j.years||{}, added=yrs.added||[];
+      h+='<div class="dc-chips">';
+      h+=dcChip('年份轴', esc((yrs.old||[]).join('–'))+' <i>→</i> '+esc((yrs.new||[]).join('–')), added.length?('新增 '+added.join('、')):'没有新增年份');
+      h+=dcChip('国家/地区', (j.countries&&j.countries.new)||'—', '上一版 '+((j.countries&&j.countries.old)||'—'));
+      h+=dcChip('历史修订', (j.revisions||0)+' 处', (j.revised_countries||0)+' 国受影响');
+      h+=dcChip('数据版本', esc(j.source_updated||'—'), '抓取 '+esc((j.fetched_at||'').slice(0,10)));
+      h+='</div>';
+
+      var inds=j.indicators||[];
+      var maxPct=0.01; inds.forEach(function(it){maxPct=Math.max(maxPct,Math.abs(it.world_latest_pct||0))});
+      h+='<h4 style="margin:16px 0 8px">世界合计与最新年</h4>';
+      h+='<table><thead><tr><th>指标</th><th>'+(inds.length?esc(inds[0].base_year):'')+' 年</th><th>最新年</th><th>最新年同比</th><th>修订</th></tr></thead><tbody>';
+      inds.forEach(function(it){
+        var ch=(it.world_base_old.v!==it.world_base_new.v)?'<span class="badge warn">已修订</span>':'<span class="badge info">未变</span>';
+        h+='<tr><td><b>'+esc(it.label)+'</b></td><td>'+esc(it.world_base_new.text)+' '+ch+'</td>'+
+           '<td>'+esc(it.world_latest.text)+' <span style="color:var(--ink3)">'+esc(it.latest_year||'')+'</span></td>'+
+           '<td style="color:'+dcColor(it.world_latest_pct)+';white-space:nowrap;font-variant-numeric:tabular-nums">'+dcPct(it.world_latest_pct)+dcBar(it.world_latest_pct,maxPct)+'</td>'+
+           '<td>'+(it.revisions?('<span class="badge err">'+it.revisions+'</span>'):'<span style="color:var(--ink3)">0</span>')+'</td></tr>';
+      });
+      h+='</tbody></table>';
+
+      if((j.movers||[]).length){
+        var mx=0.01; j.movers.forEach(function(m){mx=Math.max(mx,Math.abs(m.pct||0))});
+        h+='<h4 style="margin:18px 0 8px">修订明细 <span style="color:var(--ink3);font-weight:400">按变化幅度排序</span></h4>';
+        h+='<table><thead><tr><th>国家</th><th>指标</th><th>年份</th><th>旧值</th><th>新值</th><th>变化</th></tr></thead><tbody>';
+        j.movers.forEach(function(m){
+          h+='<tr><td><b>'+esc(m.name)+'</b></td><td>'+esc(m.label)+'</td><td>'+esc(m.year)+'</td>'+
+             '<td style="color:var(--ink3)">'+esc(fmtVal(m.old,m.key))+'</td><td>'+esc(fmtVal(m.new,m.key))+'</td>'+
+             '<td style="color:'+dcColor(m.pct)+';white-space:nowrap">'+dcPct(m.pct)+dcBar(m.pct,mx)+'</td></tr>';
+        });
+        h+='</tbody></table>';
+      }else{
+        h+='<p class="hint" style="margin-top:14px">历史年份没有数值修订（世行这次没有改写往年数据）。</p>';
+      }
+
+      var hl=j.highlights||{};
+      if(hl.year){
+        h+='<h4 style="margin:18px 0 8px">'+esc(hl.year)+' 年同比亮点 <span style="color:var(--ink3);font-weight:400">人口 500 万以上国家</span></h4>';
+        h+='<div class="dc-cols"><div>'+dcRank('GDP 增长最快', hl.gdp&&hl.gdp.up)+'</div>'+
+           '<div>'+dcRank('GDP 下降最多', hl.gdp&&hl.gdp.down)+'</div></div>';
+      }
+    }else if(j.kind==='fx'){
+      h+='<div class="dc-chips">';
+      h+=dcChip('汇率日期', esc((j.date&&j.date.new)||'—'), '上一版 '+esc((j.date&&j.date.old)||'—'));
+      h+=dcChip('币种数', (j.counts&&j.counts.new)||'—', '上一版 '+((j.counts&&j.counts.old)||'—'));
+      h+=dcChip('变动币种', ((j.movers||[]).length)+' 个', '');
+      h+='</div>';
+      if((j.movers||[]).length){
+        var mx2=0.01; j.movers.forEach(function(m){mx2=Math.max(mx2,Math.abs(m.pct||0))});
+        h+='<table style="margin-top:12px"><thead><tr><th>币种</th><th>名称</th><th>旧汇率</th><th>新汇率</th><th>变化</th></tr></thead><tbody>';
+        j.movers.forEach(function(m){
+          h+='<tr><td><b>'+esc(m.code)+'</b></td><td>'+esc(m.name)+'</td><td style="color:var(--ink3)">'+esc(m.old)+'</td><td>'+esc(m.new)+'</td>'+
+             '<td style="color:'+dcColor(m.pct)+';white-space:nowrap">'+dcPct(m.pct)+dcBar(m.pct,mx2)+'</td></tr>';
+        });
+        h+='</tbody></table>';
+      }
+    }
+    return h;
+  }
+
+  /* ---- 逐国明细表：人口 / GDP / 人均 GDP / 出口前三 ---- */
+  function dcCell(c){
+    if(!c||c.v===null||c.v===undefined) return '<span class="dc-muted">—</span>';
+    var s='<b>'+esc(c.text)+'</b>'+(c.y?' <span class="dc-y">'+esc(c.y)+'</span>':'');
+    if(c.changed) s+='<div class="dc-delta" style="color:'+dcColor(c.pct)+'">'+esc(c.old_text)+' → '+dcPct(c.pct)+'</div>';
+    return s;
+  }
+  function dcTrade(t, kind){
+    if(!t||!(t.top3||[]).length)
+      return '<span class="dc-muted" title="该国 '+(kind==='imports'?'进口':'出口')+'数据尚未抓取，补齐后自动显示">暂无数据</span>';
+    return t.top3.map(function(x){
+      return '<div class="dc-hs"><span class="dc-hs-n">HS'+esc(x.hs)+'</span>'+esc(x.zh)+
+             '<span class="dc-hs-v">'+(x.usd/1e8).toFixed(0)+' 亿'+(x.share!=null?' · '+Math.round(x.share*100)+'%':'')+'</span></div>';
+    }).join('')+'<div class="dc-y">'+esc(t.year||'')+' 年</div>';
+  }
+  function loadCountries(host, bid, name){
+    api('/api/admin/staging/countries/'+encodeURIComponent(bid)+'/'+encodeURIComponent(name)).then(function(r){
+      if(!r.ok){ host.innerHTML='<p class="hint">逐国明细加载失败：'+esc(r.j.error||'')+'</p>'; return; }
+      var d=r.j, rows=d.rows||[], tr=d.trade||{}, src=d.source||{};
+      var ny=(d.years&&d.years.new&&d.years.new[d.years.new.length-1])||'';
+      var h='<div class="dc-cthead"><h4>逐国明细 <span class="dc-y">共 '+d.total+' 国，'+d.changed+' 国有变化</span></h4>'+
+        '<div class="dc-ctools"><span class="dc-shown dc-y">显示 '+d.total+' 行</span>'+
+        '<input class="dc-search" placeholder="搜索国家 / ISO3">'+
+        '<label class="dc-only"><input type="checkbox" class="dc-onlycb"> 只看有变化</label></div></div>';
+      h+='<div class="dc-ctmeta">'+
+         '<span><b>人口 / GDP / 人均 GDP</b>：'+esc(ny)+' 年 · 世行 WDI（来源更新 '+esc(src.updated||'—')+'，抓取 '+esc((src.fetched_at||'').slice(0,10)||'—')+'）</span>'+
+         '<span><b>出口 / 进口前三</b>：各国最新年份 · UN Comtrade（'+
+           '出口 '+((tr.exports)||0)+' 国，进口 '+((tr.imports)||0)+' 国，'+esc((tr.generated_at||'—').slice(0,10))+' 汇总）</span>'+
+         '</div>';
+      h+='<div class="dc-tablewrap"><table class="dc-table"><thead><tr>'+
+         '<th>国家</th><th>人口</th><th>GDP</th><th>人均 GDP</th><th>出口前三（营收）</th><th>进口前三（支出）</th></tr></thead><tbody>';
+      rows.forEach(function(x){
+        h+='<tr data-k="'+esc((x.name+' '+x.iso).toLowerCase())+'" data-chg="'+(x.changed?1:0)+'" class="'+(x.changed?'dc-chgrow':'')+'">'+
+           '<td><b>'+esc(x.name)+'</b> <span class="dc-y">'+esc(x.iso)+'</span></td>'+
+           '<td>'+dcCell(x.pop)+'</td><td>'+dcCell(x.gdp)+'</td><td>'+dcCell(x.pc)+'</td>'+
+           '<td class="dc-ex">'+dcTrade(x.exports,'exports')+'</td>'+
+           '<td class="dc-ex">'+dcTrade(x.imports,'imports')+'</td></tr>';
+      });
+      h+='</tbody></table></div>';
+      host.innerHTML=h;
+      var q=host.querySelector('.dc-search'), cb=host.querySelector('.dc-onlycb');
+      function apply(){
+        var s=(q.value||'').trim().toLowerCase(), only=cb.checked;
+        var shown=0;
+        host.querySelectorAll('tbody tr').forEach(function(tr){
+          var ok=(!s||tr.dataset.k.indexOf(s)>=0)&&(!only||tr.dataset.chg==='1');
+          tr.style.display=ok?'':'none';
+          if(ok) shown++;
+        });
+        var tip=host.querySelector('.dc-shown');
+        if(tip) tip.textContent='显示 '+shown+' 行';
+      }
+      q.oninput=apply; cb.onchange=apply;
+    });
+  }
+
+  $$('[data-stage]').forEach(function(b){b.onclick=function(){
+    b.disabled=true; var old=b.textContent; b.textContent='抓取中…';
+    api('/api/admin/staging/fetch',{method:'POST',body:{kind:b.dataset.stage}}).then(function(r){
+      b.disabled=false; b.textContent=old;
+      toast(r.j.ok?'已抓取到待审区，请在下方检查':(r.j.error||'抓取失败'),!r.j.ok);
+      if(r.j.ok){ RV_SEL=r.j.batch.id; RV_PAGE=1; loadReview(); }   /* 新批次排在最前，回到第 1 页 */
+    });
+  }});
+  $('#rvPublish').onclick=function(){
+    if(!RV_SEL) return;
+    if(!confirm('确定通过并发布？正式数据将被覆盖（旧数据会自动备份）。')) return;
+    var b=this;b.disabled=true;
+    api('/api/admin/staging/publish',{method:'POST',body:{id:RV_SEL}}).then(function(r){
+      b.disabled=false;
+      toast(r.j.ok?('已发布：'+(r.j.published||[]).join(', ')):(r.j.error||'发布失败'),!r.j.ok);
+      loadReview();
+    });
+  };
+  $('#rvReject').onclick=function(){
+    if(!RV_SEL) return;
+    if(!confirm('确定驳回并丢弃该批次？')) return;
+    var b=this;b.disabled=true;
+    api('/api/admin/staging/reject',{method:'POST',body:{id:RV_SEL}}).then(function(r){
+      b.disabled=false;
+      toast(r.j.ok?'已驳回':'失败',!r.j.ok);
+      RV_SEL=null; loadReview();
+    });
+  };
+
+  /* 邮件 */
+  function loadMail(){
+    api('/api/admin/settings').then(function(r){
+      $('#mtMode').textContent=(r.j.smtp&&r.j.smtp.configured)?'当前使用 SMTP 真实发信。':'当前未配置 SMTP，测试邮件将写入 data/outbox/*.eml。';
+    });
+    api('/api/admin/mail/outbox').then(function(r){
+      var fs=(r.j&&r.j.files)||[];
+      $('#mList').innerHTML=fs.length?('<table><thead><tr><th>文件</th><th>收件人</th><th>主题</th><th>大小</th><th></th></tr></thead><tbody>'+
+        fs.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.to)+'</td><td>'+esc(x.subject)+'</td><td>'+x.size+'</td><td><button class="btn" data-mail="'+esc(x.name)+'">查看</button></td></tr>'}).join('')+'</tbody></table>')
+        :'<div class="empty"><span>✉</span>发件箱为空（未配置 SMTP 时邮件会落在这里）</div>';
+      $$('#mList [data-mail]').forEach(function(b){b.onclick=function(){
+        api('/api/admin/mail/read?name='+encodeURIComponent(b.dataset.mail)).then(function(r){
+          if(!r.ok){toast(r.j.error||'读取失败',true);return}
+          $('#mDetail').style.display='';
+          $('#mDetailBody').innerHTML='<div class="row"><span class="k">收件人</span><span class="v">'+esc(r.j.headers.to)+'</span></div>'+
+            '<div class="row"><span class="k">主题</span><span class="v">'+esc(r.j.headers.subject)+'</span></div>'+
+            '<div class="row"><span class="k">时间</span><span class="v">'+esc(r.j.headers.date)+'</span></div><pre>'+esc(r.j.text)+'</pre>';
+        });
+      }});
+    });
+  }
+  $('#mtGo').onclick=function(){
+    var b=this;b.disabled=true;
+    api('/api/admin/mail/test',{method:'POST',body:{to:$('#mtTo').value.trim(),subject:$('#mtSub').value.trim(),text:$('#mtText').value.trim()}}).then(function(r){
+      b.disabled=false;toast(r.j.ok?('已发送（'+(r.j.kind||'outbox')+'）'):(r.j.error||'失败'),!r.j.ok);
+      if(r.j.ok)loadMail();
+    });
+  };
+
+  /* 设置 */
+  function loadSettings(){
+    api('/api/admin/settings').then(function(r){
+      var s=r.j.smtp||{};
+      $('#setSmtp').innerHTML=[['SMTP 主机',s.host||'未配置'],['端口',s.port||'—'],['SSL',s.ssl?'是':'否'],
+        ['发件地址',s.from||'—'],['账号',s.user||'—'],['状态',s.configured?'<span class="badge ok">已配置</span>':'<span class="badge warn">未配置 · 走 outbox</span>']]
+        .map(function(x){return '<div class="row"><span class="k">'+x[0]+'</span><span class="v">'+x[1]+'</span></div>'}).join('');
+      $('#pwNote').innerHTML=r.j.default_password?'<span class="badge warn">当前使用默认密码 orbis2026，强烈建议修改</span>':'密码已自定义。';
+      $('#unNew').placeholder='新账号（当前：'+(r.j.username||'admin')+'）';
+      $('#unNote').textContent='当前账号：'+(r.j.username||'admin')+'。修改后请用新账号登录。';
+    });
+  }
+  $('#unGo').onclick=function(){
+    var b=this;b.disabled=true;
+    api('/api/admin/username',{method:'POST',body:{username:$('#unNew').value.trim(),password:$('#unPw').value}}).then(function(r){
+      b.disabled=false;toast(r.j.ok?'账号已修改，请用新账号重新登录':(r.j.error||'失败'),!r.j.ok);
+      if(r.j.ok){$('#unNew').value='';$('#unPw').value='';loadSettings()}
+    });
+  };
+  $('#pwGo').onclick=function(){
+    var b=this;b.disabled=true;
+    api('/api/admin/password',{method:'POST',body:{old:$('#pwOld').value,new:$('#pwNew').value}}).then(function(r){
+      b.disabled=false;toast(r.j.ok?'密码已修改，请重新登录':(r.j.error||'失败'),!r.j.ok);
+      if(r.j.ok){$('#pwOld').value='';$('#pwNew').value='';loadSettings()}
+    });
+  };
+
+  /* 爬虫：两种更新模式 */
+  function fmtTime(s){ return s ? String(s).replace('T',' ').slice(0,16) : '—'; }
+  function loadCrawler(){
+    api('/api/admin/crawler/status').then(function(r){
+      if(!r.ok){toast('加载数据抓取状态失败',true);return}
+      var d=r.j||{}, a=d.auto||{}, lr=d.last_result||{};
+      var okBadge = lr.ok===true?'<span class="badge ok">成功</span>':(lr.ok===false?'<span class="badge err">失败</span>':'<span class="badge info">—</span>');
+      var cards=[
+        ['数据版本', d.version||'—', '最近一个完整月份'],
+        ['下次自动更新', fmtTime(d.next_run), a.enabled?'已启用':'已停用'],
+        ['上次运行', fmtTime(d.last_run), lr.mode==='schedule'?'定时触发':'手动触发'],
+        ['待审批次', d.pending_batches||0, '个']
+      ];
+      $('#cwCards').innerHTML=cards.map(function(c){
+        return '<div class="card"><div class="k">'+c[0]+'</div><div class="v">'+esc(c[1])+'</div><div class="d">'+esc(c[2]||'')+'</div></div>';
+      }).join('');
+      var pad=function(n){n=String(n);return n.length<2?('0'+n):n};
+      var rows=[
+        ['自动更新', a.enabled?'<span class="badge ok">已启用</span>':'<span class="badge info">已停用</span>'],
+        ['计划', '每月 '+a.day+' 号 '+pad(a.hour)+':'+pad(a.minute)],
+        ['上次结果', okBadge+(lr.error?' <span class="badge err">'+esc(lr.error)+'</span>':'')],
+        ['当前时间', fmtTime(d.now)]
+      ];
+      $('#cwStatus').innerHTML=rows.map(function(x){
+        return '<div class="row"><span class="k">'+x[0]+'</span><span class="v">'+x[1]+'</span></div>';
+      }).join('');
+      $('#cwEnabled').checked=!!a.enabled;      $('#cwDay').value=a.day; $('#cwHour').value=a.hour; $('#cwMin').value=a.minute;
+      var log=d.log||[];
+      $('#cwLog').innerHTML=log.length?('<table><thead><tr><th>时间</th><th>方式</th><th>结果</th><th>版本</th><th>耗时</th><th>说明</th></tr></thead><tbody>'+
+        log.map(function(x){
+          var det=x.error||(x.years?('年份 '+(x.years[0]||'')+'–'+(x.years[1]||'')):'—');
+          return '<tr><td>'+esc(fmtTime(x.at))+'</td><td>'+esc(x.trigger||x.mode||'')+'</td><td>'+
+            (x.ok?'<span class="badge ok">成功</span>':'<span class="badge err">失败</span>')+'</td><td>'+esc(x.version||'—')+
+            '</td><td>'+esc(x.seconds!=null?x.seconds+'s':'—')+'</td><td>'+esc(det)+'</td></tr>';
+        }).join('')+'</tbody></table>')
+        :'<div class="empty"><span>⟳</span>还没有运行记录</div>';
+      loadTrade();
+    });
+  }
+  $('#cwSave').onclick=function(){
+    var b=this;b.disabled=true;
+    api('/api/admin/crawler/config',{method:'POST',body:{
+      day:+$('#cwDay').value, hour:+$('#cwHour').value, minute:+$('#cwMin').value,
+      enabled:$('#cwEnabled').checked
+    }}).then(function(r){
+      b.disabled=false;
+      toast(r.j.ok?('已保存，下次自动更新：'+fmtTime(r.j.next_run)):(r.j.error||'保存失败'),!r.j.ok);
+      if(r.j.ok)loadCrawler();
+    });
+  };
+  $('#cwRunAuto').onclick=function(){
+    if(!confirm('立即执行一次自动更新？抓取后会直接合并进 data.js 并重建页面（旧数据自动备份）。')) return;
+    var b=this;b.disabled=true;b.textContent='执行中…';
+    api('/api/admin/crawler/run',{method:'POST',body:{mode:'auto'}}).then(function(r){
+      b.disabled=false;b.textContent='立即执行一次';
+      toast(r.j.ok?'已开始，约 30~90 秒完成，稍后刷新本页看记录':(r.j.error||'启动失败'),!r.j.ok);
+      if(r.j.ok)setTimeout(loadCrawler,12000);
+    });
+  };
+  $('#cwRunReview').onclick=function(){
+    var b=this;b.disabled=true;b.textContent='抓取中…';
+    api('/api/admin/crawler/run',{method:'POST',body:{mode:'review'}}).then(function(r){
+      b.disabled=false;b.textContent='抓取到待审区';
+      toast(r.j.ok?'已抓到待审区，请到「数据审核」检查':(r.j.error||'抓取失败'),!r.j.ok);
+      if(r.j.ok)loadCrawler();
+    });
+  };
+  $('#cwGoReview').onclick=function(){ loadPage('review'); };
+
+  /* 贸易数据抓取 */
+  function loadTrade(){
+    api('/api/admin/trade/status').then(function(r){
+      if(!r.ok){ $('#twStatus').innerHTML='<p class="hint">读取贸易抓取状态失败</p>'; return; }
+      var d=r.j, cov=d.coverage||{}, h='';
+      h+='<div class="row"><span class="k">覆盖</span><span class="v">出口 <b>'+cov.exports+'</b> 国 · 进口 <b>'+cov.imports+'</b> 国 · 共 '+cov.countries+' 国</span></div>';
+      if(d.running){
+        var pct=d.todo?Math.min(100,Math.round((d.index||0)/d.todo*100)):0;
+        h+='<div class="row"><span class="k">正在抓取</span><span class="v">'+esc(d.phase||'')+' · '+esc(d.current||'')+
+           ' <span class="dc-y">'+(d.index||0)+'/'+(d.todo||0)+'</span></span></div>';
+        h+='<div class="dc-prog"><i style="width:'+pct+'%"></i></div>';
+      }else if(d.quota){
+        h+='<div class="row"><span class="k">状态</span><span class="v"><span class="badge warn">配额用尽 · 明天继续</span></span></div>';
+      }else if(d.summary&&d.summary.build){
+        h+='<div class="row"><span class="k">上次结果</span><span class="v">已合并 <b>'+d.summary.build.countries+'</b> 国数据</span></div>';
+      }else{
+        h+='<div class="row"><span class="k">状态</span><span class="v"><span class="badge info">空闲</span></span></div>';
+      }
+      $('#twStatus').innerHTML=h;
+      if(d.running) setTimeout(loadTrade,5000);
+    });
+  }
+  function runTrade(mode,btn){
+    btn.disabled=true; var t=btn.textContent; btn.textContent='启动中…';
+    api('/api/admin/trade/run',{method:'POST',body:{mode:mode}}).then(function(r){
+      btn.disabled=false; btn.textContent=t;
+      toast(r.j.ok?'已开始抓取，进度见下方':(r.j.error||'启动失败'),!r.j.ok);
+      if(r.j.ok) setTimeout(loadTrade,1500);
+    });
+  }
+  $('#twBoth').onclick=function(){ runTrade('both',this) };
+  $('#twX').onclick=function(){ runTrade('x',this) };
+  $('#twM').onclick=function(){ runTrade('m',this) };
+
+  checkLogin();
+})();
+</script>
+<style>
+/* 数据对比：概览条 / 指标卡 / 变化条 */
+.dc-head{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;margin-bottom:12px;font-size:12px}
+.dc-head.chg{background:rgba(232,174,62,.10);border:1px solid rgba(232,174,62,.30)}
+.dc-head.same{background:rgba(72,208,138,.08);border:1px solid rgba(72,208,138,.25)}
+.dc-head b{font-size:12px;letter-spacing:.04em}
+.dc-head.chg b{color:var(--warn)}.dc-head.same b{color:var(--ok)}
+.dc-head span{color:var(--ink2)}
+.dc-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px}
+.dc-chip{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.dc-chip .k{font-size:10px;color:var(--ink3);letter-spacing:.06em}
+.dc-chip .v{font-size:13px;color:var(--ink);font-weight:600;margin-top:5px}
+.dc-chip .v i{color:var(--acc);font-style:normal;margin:0 4px}
+.dc-chip .v em{display:block;font-style:normal;font-weight:400;font-size:10.5px;color:var(--ink3);margin-top:3px}
+.dc-bar{display:inline-block;width:62px;height:5px;border-radius:3px;background:rgba(120,160,210,.14);vertical-align:middle;margin-left:6px;overflow:hidden}
+.dc-bar i{display:block;height:100%;border-radius:3px}
+.dc-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dc-rank h5{font-size:11px;color:var(--ink3);margin:6px 0 8px;font-weight:500}
+.dc-line{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:11.5px}
+.dc-line .n{width:90px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-line .b{flex:1}
+.dc-line .p{width:64px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:820px){.dc-cols{grid-template-columns:1fr}}
+/* 逐国明细表 */
+.dc-ct{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.dc-cthead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.dc-cthead h4{margin:0!important}
+.dc-ctmeta{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:10.5px;color:var(--ink3);margin:0 0 10px}
+.dc-ctmeta b{color:var(--ink2);font-weight:500}
+.dc-prog{height:5px;border-radius:3px;background:rgba(120,160,210,.14);margin:8px 0 2px;overflow:hidden}
+.dc-prog i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .4s}
+.dc-ctools{display:flex;align-items:center;gap:12px;margin-left:auto}
+.dc-search{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:6px 10px;color:var(--ink);font-size:11.5px;width:170px}
+.dc-search:focus{outline:none;border-color:var(--acc2)}
+.dc-only{font-size:11px;color:var(--ink2);display:flex;align-items:center;gap:5px;cursor:pointer}
+.dc-tablewrap{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.dc-table{margin:0}
+.dc-table thead th{position:sticky;top:0;z-index:2;background:#0b1624}
+.dc-table tbody tr:hover{background:rgba(127,200,239,.045)}
+.dc-table td{vertical-align:top;padding:8px 10px;border-bottom:1px solid rgba(120,160,210,.08)}
+.dc-table td b{font-variant-numeric:tabular-nums}
+.dc-chgrow{background:rgba(232,174,62,.05)}
+.dc-y{font-size:9.5px;color:var(--ink3);font-weight:400}
+.dc-muted{color:var(--ink3);font-size:11px}
+.dc-delta{font-size:10px;margin-top:2px;font-variant-numeric:tabular-nums}
+.dc-hs{font-size:10.5px;line-height:1.55;color:var(--ink2);white-space:nowrap}
+.dc-hs-n{display:inline-block;min-width:34px;color:var(--ink3);font:9.5px ui-monospace,Consolas,monospace}
+.dc-hs-v{color:var(--acc2);margin-left:5px;font-variant-numeric:tabular-nums}
+[data-dc-box],.dc-flash{outline:1px solid rgba(240,168,104,.55);outline-offset:6px;border-radius:8px;animation:dcpulse 1.4s ease-out}
+@keyframes dcpulse{0%{background:rgba(240,168,104,.10)}100%{background:transparent}}
+</style>
+</body>
+</html>
