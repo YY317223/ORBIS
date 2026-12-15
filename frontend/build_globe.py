@@ -4,10 +4,11 @@ import base64, os
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(BASE, "globe_assets")
+DIST = os.path.join(BASE, "dist")
 
 tpl = open(os.path.join(BASE, "globe_template.html"), encoding="utf-8").read()
 three = open(os.path.join(ASSETS, "three.min.js"), encoding="utf-8").read()
-data = open(os.path.join(BASE, "..", "data.js"), encoding="utf-8").read()
+data = open(os.path.join(DIST, "data.js"), encoding="utf-8").read()
 
 if "</script" in three.lower():
     raise SystemExit("three.min.js 含有 </script>，需要转义")
@@ -34,7 +35,7 @@ for k, v in TEX.items():
         raise SystemExit("模板缺少占位符 " + k)
     html = html.replace(k, v)
 
-out = os.path.join(BASE, "..", "orbis.html")
+out = os.path.join(DIST, "orbis.html")
 with open(out, "w", encoding="utf-8") as f:
     f.write(html)
 print("wrote", os.path.abspath(out), "%.1f MB" % (os.path.getsize(out) / 1048576), "| 贴图", day_file)

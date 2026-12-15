@@ -5,12 +5,12 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-WorkingDirectory=/opt/orbis/server
+WorkingDirectory=/opt/orbis/backend
 Environment=HOST=0.0.0.0
 Environment=PORT=8080
 Environment=BASE_URL=http://orbis.8.137.183.172.nip.io
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/usr/bin/python3 /opt/orbis/server/app.py
+ExecStart=/usr/bin/python3 /opt/orbis/backend/app.py
 Restart=always
 RestartSec=5
 

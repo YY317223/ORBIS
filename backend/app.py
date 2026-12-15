@@ -36,14 +36,15 @@ import crawler
 import on_demand
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+ROOT = os.path.dirname(HERE)                          # 项目根目录
+FRONTEND = os.path.join(ROOT, "frontend", "dist")     # 前端成品目录（前后端分离）
 DATA = os.path.join(HERE, "data")
 WB = os.path.join(DATA, "wb.json")
 FX = os.path.join(DATA, "fx.json")
 FX_HOURS = float(os.environ.get("FX_HOURS", "6"))   # 汇率刷新间隔（央行牌价每天发布，6h 足够跟上）
 DB = os.path.join(DATA, "subs.db")
-PAGE = os.path.join(ROOT, "orbis.html")
-ADMIN_PAGE = os.path.join(ROOT, "admin.html")
+PAGE = os.path.join(FRONTEND, "orbis.html")
+ADMIN_PAGE = os.path.join(FRONTEND, "admin.html")
 
 HOST = os.environ.get("HOST", "127.0.0.1")   # 公网部署：HOST=0.0.0.0
 PORT = int(os.environ.get("PORT", "8765"))
@@ -179,7 +180,7 @@ def cn_names():
         return _NAMES
     _NAMES = {}
     try:
-        with open(os.path.join(ROOT, "data.js"), encoding="utf-8") as f:
+        with open(os.path.join(FRONTEND, "data.js"), encoding="utf-8") as f:
             s = f.read()
         d = json.loads(s[s.index("{"): s.rindex("}") + 1])
         for c in d.get("countries", []):
@@ -888,7 +889,7 @@ class Handler(BaseHTTPRequestHandler):
         rel = p.lstrip("/")
         if not rel.startswith("assets/") or ".." in rel:
             return self._send(404, "not found", "text/plain; charset=utf-8")
-        path = os.path.join(ROOT, rel)
+        path = os.path.join(FRONTEND, rel)
         if not os.path.isfile(path):
             return self._send(404, "not found", "text/plain; charset=utf-8")
         ext = os.path.splitext(path)[1].lower()

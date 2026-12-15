@@ -9,8 +9,8 @@ __pycache__/
 
 # 运行数据与真实凭据（不入仓库）
 *.db
-server/config.json
-server/data/
+backend/config.json
+backend/data/
 **/data/admin.json
 **/data/trade_cache/
 **/data/backups/
