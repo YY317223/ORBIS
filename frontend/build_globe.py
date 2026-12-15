@@ -26,8 +26,24 @@ TEX = {
     "__TEX_DAY__": uri(day_file, "image/jpeg"),
     "__TEX_NORMAL__": uri("earth_normal_2048.jpg", "image/jpeg"),
     "__TEX_SPEC__": uri("earth_specular_2048.jpg", "image/jpeg"),
-    "__TEX_CLOUDS__": uri("earth_clouds_1024.png", "image/png"),
+    "__TEX_CLOUDS__": uri("earth_clouds_2k.jpg", "image/jpeg"),
+    "__TEX_LIGHTS__": uri("earth_lights.jpg", "image/jpeg"),
+    "__TEX_LOGIN__": uri("login_earth.jpg", "image/jpeg"),
 }
+
+# 拆分的源码只在构建时读取，静态成品仍可离线使用。
+for key, name in {
+    "__PCARD_JSON__": "pcard.json",
+    "__CULTURE_JSON__": "culture.json",
+    "/*__ORBIT_JS__*/": "orbit.js",
+    "/*__REGION_JS__*/": "region.js",
+    "/*__ATLAS_CSS__*/": "atlas.css",
+}.items():
+    with open(os.path.join(BASE, name), encoding="utf-8") as f:
+        block = f.read()
+    if tpl.count(key) != 1 or "</script" in block.lower() or "</style" in block.lower():
+        raise SystemExit("无法内联 " + name)
+    tpl = tpl.replace(key, block)
 
 html = tpl.replace("/*__THREE_JS__*/", three).replace("/*__GLOBE_DATA__*/", data)
 for k, v in TEX.items():
