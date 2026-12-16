@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<link rel="icon" href="data:,">
 <!-- __OD_GATE_START__ -->
 <style id="odGateCss">
 html.od-gate-wait #authgate{opacity:0!important;pointer-events:none!important}
@@ -1063,6 +1064,10 @@ body.panel-dragging *{cursor:grabbing!important}
 </div>
 <canvas id="globe"></canvas>
 <div id="vignette"></div>
+<div id="homeSky" aria-hidden="true"></div>
+<div id="homeGlance" class="chrome"></div>
+<div id="homeCompass" class="chrome"></div>
+<div id="homeSwitcher" class="chrome" hidden><button id="homeMenu" aria-haspopup="true" aria-expanded="false" title="切换主界面风格"></button><div id="homeChoices" hidden></div></div>
 <div id="cx"></div>
 
 <div id="brand" class="chrome">
@@ -1080,14 +1085,14 @@ body.panel-dragging *{cursor:grabbing!important}
 <div id="search-wrap" class="chrome">
   <div id="search" class="glass">
     <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.7" stroke="#9DB0C6" stroke-width="1.4"/><path d="M10.5 10.5 14 14" stroke="#9DB0C6" stroke-width="1.4" stroke-linecap="round"/></svg>
-    <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="搜索国家，回车进入">
+    <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="搜索国家或城市">
   </div>
   <div id="sugg" class="glass"></div>
 </div>
 
 <div id="acc" class="chrome">
   <button id="insbtn" class="glass" title="洞察工作台 · 排名 / 汇率 / 轨迹孪生 / 相关性 / 报告"><span class="ins-ico">✦</span> 洞察工作台</button>
-  <button id="accbtn" class="glass" title="我的账户">👤 <span id="accid">···</span></button>
+  <button id="accbtn" class="glass" title="我的账户"><span id="accid">···</span></button>
 </div>
 <div id="accpanel" class="chrome">
   <div class="hd"><b>我的账户</b><button id="accx" title="收起">✕</button></div>
@@ -1299,7 +1304,7 @@ body.panel-dragging *{cursor:grabbing!important}
   <button id="zin" title="放大">＋</button>
   <button id="zout" title="缩小">－</button>
   <div class="sep"></div>
-  <button id="pol" class="pol on" title="洲别 / 卫星">洲别</button>
+  <button id="pol" class="pol on" title="洲别 / 卫星"><span>洲别</span></button>
   <button id="auto" class="auto on" title="自动旋转">↻</button>
   <button id="zreset" title="回到初始视角">⤢</button>
   <div class="sep"></div>
@@ -2341,15 +2346,22 @@ function setHoverContinent(key){
 }
 
 /* ============================================================ 7. 相机 / 交互 */
+var homeThemes={orbit:'星轨观测台',folio:'经纬图志',aurora:'极光数据舱'};
+var homeKey=previewOptions.get('ui');
+if(!Object.keys(homeThemes).includes(homeKey))homeKey='orbit';
+document.documentElement.dataset.ui=homeKey;
 function homeRadius(){
   var aspect=window.innerWidth/window.innerHeight;
-  return clamp(Math.hypot(1,1/(Math.tan(21*RAD)*Math.min(.755,aspect*.80))),3.35,7);
+  var diameter=homeKey==='aurora' && innerWidth>960 ? .676 : homeKey==='folio' ? .717 : .735;
+  if(innerWidth<=740) diameter=Math.min(diameter,innerHeight>=760 ? .53 : .56);
+  var visible=Math.min(diameter, aspect*(innerWidth<=960 ? .78 : .51));
+  return clamp(Math.hypot(1,1/(Math.tan(21*RAD)*visible)),3.35,7);
 }
 var START={lon:104,lat:24,r:homeRadius()};
 var state={theta:START.lon*Math.PI/180,phi:(90-START.lat)*Math.PI/180,r:5.6,vT:0,vP:0,last:0,anim:null,autoOn:true,pol:true};
 if(previewOptions.get('view')==='satellite'){
   state.pol=false;
-  $('#pol').textContent='卫星';
+  $('#pol span').textContent='卫星';
   $('#pol').classList.remove('on');
   setPolVis();
 }
@@ -2438,17 +2450,18 @@ function setPolVis(){
   // 洲别=显示政区边界与染色；卫星=纯影像，隐藏政区层与染色（行为始终一致）
   var show=!!state.pol;
   polVisible.value=show?1:0;
-  $('#cregion').style.opacity=state.pol?'1':'.65';
+  $('#cregion').style.opacity=state.pol?'1':'.92';
   markDirty();
 }
 $('#pol').onclick=function(e){
   e.stopPropagation();
   state.pol=!state.pol;
   $('#pol').classList.toggle('on',state.pol);
-  $('#pol').textContent=state.pol?'洲别':'卫星';
+  $('#pol span').textContent=state.pol?'洲别':'卫星';
   setPolVis();
   updatePreview();
   updateCx();
+  if(!CV.open&&homeTick)homeTick();
 };
 $('#zreset').onclick=goHome;
 $('#perf').onclick=function(e){
@@ -3306,6 +3319,7 @@ function animate(now){
   var moving=motionDrag||autoSpin;
   if(!CV.open) tickLinks(now);                  // 对比连线光点（30fps、按需标记 dirty）
   updateCx();
+  if(!CV.open&&homeTick)homeTick();
 
   /* 采样率：拖动/惯性时降到 1 倍（像素量最多 1/4）；手动流畅模式始终低采样 */
   var wantPR=(motionDrag||perfMode)?LQ_PR:HQ_PR;
@@ -3670,8 +3684,8 @@ function placeSubbar(){
   if(!bar || !bar.classList.contains('on')) return;
   if(!btn) return;
   var r=btn.getBoundingClientRect();
-  bar.style.right=Math.max(10, window.innerWidth-r.right)+'px';
-  bar.style.bottom=Math.max(10, window.innerHeight-r.top+10)+'px';
+  bar.style.right=Math.max(10, Math.min(innerWidth-bar.offsetWidth-10, innerWidth-r.right))+'px';
+  bar.style.bottom=Math.max(10,Math.min(window.innerHeight-bar.offsetHeight-10,window.innerHeight-r.top+10))+'px';
 }
 function toggleSubbar(force){
   var bar=$('#subbar'); if(!bar) return;
@@ -3687,6 +3701,7 @@ function fitCmp(){
   if(dock.classList.contains('hide')||el.classList.contains('ov')){ el.style.bottom=''; return; }
   // 放到下一帧再量：同一帧里刚改过指标，数据台还没按新内容换行，量到的高度会偏小
   requestAnimationFrame(function(){
+    if(homeKey==='aurora'&&innerWidth>960){el.style.bottom='15vh';return}
     var t=dock.getBoundingClientRect().top;
     el.style.bottom=Math.max(120, Math.round(window.innerHeight-t+14))+'px';
     placeSubbar();
@@ -4250,7 +4265,7 @@ function fillSceneStats(){
   if(e&&cn&&ind){
     var j=indLastIdx('pc'); if(j<0) j=YMAX;
     var a=cn.pc&&cn.pc[j], b=ind.pc&&ind.pc[j];
-    if(a&&b) e.textContent='中国人均 GDP 是印度的 '+(a/b).toFixed(1)+' 倍 · 一键对比';
+    if(a&&b) e.textContent='中国人均 GDP 是印度的 '+(a/b).toFixed(1)+' 倍';
   }
   var leEl=document.querySelector('#start [data-go="life"] em');
   if(leEl){
@@ -6247,6 +6262,8 @@ $('#subadd').onchange=function(e){
   renderTicks();
   watchDock();
 })();
+
+/*__HOME_JS__*/
 
 /* 供自动化校验使用 */
 window.__globe={
@@ -8341,5 +8358,6 @@ body.plan-free #pcard .pc-more[data-pro] > button{color:rgba(232,163,74,.72)}
 })();
 </script>
 <!-- __ONDEMAND_END__ -->
+<style>/*__HOME_CSS__*/</style>
 </body>
 </html>

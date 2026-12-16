@@ -39,6 +39,8 @@ for key, name in {
     "/*__REGION_JS__*/": "region.js",
     "/*__COUNTRY_JS__*/": "country.js",
     "/*__ATLAS_CSS__*/": "atlas.css",
+    "/*__HOME_JS__*/": "home.js",
+    "/*__HOME_CSS__*/": "home.css",
 }.items():
     with open(os.path.join(BASE, name), encoding="utf-8") as f:
         block = f.read()
