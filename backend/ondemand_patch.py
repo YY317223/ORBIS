@@ -18,7 +18,8 @@ import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-ORBIS_HTML = os.path.join(ROOT, "orbis.html")
+FRONTEND = os.path.join(ROOT, "frontend", "dist")
+ORBIS_HTML = os.path.join(FRONTEND, "orbis.html")
 
 MARK_START = "<!-- __ONDEMAND_START__ -->"
 MARK_END = "<!-- __ONDEMAND_END__ -->"

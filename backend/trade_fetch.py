@@ -2,11 +2,15 @@
 # -*- coding: utf-8 -*-
 """项目内置的贸易数据抓取（UN Comtrade，出口/进口 HS 2 位章）。
 
-为什么要单独做：Comtrade 免费接口限速严（约 45 秒/国）、每日配额有限，
-全量 213 国要跑几个小时，所以必须
+为什么要单独做：Comtrade 免费接口限速严、每日配额有限，逐国请求很容易在
+配额用尽前只跑完一个流向，所以这里做了几件事：
+  - 一次请求多个报告国（reporterCode 逗号拼接，默认每批 10 国），大幅减少请求数；
   - 逐国缓存，断了能续；
-  - 挂在后台线程里跑，不阻塞 HTTP；
-  - 配额用尽时立刻停下并记录状态，等下一轮（明天）自动续上。
+  - 无数据的国家也写入缓存（带 tried_at，默认 7 天内不重查），
+    避免“没数据的国家每次都重查”把配额耗光；
+  - 先抓进口（M）再抓出口（X），保证覆盖更差的进口优先补上；
+  - 回退年份从 4 个减到 2 个；
+  - 挂在后台线程里跑，不阻塞 HTTP；配额用尽时立刻停下并记录状态，等下一轮自动续上。
 
 产物：
   data/trade_cache/X/<ISO3>.json   出口缓存
@@ -35,7 +39,9 @@ REPORTERS = os.path.join(DATA, "comtrade_reporters.json")
 BASE = "https://comtradeapi.un.org/public/v1/preview/C/A/HS"
 REPORT_URL = "https://comtradeapi.un.org/files/v1/app/reference/Reporters.json"
 UA = "ORBIS/1.0 (own data service; contact admin)"
-FALLBACK_YEARS = (2025, 2024, 2023, 2022)
+FALLBACK_YEARS = (2024, 2023)
+BATCH_SIZE = 10
+NO_DATA_TTL_DAYS = 7
 FLOW_NAME = {"X": "出口", "M": "进口"}
 
 _LOCK = threading.Lock()
@@ -160,7 +166,7 @@ def _rows_of(j):
 
 
 def fetch_country(code, flow):
-    """先取最新年份，空则逐年回退。"""
+    """先取最新年份，空则按 FALLBACK_YEARS 回退（单国用，按需更新也会调用）。"""
     rows, year = _rows_of(_get("%s?reporterCode=%d&partnerCode=0&flowCode=%s&cmdCode=AG2" % (BASE, code, flow)))
     if rows:
         return rows, year
@@ -173,19 +179,94 @@ def fetch_country(code, flow):
     return [], None
 
 
+def _batch_rows(j):
+    """把多国响应的数据按 reporterCode 分组，返回 {reporter_code: (rows, year)}。
+
+    响应里同一报告国可能带多个年份；这里取年份最大的那一组（与旧版逻辑一致）。
+    """
+    err = (j.get("error") or "").strip()
+    if err:
+        raise RuntimeError(err[:80])
+    by_code = {}
+    for r in j.get("data") or []:
+        cmd = str(r.get("cmdCode") or "")
+        if len(cmd) != 2 or not cmd.isdigit() or cmd in ("98", "99"):
+            continue
+        v = r.get("primaryValue")
+        if v is None:
+            v = r.get("fobvalue")
+        if v is None or v <= 0:
+            continue
+        try:
+            code = int(r.get("reporterCode"))
+        except (TypeError, ValueError):
+            continue
+        period = str(r.get("period") or "")
+        by_code.setdefault(code, {}).setdefault(period, []).append({"hs": cmd, "v": float(v)})
+    out = {}
+    for code, years in by_code.items():
+        y = max(years.keys()) if years else ""
+        out[code] = (years.get(y, []), y or None)
+    return out
+
+
+def fetch_batch(codes, flow, period=None):
+    """一次请求多个报告国。codes 为数字（或数字字符串）列表；
+    返回 {report_code: (rows, year)}（未出现的报告国视为无数据）。"""
+    codes = [c for c in (codes or []) if c is not None and str(c).strip() != ""]
+    if not codes:
+        return {}
+    codes_s = ",".join(str(int(c)) for c in codes)
+    url = "%s?reporterCode=%s&partnerCode=0&flowCode=%s&cmdCode=AG2" % (BASE, codes_s, flow)
+    if period:
+        url += "&period=%s" % period
+    return _batch_rows(_get(url))
+
+
 def _cache_path(flow, iso):
     return os.path.join(CACHE_X if flow == "X" else CACHE_M, "%s.json" % iso)
 
 
-def _has_cache(flow, iso):
+def _has_cache(flow, iso, ttl_days=NO_DATA_TTL_DAYS):
+    """有数据的缓存永久视为已抓；无数据的缓存默认 7 天内不重复查询。"""
     p = _cache_path(flow, iso)
     if not os.path.exists(p):
         return False
     try:
         with open(p, encoding="utf-8") as f:
-            return bool(json.load(f).get("rows"))
+            rec = json.load(f)
     except (OSError, json.JSONDecodeError):
         return False
+    if not isinstance(rec, dict):
+        return False
+    if rec.get("rows"):
+        return True
+    ts = rec.get("tried_at") or rec.get("fetched_at")
+    if not ts:
+        try:
+            ts = datetime.fromtimestamp(os.path.getmtime(p), tz=timezone.utc).isoformat()
+        except OSError:
+            return False
+    try:
+        when = datetime.fromisoformat(ts)
+    except ValueError:
+        return False
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    return (datetime.now(timezone.utc) - when).total_seconds() < ttl_days * 86400
+
+
+def _write_cache(flow, iso, rep_code, rows, year):
+    """写单国缓存（有数据/无数据都写，带 tried_at，供 _has_cache 判断 TTL）。"""
+    rec = {"iso3": iso, "reporter_code": rep_code, "flow": flow,
+           "year": year, "rows": sorted(rows, key=lambda x: -x["v"]),
+           "fetched_at": _now(), "tried_at": _now()}
+    os.makedirs(os.path.dirname(_cache_path(flow, iso)), exist_ok=True)
+    tmp = _cache_path(flow, iso) + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(rec, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, _cache_path(flow, iso))
+    return rec
 
 
 def _count(flow):
@@ -256,46 +337,102 @@ def build_trade_json():
 
 # ---------------------------------------------------------------- 主流程
 def run_flow(flow, pause=4.0, budget=None, on_tick=None):
-    """抓一轮某个流向。返回 {done, nodata, failed, quota, seconds}。"""
+    """抓一轮某个流向：优先按批（多个报告国一次请求）。
+
+    返回 {done, nodata, failed, quota, seconds}。
+    """
     t0 = time.time()
     iso_list = _countries()
     rep = reporters()
     todo = [i for i in iso_list if i in rep and not _has_cache(flow, i)]
     total_known = len([i for i in iso_list if i in rep])
     result = {"done": 0, "nodata": 0, "failed": 0, "quota": False, "seconds": 0}
+    size = max(1, int(BATCH_SIZE))
 
-    for idx, iso in enumerate(todo, 1):
+    for start in range(0, len(todo), size):
         if budget and (time.time() - t0) > budget:
             result["stopped_by_budget"] = True
             break
+        chunk = todo[start:start + size]
         state = {"running": True, "flow": flow, "phase": FLOW_NAME.get(flow, flow),
-                 "current": iso, "index": idx, "todo": len(todo),
+                 "current": chunk[0], "index": start + 1, "todo": len(todo),
                  "have": _count(flow), "total": total_known,
                  "quota": False, "started_at": None}
         _write_progress(state)
-        try:
-            rows, year = fetch_country(rep[iso], flow)
-        except QuotaExceeded as e:
-            result["quota"] = True
-            state.update({"quota": True, "error": str(e)})
-            _write_progress(state)
-            break
-        except Exception as e:  # noqa: BLE001
-            result["failed"] += 1
-            time.sleep(8)
-            continue
+        codes = [rep[i] for i in chunk]
 
-        rec = {"iso3": iso, "reporter_code": rep[iso], "flow": flow,
-               "year": year, "rows": sorted(rows, key=lambda x: -x["v"]), "fetched_at": _now()}
-        os.makedirs(os.path.dirname(_cache_path(flow, iso)), exist_ok=True)
-        tmp = _cache_path(flow, iso) + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(rec, f, ensure_ascii=False, separators=(",", ":"))
-        os.replace(tmp, _cache_path(flow, iso))
-        if rows:
-            result["done"] += 1
-        else:
-            result["nodata"] += 1
+        # 1) 批量请求；如果批量失败就降级逐国，避免一颗坏码拖垮整批
+        got = None
+        quota_err = None
+        try:
+            got = fetch_batch(codes, flow)
+            for code in codes:
+                got.setdefault(code, ([], None))
+        except QuotaExceeded as e:
+            quota_err = e
+        except Exception as e:  # noqa: BLE001
+            print("[trade] batch failed, fallback single:", flow, str(e)[:80])
+            got = {}
+            for iso in chunk:
+                try:
+                    got[rep[iso]] = fetch_country(rep[iso], flow)
+                except QuotaExceeded as qe:
+                    quota_err = qe
+                    break
+                except Exception:  # noqa: BLE001
+                    result["failed"] += 1
+                    time.sleep(2)
+
+        if quota_err is not None:
+            result["quota"] = True
+            state.update({"quota": True, "error": str(quota_err)})
+            _write_progress(state)
+            # 已成功拿到的照常落缓存；没请求到的不写空缓存，留待下一轮
+            for iso in chunk:
+                code = rep[iso]
+                if code in got:
+                    rows, year = got[code]
+                    _write_cache(flow, iso, code, rows, year)
+            break
+
+        # 2) 写本批结果（无数据也写，带 tried_at，_has_cache 据此做 TTL）
+        missing = []
+        for iso in chunk:
+            code = rep[iso]
+            if code not in got:  # 降级时个别国家请求失败，下次再试
+                continue
+            rows, year = got[code]
+            _write_cache(flow, iso, code, rows, year)
+            if rows:
+                result["done"] += 1
+            else:
+                result["nodata"] += 1
+                missing.append(iso)
+
+        # 3) 无数据的国家用上一个年份批量回退一次（最多 1 年，省请求）
+        if missing and FALLBACK_YEARS:
+            try:
+                got2 = fetch_batch([rep[i] for i in missing], flow, period=FALLBACK_YEARS[0])
+            except QuotaExceeded as e:
+                result["quota"] = True
+                state.update({"quota": True, "error": str(e)})
+                _write_progress(state)
+                break
+            except Exception:  # noqa: BLE001
+                got2 = {}
+            for iso in missing:
+                rows, year = got2.get(rep[iso], ([], None))
+                if rows:
+                    _write_cache(flow, iso, rep[iso], rows, year)
+                    result["nodata"] -= 1
+                    result["done"] += 1
+
+        if on_tick:
+            try:
+                on_tick({"flow": flow, "done": result["done"],
+                         "nodata": result["nodata"], "failed": result["failed"]})
+            except Exception:  # noqa: BLE001
+                pass
         time.sleep(pause)
 
     result["seconds"] = round(time.time() - t0, 1)
@@ -303,13 +440,13 @@ def run_flow(flow, pause=4.0, budget=None, on_tick=None):
 
 
 def run(mode="both", pause=4.0, budget=None):
-    """后台线程入口：先出口后进口，最后合并。"""
+    """后台线程入口：默认先进口（M）后出口（X），最后合并。"""
     with _LOCK:
         if _STATE.get("running"):
             return False
         _STATE["running"] = True
     try:
-        flows = {"x": ["X"], "m": ["M"], "both": ["X", "M"]}.get(mode, ["X", "M"])
+        flows = {"x": ["X"], "m": ["M"], "both": ["M", "X"]}.get(mode, ["M", "X"])
         summary = {}
         for f in flows:
             summary[f] = run_flow(f, pause=pause, budget=budget)

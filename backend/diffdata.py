@@ -11,7 +11,8 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-DATA_JS = os.path.join(ROOT, "data.js")
+FRONTEND = os.path.join(ROOT, "frontend", "dist")
+DATA_JS = os.path.join(FRONTEND, "data.js")
 
 IND_LABEL = {
     "gdp": "GDP 总量", "pc": "人均 GDP", "pop": "人口", "le": "预期寿命",

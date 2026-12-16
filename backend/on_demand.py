@@ -127,6 +127,7 @@ def _snapshot(max_age=SNAPSHOT_MAX_AGE):
 
     为什么不用单国接口：实测 /country/{iso}/... 在这条网络下 45 秒必超时，
     而 /country/all 只要 1~2 秒。所以统一拉全量再取单国，顺带被多次请求复用。
+    世行接口失败时退回离线底库（wb.json + DBnomics/OWID 补充，方案 3/4）。
     """
     try:
         age = time.time() - os.path.getmtime(SNAPSHOT)
@@ -146,7 +147,26 @@ def _snapshot(max_age=SNAPSHOT_MAX_AGE):
             prev = json.load(f)
     except (OSError, json.JSONDecodeError):
         prev = None
-    doc = fetch_wb.build(prev)
+    try:
+        doc = fetch_wb.build(prev)
+    except Exception as e:  # noqa: BLE001
+        print("[ondemand] 世行快照失败，改用离线底库:", e)
+        try:
+            import supplement
+            doc = supplement.offline_doc()
+        except Exception as e2:  # noqa: BLE001
+            if prev is None:
+                raise
+            print("[ondemand] 离线底库也失败，沿用上次 wb.json:", e2)
+            doc = prev
+    # 用 DBnomics / OWID 离线底库补缺失值（只补 None，不覆盖已有值）
+    try:
+        import supplement
+        stats = supplement.merge_into(doc)
+        if any(isinstance(v, dict) and (v.get("filled") or v.get("added")) for v in stats.values()):
+            print("[ondemand] 离线补充:", stats)
+    except Exception as e:  # noqa: BLE001
+        print("[ondemand] 离线补充合并失败:", e)
     os.makedirs(DATA, exist_ok=True)
     tmp = SNAPSHOT + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:

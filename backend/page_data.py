@@ -19,10 +19,11 @@ from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+FRONTEND = os.path.join(ROOT, "frontend", "dist")
 DATA = os.path.join(HERE, "data")
 WB = os.path.join(DATA, "wb.json")
-DATA_JS = os.path.join(ROOT, "data.js")
-ORBIS_HTML = os.path.join(ROOT, "orbis.html")
+DATA_JS = os.path.join(FRONTEND, "data.js")
+ORBIS_HTML = os.path.join(FRONTEND, "orbis.html")
 BACKUPS = os.path.join(DATA, "backups")
 
 SERIES = ("gdp", "pc", "pop", "le")
@@ -73,6 +74,16 @@ def apply(backup=True):
         raise RuntimeError("缺少 backend/data/wb.json，先抓取世行数据")
     with open(WB, encoding="utf-8") as f:
         wb = json.load(f)
+    # 方案 3/4：世行缺失单元格用 DBnomics / OWID 离线底库补齐（只补 None，不覆盖已有值）
+    try:
+        import supplement
+        st = supplement.merge_into(wb)
+        supp = {k: v for k, v in st.items()
+                if isinstance(v, dict) and (v.get("filled") or v.get("added"))}
+        if supp:
+            print("[page_data] 补充数据:", supp)
+    except Exception as e:  # noqa: BLE001
+        print("[page_data] 补充数据合并失败:", e)
 
     years = list(wb.get("years") or [])
     if not years:
@@ -128,7 +139,8 @@ def apply(backup=True):
     meta["updated"] = version_label()
     meta["fetched_at"] = wb.get("fetched_at")
     meta["source_updated"] = wb.get("source_updated")
-    meta["data_note"] = ("数值来自世界银行 WDI，未做估算或插值；"
+    meta["data_note"] = ("数值以世界银行 WDI 为主；缺失单元格由 DBnomics / OWID 离线底库补齐"
+                         "（只填缺失，不覆盖已有值）；未做估算或插值；"
                          "版本号为最近一个完整月份，抓取时间为 fetched_at。")
 
     if backup and os.path.exists(DATA_JS):
