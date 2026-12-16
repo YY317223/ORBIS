@@ -37,6 +37,7 @@ for key, name in {
     "__CULTURE_JSON__": "culture.json",
     "/*__ORBIT_JS__*/": "orbit.js",
     "/*__REGION_JS__*/": "region.js",
+    "/*__COUNTRY_JS__*/": "country.js",
     "/*__ATLAS_CSS__*/": "atlas.css",
 }.items():
     with open(os.path.join(BASE, name), encoding="utf-8") as f:

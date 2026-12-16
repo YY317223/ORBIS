@@ -188,7 +188,6 @@ body:has(#dts:not(.off)) #start{bottom:188px}
   #country.dockon #ctitle{padding-left:0}
   #country.dockon #cacts{padding-right:4px}
   #country.dockon #cacts button{gap:0}
-  #country:not(.dockon) #cstats{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-height:660px) and (min-width:981px){
   #start{bottom:86px}
@@ -199,4 +198,74 @@ body:has(#dts:not(.off)) #start{bottom:188px}
 @media(max-width:1220px) and (min-width:1080px){
   #country.dockon #chelp{display:none}
   #country.dockon #clist{max-height:calc(100vh - 183px)}
+}
+@media(max-width:760px) and (min-height:581px){#country.dockon #maptools{bottom:121px}}
+
+/* 国家图志 */
+#country:not(.dockon) #chud,#country:not(.dockon) #ccities{
+  background:linear-gradient(145deg,#0f252ff5,#081722f7 70%);border:1px solid #afdae137;
+  box-shadow:0 12px 34px #04111d40,inset 0 1px #e0ffff0b;border-radius:15px}
+#country:not(.dockon) #ctitle .n{font-size:25px;letter-spacing:.045em}
+#country:not(.dockon) #ctitle .e{color:#a2d5c7;letter-spacing:.06em;font:12px/1.25 Consolas,monospace;margin-top:5px}
+#country:not(.dockon) #ctitle .zone,#country:not(.dockon) #cstats .k{color:#9ebac3;font-size:11px}
+#country:not(.dockon) #ctitle img{width:47px;height:33px;border-radius:4px}
+#country:not(.dockon) #cstory{max-width:none;line-height:1.8}
+#country:not(.dockon) #cstats .v{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+#country:not(.dockon) #cstats .v small{font-size:9px;letter-spacing:0}
+#country:not(.dockon) #maptools{position:absolute;display:flex;right:26px;bottom:88px;z-index:32;
+  padding:3px;border-radius:11px;pointer-events:auto}
+#country:not(.dockon) :is(#clegend,#ccities) i.cap{background:#ffd783;border:1px solid #0d2533;box-shadow:0 0 0 1px #ffd783}
+#country:not(.dockon) :is(#clegend,#ccities) i.adm1{background:#a4f9df;box-shadow:none}
+#country:not(.dockon) :is(#clegend,#ccities) i.gen{background:transparent;border-color:#e6f6ff;opacity:1}
+#country:not(.dockon) #ccities button.on,#country:not(.dockon) #ccities button:hover{background:#96eadb1a;color:#fff}
+#ccities button.on em{color:#b8f4e0}
+#ccities>b strong{color:#9fe4d6;font-weight:500;letter-spacing:0}
+#ccities>b span{display:none}
+@media(min-width:1150px){
+  #country:not(.dockon) #ccities{
+    flex-direction:column;align-items:stretch;top:20px;right:20px;bottom:auto;width:216px;
+    max-height:calc(100% - 170px);padding:0 10px 10px;mask-image:none;overflow:auto;
+    scrollbar-width:thin;scrollbar-color:#43606b transparent;gap:0}
+  #ccities::-webkit-scrollbar{display:block;width:4px}
+  #ccities::-webkit-scrollbar-thumb{background:#446170}
+  #ccities>b{display:flex;align-items:center;gap:8px;color:#edf8fc;font-size:13px;letter-spacing:.08em;
+    margin:0 0 4px;position:sticky;top:0;padding:15px 6px;background:#0e222d;z-index:1;border-bottom:1px solid #adcad526}
+  #ccities>b strong{font:12px Consolas,monospace}
+  #ccities>b span{display:block;margin-left:auto;font-size:11px;color:#97afb9;font-weight:400}
+  #ccities button{height:42px;padding:0 7px;font-size:12px;gap:9px;position:relative;color:#daebee}
+  #ccities button span{text-overflow:ellipsis;overflow:hidden}
+  #ccities button i{flex:none}
+  #ccities button em{margin-left:auto;font-size:11px;font-variant-numeric:tabular-nums;color:#9fbbc4}
+  #ccities button:after{content:"";position:absolute;bottom:2px;left:7px;right:7px;height:2px;
+    background:linear-gradient(90deg,#74c9b6 var(--share),#aec5ce18 var(--share));border-radius:3px}
+  #ccities button:has(i.cap):after{background:linear-gradient(90deg,#e6be78 var(--share),#aec5ce18 var(--share))}
+}
+@media(max-width:1149px){
+  #country:not(.dockon) #maptools{top:28px;bottom:auto}
+}
+@media(max-width:760px){
+  #country:not(.dockon) #ctitle .n{font-size:19px}
+  #country:not(.dockon) #cstats .v{font-size:13px}
+  #country:not(.dockon) #maptools{right:14px;bottom:12px;top:auto}
+  #country:not(.dockon) #chelp{display:none}
+  #country:not(.dockon) #clegend{display:flex;bottom:14px;left:14px;gap:10px;padding:8px;font-size:10px}
+}
+@media(max-width:344px){
+  #country:not(.dockon) #clegend{gap:5px;font-size:9px;padding-inline:5px}
+  #country:not(.dockon) #maptools button{width:25px}
+}
+#country.dockon #mapwater{display:none}
+#maptools #mapwater[aria-pressed=true]{background:#a0e5df1c;color:#86dddc}
+@media(max-width:760px){
+  #country:not(.dockon) #chud{padding:10px 13px}
+  #country:not(.dockon) #ctitle{padding:4px 0}
+  #country:not(.dockon) #crumb{top:17px}
+  #country:not(.dockon) #cstats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:7px 0}
+  #country:not(.dockon) #cstats .v{white-space:normal}
+  #country:not(.dockon) #ccities{bottom:58px}
+  #country:not(.dockon) #clegend{gap:8px;padding-inline:6px}
+}
+@media(max-width:369px){
+  #country:not(.dockon) #maptools button{width:23px}
+  #country:not(.dockon) #clegend{gap:4px;font-size:9px}
 }

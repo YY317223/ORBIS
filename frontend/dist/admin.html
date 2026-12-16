@@ -135,6 +135,8 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
 @media(max-width:820px){.side{width:62px}.side .brand .r h2,.side .brand small,.nav button span,.side .ft{display:none}
  .nav button{justify-content:center}.main{padding:20px 16px 50px}}
 </style>
+<link rel="stylesheet" href="/assets/console.css?v=3">
+<script src="/assets/console.js?v=3"></script>
 </head>
 <body>
 
@@ -142,22 +144,24 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
 <div id="login">
   <div class="lg">
     <div class="mark"><span class="orb"></span><h1>ORBIS</h1></div>
-    <p class="sub">ADMIN CONSOLE · 管理控制台</p>
-    <label>管理员账号<input id="user" type="text" placeholder="管理员账号（默认 admin）" autocomplete="username" value="admin"></label>
-    <label>管理员密码<input id="pw" type="password" placeholder="请输入管理员密码" autocomplete="current-password"></label>
+    <h2>登录管理控制台</h2>
+    <p class="sub">请使用 ORBIS 管理员账号登录</p>
+    <label>账号<input id="user" type="text" placeholder="请输入管理员账号" autocomplete="username" value="admin"></label>
+    <label>密码<input id="pw" type="password" placeholder="请输入管理员密码" autocomplete="current-password"></label>
+    <button id="peek" type="button" aria-label="显示密码"></button>
     <button class="go" id="lgGo">进入控制台</button>
     <button class="btn" id="lgDirect" style="display:none;width:100%;margin-top:8px">已有会话 · 直接进入控制台</button>
-    <div class="err" id="lgErr"></div>
-    <p class="note">默认账号 <b>admin</b> / 密码 <b>orbis2026</b>（登录后请修改）。独立管理员账号，与普通用户无关。连续 5 次错误锁定 15 分钟。</p>
+    <div role="status" class="err" id="lgErr"></div>
+    <p class="note">连续 5 次验证失败后，账号会锁定 15 分钟。</p>
     <a class="back" href="/">← 返回主站</a>
   </div>
 </div>
 
 <div id="app">
   <aside class="side">
-    <div class="brand"><div class="r"><span class="orb" style="width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#8FD0FF,#2E7BD6 45%,#123A73 80%);display:inline-block"></span><h2>ORBIS</h2></div><small>ADMIN CONSOLE</small></div>
+    <div class="brand"><div class="r"><span class="orb"></span><h2>ORBIS</h2></div><small>管理控制台</small></div>
     <nav class="nav" id="nav">
-      <button data-p="overview" class="on"><i>◈</i><span>总览</span></button>
+      <button data-p="overview" class="on"><i>◈</i><span>运行总览</span></button>
       <button data-p="users"><i>◎</i><span>用户管理</span></button>
       <button data-p="subs"><i>✉</i><span>订阅管理</span></button>
       <button data-p="data"><i>▤</i><span>数据管理</span></button>
@@ -166,50 +170,79 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
       <button data-p="mail"><i>✦</i><span>邮件中心</span></button>
       <button data-p="settings"><i>⚙</i><span>系统设置</span></button>
     </nav>
-    <div class="ft"><div id="whoSide">管理员</div><button id="logout">退出登录</button><a href="/" style="font-size:11px;color:var(--ink3);text-decoration:none;display:block;padding-top:4px">← 返回主站</a></div>
+    <div class="ft">
+      <a href="/" class="external" aria-label="返回主站"><i data-icon="compass"></i><span>返回主站</span><i data-icon="external"></i></a>
+      <div class="account"><i data-icon="account"></i><div id="whoSide">管理员<small>Administrator</small></div><button id="logout" aria-label="退出登录" title="退出登录" data-icon="exit"></button></div>
+    </div>
   </aside>
   <main class="main">
-    <div class="top"><h1 id="ptitle">总览<small>OVERVIEW</small></h1><div class="who"><span class="dot"></span>数据服务在线</div></div>
-
-    <!-- 总览 -->
+    <div class="top">
+      <div class="crumb"><button id="collapse" aria-label="收起侧栏" title="收起侧栏" data-icon="split"></button><span>控制台</span><i data-icon="chevron"></i><h1 id="ptitle">运行总览</h1></div>
+      <div class="who"><span class="dot"></span><span id="state">等待数据</span><time id="syncTime"></time><button id="reload" title="刷新当前页面" aria-label="刷新当前页面" data-icon="crawler"></button></div>
+    </div>
     <section class="page on" id="p-overview">
-      <div class="cards" id="ovCards"></div>
-      <div class="box"><h3>数据管道状态</h3><div id="ovStatus"></div></div>
-      <div class="box"><h3>最近数据事件</h3><div id="ovEvents"></div></div>
+      <header id="sky">
+        <div class="eyebrow">ORBIS OBSERVATORY</div>
+        <h2>全球数据总览</h2>
+        <div id="skyFacts">
+          <div><b id="countryCount">—</b>国家和地区</div>
+          <div><b id="yearRange">—</b>数据年份</div>
+          <div><b id="fxCount">—</b>币种</div>
+        </div>
+      </header>
+      <div id="ovCards"></div>
+      <div class="ovGrid">
+        <section id="coverage" class="box">
+          <h3>指标覆盖率<select id="metric" aria-label="覆盖指标"><option value="gdp">国内生产总值</option><option value="pc">人均 GDP</option><option value="pop">总人口</option><option value="le">预期寿命</option><option value="urb">城镇化率</option><option value="ind">工业占比</option></select></h3>
+          <div class="reading"><strong id="covValue">—</strong><span id="delta"></span><span id="covYear"></span></div>
+          <div id="bars"></div>
+        </section>
+        <section class="box" id="pipeline">
+          <h3>数据管道<button data-go="data" class="jump">管理数据<i data-icon="arrow"></i></button></h3>
+          <div id="ovStatus"></div>
+          <div id="warning" hidden><i data-icon="shield"></i>正在使用默认密码<button id="pwdSetup">立即修改<i data-icon="chevron"></i></button></div>
+        </section>
+      </div>
+      <div class="box" id="activity"><h3>最近数据事件<button class="jump" data-go="data">全部记录<i data-icon="arrow"></i></button></h3><div id="ovEvents"></div></div>
     </section>
 
     <!-- 用户 -->
     <section class="page" id="p-users">
+      <header class="pageHead"><span class="eyebrow"></span><h2></h2></header>
       <div class="bar"><input id="uq" placeholder="搜索邮箱" style="width:220px"><button class="btn pri" id="uSearch">搜索</button><span class="hint" style="margin:0">共 <b id="uTotal">0</b> 个用户</span></div>
       <div class="box"><table><thead><tr><th>ID</th><th>邮箱</th><th>虚拟币</th><th>会员</th><th>开通时间</th><th>注册时间</th></tr></thead><tbody id="uRows"></tbody></table><div class="pager"><button class="btn" id="uPrev">← 上一页</button><span id="uPage">1</span><button class="btn" id="uNext">下一页 →</button></div></div>
     </section>
 
     <!-- 订阅 -->
     <section class="page" id="p-subs">
+      <header class="pageHead"><span class="eyebrow"></span><h2></h2></header>
       <div class="bar"><input id="sq" placeholder="搜索邮箱或国家代码" style="width:240px"><button class="btn pri" id="sSearch">搜索</button><span class="hint" style="margin:0">共 <b id="sTotal">0</b> 条订阅</span></div>
       <div class="box"><table><thead><tr><th>ID</th><th>邮箱</th><th>关注国家</th><th>订阅时间</th><th>操作</th></tr></thead><tbody id="sRows"></tbody></table><div class="pager"><button class="btn" id="sPrev">← 上一页</button><span id="sPage">1</span><button class="btn" id="sNext">下一页 →</button></div></div>
     </section>
 
     <!-- 数据 -->
     <section class="page" id="p-data">
-      <div class="box"><h3>数据源状态</h3><div id="dStatus"></div></div>
-      <div class="box"><h3>手动刷新</h3>
-        <div class="bar"><button class="btn pri" data-refresh="wb">刷新世行数据</button><button class="btn pri" data-refresh="fx">刷新汇率</button><button class="btn pri" data-refresh="all">全部刷新</button></div>
-        <p class="hint">刷新在后台异步执行，世行数据约需数十秒。可到「总览」查看状态灯变化。</p>
+      <header class="pageHead"><span class="eyebrow"></span><h2></h2></header>
+      <div class="sources">
+        <section class="box"><h3><i data-icon="world"></i>世界银行<button class="btn" data-refresh="wb">刷新世行数据</button></h3><div id="dStatus"></div></section>
+        <section class="box"><h3><i data-icon="money"></i>外汇汇率<button class="btn" data-refresh="fx">刷新汇率</button></h3><div id="fxStatus"></div></section>
       </div>
-      <div class="box"><h3>数据事件（大变记录）</h3><div id="dEvents"></div></div>
+      <div class="bar dataTools"><p class="hint">刷新任务在后台运行，可到运行总览查看抓取状态。</p><button class="btn pri" data-refresh="all">全部刷新</button></div>
+      <div class="box"><h3>数据变化记录</h3><div id="dEvents"></div></div>
     </section>
 
     <!-- 数据审核：抓取→暂存→人工检查→发布 -->
     <section class="page" id="p-review">
-      <div class="box"><h3>抓取新数据到待审区</h3>
+      <header class="pageHead"><span class="eyebrow"></span><h2></h2></header>
+      <div class="box"><h3>新建审核批次</h3>
+        <div class="reviewSteps"><span><i data-icon="crawler"></i>抓取到暂存区</span><i data-icon="arrow"></i><span><i data-icon="review"></i>核对数据差异</span><i data-icon="arrow"></i><span><i data-icon="data"></i>审核后发布</span></div>
         <div class="bar">
-          <button class="btn pri" data-stage="wb">抓取世行数据</button>
-          <button class="btn pri" data-stage="fx">抓取汇率</button>
+          <button class="btn" data-stage="wb">抓取世行数据</button>
+          <button class="btn" data-stage="fx">抓取汇率</button>
           <button class="btn pri" data-stage="all">全部抓取</button>
-          <span class="hint" style="margin:0">抓取结果只进暂存区，不会自动覆盖项目数据</span>
+
         </div>
-        <p class="hint">抓取可能需要数十秒。完成后在下方待审列表检查，确认无误再点「发布」更新到项目。</p>
+        <p class="hint">抓取可能需要数十秒。新数据会暂存在下方列表，发布前不会覆盖现有数据。</p>
       </div>
       <div class="box"><h3>待审批次</h3><div id="rvList"></div></div>
       <div class="box" id="rvDetailBox" style="display:none"><h3>批次详情 · 人工检查</h3><div id="rvDetail"></div>
@@ -222,9 +255,10 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
 
     <!-- 爬虫：两种更新模式 -->
     <section class="page" id="p-crawler">
+      <header class="pageHead"><span class="eyebrow"></span><h2></h2></header>
       <div class="cards" id="cwCards"></div>
 
-      <div class="box"><h3>模式一 · 每月自动更新（无需审核）</h3>
+      <div class="box"><h3>每月自动更新（无需审核）</h3>
         <div class="bar">
           <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="cwEnabled"> 启用每月自动更新</label>
           <span class="hint" style="margin:0">每月</span>
@@ -240,7 +274,7 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
         <p class="hint">到点自动抓取世行与汇率，<b>直接</b>合并进 data.js 并重建 orbis.html，用户刷新即可看到。旧数据自动备份到 <code>data/backups/</code>。</p>
       </div>
 
-      <div class="box"><h3>模式二 · 实时更新（需管理员审批）</h3>
+      <div class="box"><h3>手动更新（需审核）</h3>
         <div class="bar">
           <button class="btn pri" id="cwRunReview">抓取到待审区</button>
           <button class="btn" id="cwGoReview">去数据审核页</button>
@@ -265,6 +299,7 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
 
     <!-- 邮件 -->
     <section class="page" id="p-mail">
+      <header class="pageHead"><span class="eyebrow"></span><h2></h2></header>
       <div class="box"><h3>发信测试</h3>
         <div class="bar"><input id="mtTo" placeholder="收件邮箱" style="width:200px"><input id="mtSub" placeholder="主题（可选）" style="width:220px"></div>
         <div class="bar"><input id="mtText" placeholder="正文（可选）" style="width:400px"><button class="btn pri" id="mtGo">发送测试邮件</button></div>
@@ -276,8 +311,9 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
 
     <!-- 设置 -->
     <section class="page" id="p-settings">
+      <header class="pageHead"><span class="eyebrow"></span><h2></h2></header>
       <div class="box"><h3>SMTP 邮件配置</h3><div id="setSmtp"></div>
-        <p class="hint">SMTP 配置保存在后端 <code>config.json</code>。当前版本只展示状态，修改请直接编辑该文件后重启服务。</p>
+        <p class="hint">SMTP 配置保存在后端 <code>config.json</code>。修改后请重启服务。</p>
       </div>
       <div class="box"><h3>管理员账号</h3>
         <div class="bar"><input id="unNew" type="text" placeholder="新账号（3-24位小写字母/数字/_）" style="width:250px"><input id="unPw" type="password" placeholder="当前密码" style="width:170px"><button class="btn pri" id="unGo">修改账号</button></div>
@@ -340,13 +376,13 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
   function enter(){ $('#login').classList.add('gone'); $('#app').classList.add('on'); loadPage('overview'); }
 
   /* 导航 */
-  var TITLES={overview:['总览','OVERVIEW'],users:['用户管理','USERS'],subs:['订阅管理','SUBSCRIPTIONS'],
+  var TITLES={overview:['运行总览','OVERVIEW'],users:['用户管理','USERS'],subs:['订阅管理','SUBSCRIPTIONS'],
     data:['数据管理','DATA'],review:['数据审核','DATA REVIEW'],crawler:['数据抓取','DATA FETCH'],
     mail:['邮件中心','MAIL'],settings:['系统设置','SETTINGS']};
   function loadPage(p){
     $$('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.p===p)});
     $$('.page').forEach(function(s){s.classList.toggle('on',s.id==='p-'+p)});
-    var t=TITLES[p]||['','']; $('#ptitle').innerHTML=t[0]+'<small>'+t[1]+'</small>';
+    var t=TITLES[p]||['','']; OrbisConsole.page(p,t);
     if(p==='overview')loadOverview();
     else if(p==='users')loadUsers();
     else if(p==='subs')loadSubs();
@@ -360,28 +396,20 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
   $('#logout').onclick=function(){api('/api/admin/logout',{method:'POST'}).then(function(){location.reload()})};
 
   /* 总览 */
+  OrbisConsole.init(loadPage);
   function loadOverview(){
+    api('/api/wb').then(function(r){OrbisConsole.chart(r.ok?r.j:null)});
     api('/api/admin/overview').then(function(r){
-      if(!r.ok){toast('加载失败',true);return}
-      var d=r.j,s=d.status||{},f=d.fetch||{};
-      var cards=[['用户数',d.users,'人',''],['订阅数',d.subs,'条',''],['已发送事件',d.sent,'条',''],
-        ['发件箱邮件',d.outbox,'封',''],['数据年份',(s.years&&s.years[1])||'—','年',''],
-        ['数据状态',s.ok?'正常':'异常',s.ok?'在线':'检查',s.ok?'ok':'err']];
-      $('#ovCards').innerHTML=cards.map(function(c){return '<div class="card"><div class="k">'+c[0]+'</div><div class="v '+(c[3]||'')+'">'+esc(c[1])+'</div><div class="d">'+c[2]+'</div></div>'}).join('');
-      var rows=[['数据抓取',f.fetching?'<span class="badge warn">进行中</span>':'<span class="badge ok">空闲</span>'],
-        ['汇率抓取',f.fx_fetching?'<span class="badge warn">进行中</span>':'<span class="badge ok">空闲</span>'],
-        ['上次抓取',esc(s.last_fetch||'—')],['世行更新日期',esc(s.source_updated||'—')],
-        ['国家数',s.countries||0],['最后尝试',esc(f.last_try||'—')],
-        ['错误',f.error?'<span class="badge err">'+esc(f.error)+'</span>':'<span class="badge ok">无</span>'],
-        ['汇率',s.fx?('date '+esc(s.fx.date)+' · '+s.fx.count+' 币种'):'—']];
-      $('#ovStatus').innerHTML=rows.map(function(x){return '<div class="row"><span class="k">'+x[0]+'</span><span class="v">'+x[1]+'</span></div>'}).join('');
-      if(d.admin_default_password) $('#ovStatus').insertAdjacentHTML('beforeend','<div class="row"><span class="k">安全</span><span class="v"><span class="badge warn">正在使用默认管理员密码，请尽快修改</span></span></div>');
+      if(!r.ok){OrbisConsole.state(false);toast('加载失败',true);return}
+      var d=r.j,s=d.status||{};
+      OrbisConsole.overview(d,s,esc);
     });
     api('/api/admin/events?limit=8').then(function(r){
+      if(!r.ok){$('#ovEvents').textContent='事件加载失败';return}
       var rows=(r.j&&r.j.rows)||[];
       $('#ovEvents').innerHTML=rows.length?('<table><thead><tr><th>国家</th><th>指标</th><th>年份</th><th>类型</th><th>旧值</th><th>新值</th></tr></thead><tbody>'+
         rows.map(function(e){return '<tr><td><b>'+esc(e.iso)+'</b></td><td>'+esc(e.ind)+'</td><td>'+esc(e.year)+'</td><td>'+esc(e.kind)+'</td><td>'+esc(e.old)+'</td><td>'+esc(e.new)+'</td></tr>'}).join('')+'</tbody></table>')
-        :'<div class="empty"><span>◌</span>暂无数据变化事件</div>';
+        :'<div class="empty">' + OrbisConsole.icon('events') + '暂无数据变化事件</div>';
     });
   }
 
@@ -395,7 +423,7 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
       $('#uPrev').disabled=up<=1; $('#uNext').disabled=up*20>=d.total;
       $('#uRows').innerHTML=d.rows.length?d.rows.map(function(u){
         return '<tr><td>'+u.id+'</td><td><b>'+esc(u.email)+'</b></td><td>'+u.coins+'</td><td><span class="badge '+(u.member?'ok':'info')+'">'+(u.member?'完整版':'免费版')+'</span></td><td>'+esc(u.since||'—')+'</td><td>'+esc(u.created||'—')+'</td></tr>'
-      }).join(''):'<tr><td colspan="6"><div class="empty"><span>◎</span>还没有注册用户</div></td></tr>';
+      }).join(''):'<tr><td colspan="6"><div class="empty">' + OrbisConsole.icon('users') + '<b>暂无匹配用户</b>用户注册后，账号信息会显示在这里</div></td></tr>';
     });
   }
   $('#uSearch').onclick=function(){up=1;loadUsers()};
@@ -412,7 +440,7 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
       $('#sPrev').disabled=sp<=1; $('#sNext').disabled=sp*20>=d.total;
       $('#sRows').innerHTML=d.rows.length?d.rows.map(function(x){
         return '<tr><td>'+x.id+'</td><td><b>'+esc(x.email)+'</b></td><td>'+esc(x.codes||'—')+' <span class="badge info">'+x.count+' 国</span></td><td>'+esc(x.created||'—')+'</td><td><button class="btn danger" data-del="'+esc(x.email)+'">退订</button></td></tr>'
-      }).join(''):'<tr><td colspan="5"><div class="empty"><span>✉</span>还没有订阅记录</div></td></tr>';
+      }).join(''):'<tr><td colspan="5"><div class="empty">' + OrbisConsole.icon('subs') + '<b>暂无匹配订阅</b>用户关注国家后，订阅记录会显示在这里</div></td></tr>';
       $$('#sRows [data-del]').forEach(function(b){b.onclick=function(){
         if(!confirm('确定退订 '+b.dataset.del+' 的全部提醒？'))return;
         api('/api/admin/subs/delete',{method:'POST',body:{email:b.dataset.del}}).then(function(r){
@@ -431,19 +459,27 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
       if(!r.ok){toast('加载失败',true);return}
       var d=r.j,w=d.wb||{},f=d.fx||{};
       var m1=w.meta||{},m2=f.meta||{};
-      $('#dStatus').innerHTML=[
-        ['世行抓取时间',esc(w.fetched_at||'—')],['世行更新日期',esc(w.source_updated||'—')],
-        ['年份范围',(w.years&&w.years.join(' – '))||'—'],['国家数',w.countries||0],
-        ['变化事件',w.events||0],['wb.json',esc(m1.size||0)+' 字节 · 修改于 '+esc(m1.mtime||'—')],
-        ['汇率日期',esc(f.date||'—')],['汇率更新',esc(f.updated||'—')],['币种数',f.count||0],
-        ['汇率来源',esc(f.source||'—')],['fx.json',esc(m2.size||0)+' 字节 · 修改于 '+esc(m2.mtime||'—')]
-      ].map(function(x){return '<div class="row"><span class="k">'+x[0]+'</span><span class="v">'+x[1]+'</span></div>'}).join('');
+      function report(target,rows){
+        $(target).innerHTML=rows.map(function(x){
+          return '<div class="row"><span class="k">'+x[0]+'</span><span class="v">'+esc(x[1])+'</span></div>';
+        }).join('');
+      }
+      function fileInfo(m){return m.size?(m.size/1024).toFixed(1)+' KB　'+fmtTime(m.mtime):'—'}
+      report('#dStatus',[
+        ['抓取时间',fmtTime(w.fetched_at)],['数据日期',w.source_updated||'—'],
+        ['年份范围',w.years?.join(' – ')||'—'],['国家和地区',w.countries||0],
+        ['变化事件',w.events||0],['wb.json',fileInfo(m1)]
+      ]);
+      report('#fxStatus',[
+        ['抓取时间',fmtTime(f.updated)],['数据日期',f.date||'—'],
+        ['币种数',f.count||0],['汇率来源',f.source||'—'],['fx.json',fileInfo(m2)]
+      ]);
     });
     api('/api/admin/events?limit=50').then(function(r){
       var rows=(r.j&&r.j.rows)||[];
       $('#dEvents').innerHTML=rows.length?('<table><thead><tr><th>国家</th><th>指标</th><th>年份</th><th>类型</th><th>旧值</th><th>新值</th></tr></thead><tbody>'+
         rows.map(function(e){return '<tr><td><b>'+esc(e.iso)+'</b></td><td>'+esc(e.ind)+'</td><td>'+esc(e.year)+'</td><td>'+esc(e.kind)+'</td><td>'+esc(e.old)+'</td><td>'+esc(e.new)+'</td></tr>'}).join('')+'</tbody></table>')
-        :'<div class="empty"><span>◌</span>暂无变化事件</div>';
+        :'<div class="empty">' + OrbisConsole.icon('events') + '暂无变化事件</div>';
     });
   }
   $$('[data-refresh]').forEach(function(b){b.onclick=function(){
@@ -461,7 +497,7 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
       if(!r.ok){toast('加载待审列表失败',true);return}
       RV_ROWS=r.j.rows||[];
       if(!RV_ROWS.length){
-        $('#rvList').innerHTML='<div class="empty"><span>◉</span>暂无待审数据 · 点上方按钮抓取新数据</div>';
+        $('#rvList').innerHTML='<div class="empty">' + OrbisConsole.icon('review') + '暂无待审批次</div>';
         $('#rvDetailBox').style.display='none'; RV_SEL=null; return;
       }
       /* 条数变化后把页码夹到合法范围（例如驳回/发布后最后一页被清空） */
@@ -777,7 +813,7 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
       var fs=(r.j&&r.j.files)||[];
       $('#mList').innerHTML=fs.length?('<table><thead><tr><th>文件</th><th>收件人</th><th>主题</th><th>大小</th><th></th></tr></thead><tbody>'+
         fs.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.to)+'</td><td>'+esc(x.subject)+'</td><td>'+x.size+'</td><td><button class="btn" data-mail="'+esc(x.name)+'">查看</button></td></tr>'}).join('')+'</tbody></table>')
-        :'<div class="empty"><span>✉</span>发件箱为空（未配置 SMTP 时邮件会落在这里）</div>';
+        :'<div class="empty">' + OrbisConsole.icon('mail') + '发件箱为空</div>';
       $$('#mList [data-mail]').forEach(function(b){b.onclick=function(){
         api('/api/admin/mail/read?name='+encodeURIComponent(b.dataset.mail)).then(function(r){
           if(!r.ok){toast(r.j.error||'读取失败',true);return}
@@ -804,7 +840,7 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
       $('#setSmtp').innerHTML=[['SMTP 主机',s.host||'未配置'],['端口',s.port||'—'],['SSL',s.ssl?'是':'否'],
         ['发件地址',s.from||'—'],['账号',s.user||'—'],['状态',s.configured?'<span class="badge ok">已配置</span>':'<span class="badge warn">未配置 · 走 outbox</span>']]
         .map(function(x){return '<div class="row"><span class="k">'+x[0]+'</span><span class="v">'+x[1]+'</span></div>'}).join('');
-      $('#pwNote').innerHTML=r.j.default_password?'<span class="badge warn">当前使用默认密码 orbis2026，强烈建议修改</span>':'密码已自定义。';
+      $('#pwNote').innerHTML=r.j.default_password?'<span class="badge warn">当前使用默认密码，请尽快修改</span>':'密码已自定义。';
       $('#unNew').placeholder='新账号（当前：'+(r.j.username||'admin')+'）';
       $('#unNote').textContent='当前账号：'+(r.j.username||'admin')+'。修改后请用新账号登录。';
     });
@@ -859,7 +895,7 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
             (x.ok?'<span class="badge ok">成功</span>':'<span class="badge err">失败</span>')+'</td><td>'+esc(x.version||'—')+
             '</td><td>'+esc(x.seconds!=null?x.seconds+'s':'—')+'</td><td>'+esc(det)+'</td></tr>';
         }).join('')+'</tbody></table>')
-        :'<div class="empty"><span>⟳</span>还没有运行记录</div>';
+        :'<div class="empty">' + OrbisConsole.icon('crawler') + '还没有运行记录</div>';
       loadTrade();
     });
   }

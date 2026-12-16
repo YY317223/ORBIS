@@ -900,7 +900,7 @@ body.panel-dragging *{cursor:grabbing!important}
   border-bottom:1px solid rgba(220,235,255,.7);width:var(--w,80px)}
 #cscale em{display:block;font-style:normal;font-size:9.5px;color:var(--ink3);margin-top:3px;letter-spacing:.06em}
 
-/* 城市索引条：底部中间，轻量、可横向滚动 */
+/* 城市索引，小屏横排，桌面布局见 atlas.css */
 #ccities{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);z-index:32;
   display:flex;align-items:center;gap:4px;max-width:min(62vw,820px);overflow-x:auto;
   padding:6px 12px;border-radius:11px;background:rgba(8,13,22,.62);
@@ -1554,6 +1554,7 @@ body.panel-dragging *{cursor:grabbing!important}
   <div id="maptools" role="group" aria-label="地图视角">
     <button id="mapplus" title="放大地图" aria-label="放大地图">＋</button>
     <button id="mapminus" title="缩小地图" aria-label="缩小地图">−</button>
+    <button id="mapwater" title="显示或隐藏主要河流与湖泊" aria-label="水系" aria-pressed="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M2 5q2-3 5 0t6 0q3-3 5 0M2 10q2-3 5 0t6 0q3-3 5 0M2 15q2-3 5 0t6 0q3-3 5 0"/></svg></button>
     <button id="mapfit" title="还原地图" aria-label="还原地图"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/><circle cx="10" cy="10" r="2"/></svg></button>
   </div>
   <div id="cscale"><span></span><em></em></div>
@@ -2161,7 +2162,6 @@ try{
 var HQ_PR=Math.min(window.devicePixelRatio||1,isSmall?1.5:2);
 var LQ_PR=1;
 var perfMode=false;
-var SAND3D=false;              // 3D沙盘视图（暂未启用，走原平面地图；避免 if(SAND3D) 未定义崩溃）
 var dirty=true, settle=0;      // 按需渲染：仅在画面变化时绘制，静止时彻底停渲省 GPU
 function markDirty(){ dirty=true; }
 function setPR(pr){
@@ -2679,7 +2679,9 @@ function renderCulture(c){
 function fitCountry(){
   var bb=CV.pr[CS.indexOf(CV.c)].bb;
   var mobile=CV.w<=760, l=mobile?22:Math.min(396,CV.w*.38+46);
-  var r=mobile?22:45, t=mobile?Math.min(260,CV.h*.33):50, b=mobile?118:145;
+  var side=CV.w>=1150&&CV.c.city&&CV.c.city.length;
+  var r=mobile?22:side?263:48,t=mobile?Math.min(260,CV.h*.33)+26:54,b=mobile?116:side?65:138;
+  CV.centerX=(CV.w+l-r)/2; CV.centerY=(CV.h+t-b)/2;
   frameRect(bb,l,r,t,b);
   CV.k=Math.min(CV.k,900);
   CV.ox=(CV.w+l-r)/2-(bb[0]+bb[2])/2*CV.k;
@@ -2690,16 +2692,16 @@ function openCountry(c,sx,sy){
   var wasOpen=CV.open;
   NAV.prev=(wasOpen && CV.mode==='k' && (c.cn||'AS')===CV.key)?CV.key:'globe';
   hideHover();
-  CV.mode='c'; CV.c=c; CV.key=c.cn||'AS'; CV.hov=null; CV.hc=-1;
+  CV.mode='c'; CV.selected=null; CV.fromIndex=false; CV.cityLabels=[]; CV.c=c; CV.key=c.cn||'AS'; CV.hov=null; CV.hc=-1;
   CV.open=true;
   CV.zoom=1; CV.px=0; CV.py=0;
   CV.pr=projRings(c);
   sizeViewCanvas();
   fitCountry();
-  CV.cities=(c.city||[]).map(function(ct){
+  CV.cities=(c.city||[]).map(function(ct,index){
     var dl=ct.lo-c.clon;
     while(dl>180) dl-=360; while(dl<-180) dl+=360;
-    return {n:ct.n,e:ct.e,p:ct.p,cap:ct.c,adm1:ct.r||0,x:dl*CV.cos0,y:-(ct.la-c.clat)};
+    return {index:index,n:ct.n,e:ct.e,p:ct.p,cap:ct.c,adm1:ct.r||0,x:dl*CV.cos0,y:-(ct.la-c.clat)};
   });
   fillHudCountry(c);
   $('#chud').scrollTop=0;
@@ -2878,7 +2880,7 @@ function fillHudCountry(c){
   bindCrumb();
   $('#cback').querySelector('span').textContent=(CONT[NAV.prev]?'返回'+CONT[NAV.prev].n:'返回地球');
   $('#cname').textContent=c.n;
-  $('#cen').textContent=c.en;
+  $('#cen').textContent=c.en+'   /   '+c.iso3;
   $('#czone').textContent=(CONT[c.cn]?CONT[c.cn].n+' · ':'')+(c.reg||'')+(c.inc&&c.inc!=='—'?' · '+c.inc:'')+(c.dep?' · 属地':'')+' · '+YEARS[yi]+' 年';
   var fl=$('#cflag');
   if(c.fi){ fl.src=c.fi; fl.style.display=''; } else { fl.style.display='none'; }
@@ -2898,24 +2900,28 @@ function fillHudCountry(c){
   if($('#culture').parentElement!==$('#chud')) $('#chud').appendChild($('#culture'));
   renderCulture(c);
 
-  $('#clegend').innerHTML='<span><i class="cap"></i>首都</span><span><i class="adm1"></i>省级中心</span><span><i class="gen"></i>其他城市（点越大人口越多）</span>';
-  $('#chelp').innerHTML='<b>滚轮</b>缩放 · <b>拖拽</b>平移 · 点<b>邻国</b>切换 · <b>ESC</b> 返回'+
+  $('#clegend').innerHTML='<span><i class="cap"></i>首都</span><span><i class="adm1"></i>省级中心</span><span><i class="gen"></i>其他城市</span>';
+  $('#chelp').innerHTML='<b>滚轮</b>缩放 · <b>拖拽</b>平移 · 点击邻国切换 · <b>ESC</b> 返回'+
     '<span class="kk"><b>点击城市</b>飞达 · <b>/</b> 搜索 · <b>+ −</b> 缩放</span>';
   $('#clist').classList.remove('on');
 
-  var list=(CV.cities||[]).slice().sort(function(a,b){ return (b.cap-a.cap)||(b.adm1-a.adm1)||(b.p-a.p); }).slice(0,12);
+  var list=CV.cities.slice().sort(cityOrder);
+  var peak=list.reduce(function(m,ct){return Math.max(m,ct.p||0);},1);
   var bar=$('#ccities');
   if(list.length){
     bar.style.display='';
-    bar.innerHTML='<b>城市 '+CV.cities.length+'</b>'+list.map(function(ct,i){
-      return '<button draggable="true" data-drag="city:'+CV.c.iso3+':'+encodeURIComponent(ct.n)+'" data-ci="'+i+'">'+
-             (ct.cap?'<i class="cap"></i>':(ct.adm1?'<i class="adm1"></i>':'<i class="gen"></i>'))+esc(ct.n)+
+    bar.scrollTop=bar.scrollLeft=0;
+    bar.innerHTML='<b>城市索引 <strong>'+list.length+'</strong><span>人口</span></b>'+list.map(function(ct){
+      return '<button draggable="true" data-drag="city:'+CV.c.iso3+':'+encodeURIComponent(ct.n)+'" data-ci="'+ct.index+'" style="--share:'+((ct.p||0)/peak*100).toFixed(2)+'%">'+
+             (ct.cap?'<i class="cap"></i>':(ct.adm1?'<i class="adm1"></i>':'<i class="gen"></i>'))+'<span>'+esc(ct.n)+'</span>'+
              (ct.p?'<em>'+fP(ct.p)+'</em>':'')+'</button>';
     }).join('');
     bar.querySelectorAll('button').forEach(function(btn){
+      btn.onpointerenter=btn.onfocus=function(){CV.fromIndex=true; CV.hc=+btn.dataset.ci; scheduleDraw();};
+      btn.onpointerleave=btn.onblur=clearCityHover;
       btn.onclick=function(e){
         e.stopPropagation();
-        var ct=list[+btn.dataset.ci]; if(!ct) return;
+        var ct=CV.cities[+btn.dataset.ci]; if(!ct) return;
         flyToCity(ct);
       };
     });
@@ -2935,168 +2941,7 @@ function pathOf(g,rings,ox,oy,k){
   });
 }
 
-/* ---- 国家视图：本国橙色浮雕 + 邻国压暗 + 城市点 ---- */
-function drawCountryView(){
-  var g=cctx,w=CV.w,h=CV.h,dpr=CV.dpr,k=CV.k*CV.zoom,ox=CV.ox+CV.px,oy=CV.oy+CV.py;
-  g.setTransform(dpr,0,0,dpr,0,0);
-  g.save();
-  drawSea(g,w,h);
-  drawGrid(g,k,ox,oy,10);
-  g.save();
-  g.beginPath(); g.rect(0,0,w,h); g.clip();
-
-  // 邻国（先画，本国后画压在上面）
-  var meIdx=CS.indexOf(CV.c);
-  CV.pr.forEach(function(o){
-    if(o.i===meIdx) return;
-    var bb=o.bb;
-    if(bb[2]*k+ox<-40||bb[0]*k+ox>w+40||bb[3]*k+oy<-40||bb[1]*k+oy>h+40) return;
-    g.beginPath(); pathOf(g,o.rings,ox,oy,k);
-    // 邻国只作定位参照：放大越深越淡
-    var nf=clamp(0.62-(k-30)/620,0.22,0.62);
-    g.fillStyle=o.c.off?'rgba(58,70,86,'+(nf*0.66).toFixed(3)+')':'rgba(46,62,84,'+nf.toFixed(3)+')';
-    g.fill('evenodd');
-    g.strokeStyle='rgba(120,150,190,'+(nf*0.42).toFixed(3)+')'; g.lineWidth=1; g.stroke();
-  });
-
-  // 本国
-  var me=CV.pr[meIdx];
-  if(SAND3D){
-    /* 3D 沙盘：先画向下偏移的板块侧面（深度），再画受光的顶面 */
-    var dep=14;
-    g.save();
-    g.translate(0,dep);
-    g.beginPath(); pathOf(g,me.rings,ox,oy,k);
-    g.fillStyle='rgba(5,16,26,.92)'; g.fill('evenodd');
-    g.strokeStyle='rgba(30,70,95,.75)'; g.lineWidth=1.4; g.stroke();
-    g.restore();
-    var cx0=(me.bb[0]+me.bb[2])/2*k+ox, cy0=(me.bb[1]+me.bb[3])/2*k+oy;
-    var rr=Math.max((me.bb[2]-me.bb[0])*k,(me.bb[3]-me.bb[1])*k)*0.66;
-    var land=g.createLinearGradient(0,cy0-rr,0,cy0+rr);
-    land.addColorStop(0,'rgba(29,74,99,.96)');
-    land.addColorStop(.55,'rgba(20,56,78,.95)');
-    land.addColorStop(1,'rgba(13,40,58,.94)');
-    g.beginPath(); pathOf(g,me.rings,ox,oy,k);
-    g.fillStyle=land; g.fill('evenodd');
-    g.save();
-    g.shadowColor='rgba(240,168,104,.9)'; g.shadowBlur=18;
-    g.strokeStyle='#F3AE6C'; g.lineWidth=2.2; g.lineJoin='round'; g.stroke();
-    g.restore();
-    /* 北缘高光：模拟顶光 */
-    g.save(); g.translate(0,-1.5);
-    g.beginPath(); pathOf(g,me.rings,ox,oy,k);
-    g.strokeStyle='rgba(255,217,160,.42)'; g.lineWidth=0.7; g.stroke();
-    g.restore();
-  }else{
-    g.beginPath(); pathOf(g,me.rings,ox,oy,k);
-    var cx0=(me.bb[0]+me.bb[2])/2*k+ox, cy0=(me.bb[1]+me.bb[3])/2*k+oy;
-    var rr=Math.max((me.bb[2]-me.bb[0])*k,(me.bb[3]-me.bb[1])*k)*0.62;
-    var land=g.createRadialGradient(cx0,cy0,0,cx0,cy0,Math.max(rr,60));
-    land.addColorStop(0,'rgba(246,186,126,.38)');
-    land.addColorStop(.62,'rgba(240,168,104,.26)');
-    land.addColorStop(1,'rgba(226,150,88,.19)');
-    g.fillStyle=land; g.fill('evenodd');
-    g.save(); g.clip('evenodd'); drawRelief(g,k,ox,oy,.38); g.restore();
-    g.save();
-    g.shadowColor='rgba(240,168,104,.85)'; g.shadowBlur=16;
-    g.strokeStyle='#F3AE6C'; g.lineWidth=2.2; g.lineJoin='round'; g.stroke();
-    g.restore();
-  }
-  g.restore();
-
-  // 邻国国名（帮助定位）
-  g.save();
-  g.beginPath(); g.rect(0,0,w,h); g.clip();
-  g.font='500 11px "PingFang SC","Microsoft YaHei",sans-serif';
-  g.textAlign='center'; g.fillStyle='rgba(190,208,230,.5)';
-  CV.pr.forEach(function(o){
-    if(o.i===meIdx||o.c.off) return;
-    var bb=o.bb;
-    if(bb[2]*k+ox<-20||bb[0]*k+ox>w+20||bb[3]*k+oy<-20||bb[1]*k+oy>h+20) return;
-    if((bb[2]-bb[0])*k<54||(bb[3]-bb[1])*k<26) return;
-    g.fillText(o.c.n, ox+(bb[0]+bb[2])/2*k, oy+(bb[1]+bb[3])/2*k);
-  });
-  g.restore();
-  g.restore();
-
-  drawCities(g,k,ox,oy);
-  updateScaleBar(k);
-}
-
-function drawCities(g,k,ox,oy){
-  var w=CV.w,h=CV.h;
-  // 排序即绘制层次：首都 → 省级中心 → 普通城市（后者先画，重要城市压在上层）
-  var list=CV.cities.filter(function(ct){
-    var x=ox+ct.x*k, y=oy+ct.y*k;
-    return x>-60&&x<w+60&&y>-40&&y<h+40;
-  }).sort(function(a,b){ return (b.cap-a.cap)||(b.adm1-a.adm1)||(b.p-a.p); });
-  function rOf(ct){
-    var base=1.85+Math.log10(1+ct.p/1e5)*1.7;
-    return ct.cap?4.8:(ct.adm1?clamp(base+0.55,2.5,5.2):clamp(base,1.9,4.4));
-  }
-  g.save();
-  // 普通城市先画，免得空心圈压住省会
-  list.slice().reverse().forEach(function(ct){
-    var x=ox+ct.x*k, y=oy+ct.y*k, r=rOf(ct);
-    if(ct.cap){
-      g.beginPath(); g.arc(x,y,r+3.4,0,Math.PI*2); g.fillStyle='rgba(240,168,104,.20)'; g.fill();
-      g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fillStyle='#fff'; g.fill();
-      g.lineWidth=1.6; g.strokeStyle='rgba(240,168,104,.95)'; g.stroke();
-    }else if(ct.adm1){
-      g.beginPath(); g.arc(x,y,r+2,0,Math.PI*2); g.strokeStyle='rgba(240,168,104,.42)'; g.lineWidth=1; g.stroke();
-      g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fillStyle='#FFD6AA'; g.fill();
-      g.lineWidth=1; g.strokeStyle='rgba(28,20,12,.55)'; g.stroke();
-    }else{
-      g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fillStyle='rgba(11,17,27,.74)'; g.fill();
-      g.lineWidth=1.35; g.strokeStyle='rgba(255,214,170,.88)'; g.stroke();
-    }
-    if(CV.hc>=0 && CV.cities[CV.hc]===ct){
-      g.beginPath(); g.arc(x,y,r+5.5,0,Math.PI*2);
-      g.strokeStyle='rgba(255,255,255,.8)'; g.lineWidth=1.3; g.stroke();
-    }
-  });
-  // 标签：右、左、上、下依次尝试，都放不下就不标
-  g.font='600 12px "PingFang SC","Microsoft YaHei",sans-serif';
-  g.textBaseline='middle'; g.textAlign='left';
-  var placed=[];
-  list.forEach(function(ct){
-    var x=ox+ct.x*k, y=oy+ct.y*k, r=rOf(ct);
-    var nearMin=ct.cap?14:(ct.adm1?18:22), crowd=false;
-    for(var qq=0;qq<list.length;qq++){
-      if(list[qq]===ct) break;
-      var ax=ox+list[qq].x*k, ay=oy+list[qq].y*k;
-      var dx=ax-x, dy=ay-y;
-      if(dx*dx+dy*dy < nearMin*nearMin){ crowd=true; break; }
-    }
-    if(crowd) return;
-    var tw=g.measureText(ct.n).width, th=15;
-    var cands=[[x+r+7,y],[x-r-7-tw,y],[x+r+7,y-17],[x+r+7,y+17],[x-r-7-tw,y-17]];
-    for(var i=0;i<cands.length;i++){
-      var tx=cands[i][0], ty=cands[i][1];
-      var box=[tx-4,ty-th/2-2,tx+tw+4,ty+th/2+2];
-      if(box[0]<8||box[2]>w-8||box[1]<8||box[3]>h-8) continue;
-      var bad=false, j;
-      for(j=0;j<placed.length;j++){
-        var q=placed[j];
-        if(box[0]<q[2]&&box[2]>q[0]&&box[1]<q[3]&&box[3]>q[1]){ bad=true; break; }
-      }
-      if(!bad){
-        for(j=0;j<list.length;j++){
-          if(list[j]===ct) continue;
-          var px2=ox+list[j].x*k, py2=oy+list[j].y*k;
-          if(px2+6>box[0]&&px2-6<box[2]&&py2+6>box[1]&&py2-6<box[3]){ bad=true; break; }
-        }
-      }
-      if(bad) continue;
-      placed.push(box);
-      g.lineWidth=3.4; g.strokeStyle='rgba(4,9,16,.92)'; g.strokeText(ct.n,tx,ty);
-      g.fillStyle=ct.cap?'#FFFFFF':(ct.adm1?'#FFE7CC':'#E9DCCB');
-      g.fillText(ct.n,tx,ty);
-      break;
-    }
-  });
-  g.restore();
-}
+/*__COUNTRY_JS__*/
 
 function updateScaleBar(k){
   var kmPerPx=111.32/k;
@@ -3116,8 +2961,9 @@ function flyToCity(ct){
   var k0=CV.k*CV.zoom;
   var k1=Math.min(k0*2.1, CV.k*12);
   CV.zoom=k1/CV.k;
-  CV.px=(CV.w>760?CV.w/2+Math.min(178,CV.w*.19):CV.w/2)-CV.ox-ct.x*k1;
-  CV.py=CV.h*0.46-CV.oy-ct.y*k1;
+  CV.selected=ct; clearCityHover();
+  CV.px=CV.centerX-CV.ox-ct.x*k1;
+  CV.py=CV.centerY-CV.oy-ct.y*k1;
   scheduleDraw();
   pulseAt(ct);
 }
@@ -3161,10 +3007,12 @@ ccanvas.addEventListener('pointermove',function(e){
   if(CV.mode==='c'){ if(hoverCity(e.clientX,e.clientY)) return; clearCityHover(); return; }
   if(CV.mode==='k') hoverCountry(e.clientX,e.clientY);
 });
-/* 城市命中：13px 内取最近的一个，点越小越难瞄准，给一点容差 */
+/* 优先命中文字，其次取 13px 内最近的点。 */
 function cityAt(sx,sy){
   if(CV.mode!=='c') return -1;
   var k=CV.k*CV.zoom, ox=CV.ox+CV.px, oy=CV.oy+CV.py;
+  var label=CV.cityLabels.find(function(q){return sx>=q.l&&sx<=q.r&&sy>=q.t&&sy<=q.b;});
+  if(label)return label.index;
   var best=-1, bd=13*13;
   for(var i=0;i<CV.cities.length;i++){
     var ct=CV.cities[i];
@@ -3174,6 +3022,7 @@ function cityAt(sx,sy){
   return best;
 }
 function clearCityHover(){
+  CV.fromIndex=false;
   if(CV.hc>=0){ CV.hc=-1; scheduleDraw(); }
   $('#hover').classList.remove('on');
   ccanvas.style.cursor='grab';
@@ -3182,7 +3031,7 @@ function hoverCity(sx,sy){
   var i=cityAt(sx,sy);
   if(i<0) return false;
   var ct=CV.cities[i];
-  if(CV.hc!==i){ CV.hc=i; scheduleDraw(); }
+  if(CV.hc!==i||CV.fromIndex){ CV.fromIndex=false; CV.hc=i; scheduleDraw(); }
   ccanvas.style.cursor='pointer';
   var h=$('#hover');
   h.innerHTML=esc(ct.n)+'<em>'+(ct.cap?'首都':(ct.adm1?'省级中心':'城市'))+'</em>'+
