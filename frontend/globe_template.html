@@ -2,24 +2,8 @@
 <html lang="zh-CN">
 <head>
 <link rel="icon" href="data:,">
-<!-- __OD_GATE_START__ -->
-<style id="odGateCss">
-html.od-gate-wait #authgate{opacity:0!important;pointer-events:none!important}
-html.od-gate-wait,html.od-gate-wait body{background:#08090B}
-/* 查登录态期间先盖一层和封面同色的底，避免露出半成品界面。
-   延迟 0.2s 才淡入：网络正常时根本看不到，只有真的慢才出现。 */
-html.od-gate-wait::before{content:"";position:fixed;inset:0;z-index:99997;background:#08090B;
-  opacity:0;animation:odVeil .18s ease .2s forwards}
-html.od-gate-wait::after{content:"正在加载";position:fixed;left:0;right:0;bottom:46px;z-index:99998;
-  text-align:center;letter-spacing:.32em;color:#7d8ea2;font:11px/1 "PingFang SC","Microsoft YaHei",sans-serif;
-  opacity:0;animation:odVeil .2s ease .3s forwards}
-@keyframes odVeil{to{opacity:1}}
-/* 自动恢复登录时顺手跳过「欢迎来到 ORBIS」：刷新不是登录，不该再放一遍 3.7 秒的封面 */
-html.od-skip-welcome #welcome{display:none!important}
-</style>
-<script>try{document.documentElement.classList.add('od-gate-wait')}catch(e){}</script>
-<!-- __OD_GATE_END__ -->
 <meta charset="utf-8">
+<meta name="application-version" content="1.5">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>ORBIS</title>
 <style>
@@ -48,7 +32,7 @@ body{color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","P
 /* 登录封面 */
 /* 登录封面 —— 编辑部式排版：大字号、发丝线、留白，不用 HUD 与扫描线 */
 #authgate{
-  position:fixed; inset:0; z-index:9999; display:flex; overflow:hidden;
+  position:fixed; inset:0; z-index:9999; display:flex; align-items:flex-start; overflow:hidden auto;
   background:#08090B; color:#F2EEE6;
   font-family:"PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
   -webkit-font-smoothing:antialiased;
@@ -100,6 +84,12 @@ body{color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","P
 .ag-rule{width:54px; height:1px; background:rgba(242,238,230,.28); margin:26px 0 18px}
 .ag-tagline{margin:0; font-size:14.5px; letter-spacing:.44em; color:rgba(242,238,230,.60)}
 
+#authgate .ag-wrap{padding-block:24px}
+#ag-session{margin-bottom:18px}
+#ag-session p{margin:0 0 10px;font-size:12px;color:#B3BAC3;letter-spacing:.08em}
+#ag-account{display:block;margin-bottom:24px;font:500 17px/1.4 "Segoe UI",sans-serif;overflow-wrap:anywhere;color:#F7F3EB}
+#authgate button:disabled{opacity:.55;cursor:wait}
+#authgate button:focus-visible{outline:2px solid #C8A56A;outline-offset:3px}
 /* 表单：只有下划线，没有卡片边框 */
 .ag-card{margin-top:clamp(30px,4.8vh,54px); width:min(100%,368px)}
 .ag-tabs{display:flex; gap:26px; margin-bottom:20px}
@@ -767,13 +757,6 @@ body.panel-dragging *{cursor:grabbing!important}
   backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
   box-shadow:0 18px 46px rgba(0,0,0,.55)}
 #cmp.on{display:block}
-#cmpload{display:none;height:196px;align-items:center;justify-content:center;gap:9px;
-  font-size:11px;color:var(--ink3);letter-spacing:.06em}
-#cmpload i{width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(160,190,220,.22);
-  border-top-color:#F0A868;animation:cmpspin .8s linear infinite;flex:none}
-@keyframes cmpspin{to{transform:rotate(360deg)}}
-#cmp.loading #cmpcv{display:none!important}
-#cmp.loading #cmpload{display:flex}
 #cmpzoom{margin:3px 0 0;font-size:9px;color:var(--ink3);letter-spacing:.04em;display:flex;
   align-items:center;gap:6px;opacity:.8}
 #cmpzoom b{color:#F0A868;font-weight:600}
@@ -1003,7 +986,6 @@ body.panel-dragging *{cursor:grabbing!important}
   #cmp{bottom:118px}
   #cmp.ov{width:calc(100vw - 52px);left:26px}
   #cmp.ov #cmpcv{height:150px}
-  #cmp.ov #cmpload{height:150px}
   #chud{left:14px;top:14px} #ctitle .n{font-size:17px}
   #cstats{gap:12px;padding:9px 12px} #cstats .v{font-size:12px}
   #chelp{display:none} #clegend{left:14px;bottom:14px}
@@ -1039,22 +1021,29 @@ body.panel-dragging *{cursor:grabbing!important}
     </div>
 
     <div class="ag-card">
-      <div class="ag-tabs"><button data-m="login" class="on">登录</button><button data-m="reg">注册</button></div>
-      <div id="ag-err" class="ag-err"></div>
-      <label class="ag-field"><span>邮箱</span><input id="ag-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
-      <label class="ag-field"><span>密码</span><input id="ag-pass" type="password" autocomplete="current-password" placeholder="至少 6 位"></label>
-      <div class="ag-row">
-        <label class="ag-rem"><input id="ag-remember" type="checkbox" checked>保持登录 30 天</label>
-        <a class="ag-fog" id="ag-fog">忘记密码？</a>
+      <div id="ag-session" hidden>
+        <p>已登录账号</p>
+        <strong id="ag-account"></strong>
+        <button id="ag-continue" class="ag-go">继续使用此账号</button>
+        <button id="ag-switch" class="ag-switch">切换账号</button>
       </div>
-      <button id="ag-go" class="ag-go">登录并进入</button>
+      <div id="ag-form">
+        <div class="ag-tabs"><button data-m="login" class="on">登录</button><button data-m="reg">注册</button></div>
+        <label class="ag-field"><span>邮箱</span><input id="ag-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+        <label class="ag-field"><span>密码</span><input id="ag-pass" type="password" autocomplete="current-password" placeholder="至少 6 位"></label>
+        <div class="ag-row">
+          <label class="ag-rem"><input id="ag-remember" type="checkbox" checked>保持登录 30 天</label>
+          <a class="ag-fog" id="ag-fog">忘记密码？</a>
+        </div>
+        <button id="ag-go" class="ag-go">登录并进入</button>
+      </div>
+      <div id="ag-err" class="ag-err" role="alert"></div>
       <div class="ag-or"><span>或</span></div>
       <button id="ag-guest" class="ag-guest">以访客身份浏览</button>
       <a class="ag-admin" href="/admin"><span>管理员登录</span><b>→</b></a>
       <p class="ag-note">管理员账号与普通用户分开，普通邮箱无法进入管理后台。</p>
       <p class="ag-foot" id="ag-foot">登录后可使用完整账户功能 · 游客可免费浏览地球</p>
       <div class="ag-warn" id="ag-warn" style="display:none"></div>
-      <button id="ag-switch" class="ag-switch" style="display:none">当前已登录 · 切换账号 / 退出</button>
     </div>
 
     <p class="ag-src">世界银行 WDI · 2000–2025 · 217 个国家与地区</p>
@@ -1091,6 +1080,7 @@ body.panel-dragging *{cursor:grabbing!important}
 </div>
 
 <div id="acc" class="chrome">
+  <button id="exploreBtn" type="button" aria-label="时空探索" title="双时空地球 · 出生那年 · 贸易流向"><svg class="hIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16.6 7.4-2.9 6.3-6.3 2.9 2.9-6.3zM12 1v3m0 16v3M1 12h3m16 0h3"/></svg><span>时空探索</span></button>
   <button id="insbtn" class="glass" title="洞察工作台 · 排名 / 汇率 / 轨迹孪生 / 相关性 / 报告"><span class="ins-ico">✦</span> 洞察工作台</button>
   <button id="accbtn" class="glass" title="我的账户"><span id="accid">···</span></button>
 </div>
@@ -1120,27 +1110,7 @@ body.panel-dragging *{cursor:grabbing!important}
   background:linear-gradient(135deg,rgba(240,168,104,.14),rgba(12,18,28,.62))}
 #insbtn.mem:hover{background:linear-gradient(135deg,rgba(240,168,104,.26),rgba(12,18,28,.62))}
 
-/* 洞察工作台面板 */
-#insight{position:fixed;inset:0;z-index:72;display:none;place-items:center;padding:20px;
-  background:rgba(2,5,12,.76);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-#insight.on{display:grid}
-#insight .ins-card{width:min(880px,96vw);max-height:88vh;overflow:hidden;display:flex;flex-direction:column;
-  border-radius:18px;background:rgba(10,16,26,.98);border:1px solid rgba(240,168,104,.28);
-  box-shadow:0 30px 90px rgba(0,0,0,.74)}
-#insight .ins-hd{display:flex;align-items:flex-start;justify-content:space-between;padding:18px 22px 14px;
-  border-bottom:1px solid var(--line)}
-#insight .ins-hd b{display:block;font-size:18px;font-weight:600;letter-spacing:.05em;color:var(--ink)}
-#insight .ins-hd span{display:block;margin-top:3px;font-size:9.5px;letter-spacing:.15em;color:var(--acc)}
-#insight .ins-hd>button{background:none;border:0;color:var(--ink3);cursor:pointer;font-size:17px;line-height:1;padding:2px 5px}
-#insight .ins-hd>button:hover{color:#fff}
-#insight .ins-tabs{display:flex;gap:6px;padding:13px 22px 0}
-#insight .ins-tabs button{background:none;border:1px solid transparent;border-radius:9px;padding:8px 14px;
-  color:var(--ink3);font:inherit;font-size:11.5px;cursor:pointer;transition:.15s}
-#insight .ins-tabs button:hover{color:var(--ink2)}
-#insight .ins-tabs button.on{color:var(--acc);border-color:rgba(240,168,104,.36);background:rgba(240,168,104,.08)}
-#insight .ins-body{flex:1;min-height:0;overflow-y:auto;padding:16px 22px}
-#insight .ins-pane{display:none}
-#insight .ins-pane.on{display:block}
+/*__STUDIO_CSS__*/
 /* 趋势预测 */
 #insight #ins-predout{font-size:12px;line-height:1.8;color:var(--ink2)}
 .pd-tier{margin:18px 0 0}
@@ -1164,81 +1134,7 @@ body.panel-dragging *{cursor:grabbing!important}
 .pd-flag{padding:7px 10px;border-left:2px solid var(--acc);background:rgba(240,168,104,.07);margin:6px 0;font-size:11px}
 .pd-disc{margin-top:16px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;
   font-size:10px;color:var(--ink3);line-height:1.7}
-#insight .ins-foot{display:flex;justify-content:space-between;padding:11px 22px;border-top:1px solid var(--line);
-  font-size:9.5px;color:var(--ink3)}
 
-/* 排名变化榜 */
-#insight .mv-row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(120,160,220,.09);font-size:11.5px}
-#insight .mv-row:last-child{border-bottom:0}
-#insight .mv-rank{width:22px;color:var(--ink3);font-size:10px}
-#insight .mv-row img{width:20px;height:14px;object-fit:cover;border-radius:2px;flex:none}
-#insight .mv-name{width:80px;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#insight .mv-bar{flex:1;height:6px;border-radius:3px;background:rgba(120,160,220,.1);position:relative;overflow:hidden}
-#insight .mv-bar i{position:absolute;top:0;bottom:0;left:50%;border-radius:3px}
-#insight .mv-bar i.mv-up{background:#F2734A} /* 涨=红（中国习惯） */
-#insight .mv-bar i.mv-down{background:#2E9A8A} /* 跌=绿 */
-#insight .mv-val{width:96px;text-align:right;font-variant-numeric:tabular-nums}
-#insight .mv-up{color:#F2734A}
-#insight .mv-down{color:#2E9A8A}
-#insight .mv-hd{font-size:10px;color:var(--ink3);letter-spacing:.1em;margin:2px 0 8px}
-
-/* 汇率变化榜 */
-#insight .fx-bar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-#insight .fx-bar span{font-size:10px;color:var(--ink3);letter-spacing:.08em}
-#insight .fx-bar button{background:none;border:1px solid var(--line);border-radius:7px;padding:5px 12px;
-  color:var(--ink3);font:inherit;font-size:10.5px;cursor:pointer}
-#insight .fx-bar button.on{color:var(--acc);border-color:rgba(240,168,104,.4);background:rgba(240,168,104,.08)}
-#insight .fx-intro{font-size:10.5px;color:var(--ink3);line-height:1.7;margin:0 0 12px}
-#insight .fx-intro b{color:var(--acc2)}
-#insight .fx-line{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(120,160,220,.09);font-size:11.5px}
-#insight .fx-line:last-child{border-bottom:0}
-#insight .fx-line .fx-rk{width:20px;color:var(--ink3);font-size:10px;text-align:center}
-#insight .fx-line img{width:20px;height:14px;object-fit:cover;border-radius:2px;flex:none}
-#insight .fx-line .fx-nm{width:78px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#insight .fx-line .fx-cc{width:38px;color:var(--ink3);font-size:9.5px}
-#insight .fx-line .fx-rate{flex:1;text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums}
-#insight .fx-line .fx-chg{width:70px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
-#insight .fx-line .fx-chg.up{color:#F2734A}
-#insight .fx-line .fx-chg.down{color:#2E9A8A}
-
-/* 轨迹孪生 */
-#ins-twinout{margin-top:4px}
-#insight .tw-lead{font-size:11.5px;color:var(--ink3);margin:0 0 12px;line-height:1.7}
-#insight .tw-lead b{color:var(--acc)}
-#insight .tw-row{display:flex;align-items:center;gap:11px;padding:10px 5px;border-bottom:1px solid rgba(120,160,220,.09);cursor:pointer;transition:background .15s}
-#insight .tw-row:hover{background:rgba(240,168,104,.07)}
-#insight .tw-row:last-child{border-bottom:0}
-#insight .tw-rank{width:20px;color:var(--ink3);font-size:10px;text-align:center}
-#insight .tw-row img{width:22px;height:15px;object-fit:cover;border-radius:2px;flex:none}
-#insight .tw-name{width:88px;font-size:11.5px;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#insight .tw-cv{width:96px;height:26px;flex:none}
-#insight .tw-path{flex:1;font-size:10px;color:var(--ink3);font-variant-numeric:tabular-nums}
-#insight .tw-path b{color:var(--ink2);font-weight:500}
-#insight .tw-score{width:50px;text-align:right;font-size:14px;font-weight:600;color:var(--acc)}
-#insight .tw-score small{font-size:9px;color:var(--ink3);font-weight:400}
-
-/* 相关性散点 */
-#inscv{width:100%;height:330px;display:block}
-#insight .ins-cap{font-size:10.5px;color:var(--ink2);margin:8px 2px 0;line-height:1.6}
-
-/* 一键报告 */
-#insight .ins-repbar{display:flex;gap:8px;margin-bottom:14px}
-#insight .ins-repbar select{flex:1;height:34px;border-radius:8px;background:rgba(8,13,22,.9);
-  border:1px solid var(--line);color:var(--ink);padding:0 10px;font:inherit;font-size:11.5px;outline:0}
-#insight .ins-repbar button{height:34px;padding:0 16px;border-radius:8px;border:1px solid rgba(240,168,104,.42);
-  background:rgba(240,168,104,.14);color:var(--acc);font:inherit;font-size:11.5px;cursor:pointer}
-#insight .ins-repbar button:hover{background:rgba(240,168,104,.24)}
-#insight #ins-repout{font-size:12px;line-height:1.9;color:var(--ink2)}
-#insight #ins-repout h3{margin:0 0 8px;font-size:15px;color:var(--ink)}
-#insight #ins-repout .rp-lead{color:#BFD0E2;margin-bottom:12px}
-#insight #ins-repout ul{margin:0;padding-left:18px}
-#insight #ins-repout li{margin:7px 0}
-#insight #ins-repout b{color:var(--acc)}
-#insight #ins-repout .rp-actions{display:flex;gap:8px;margin-top:16px}
-#insight #ins-repout .rp-actions button{height:32px;padding:0 14px;border-radius:8px;
-  border:1px solid var(--line);background:rgba(120,160,220,.08);color:var(--ink2);
-  font:inherit;font-size:11px;cursor:pointer}
-#insight #ins-repout .rp-actions button:hover{color:#fff;border-color:var(--acc2)}
 @media (max-width:820px){ #insbtn{padding:0 9px;font-size:11px} #insbtn .ins-ico{margin:0} }
 
 #acc{top:24px;right:500px;display:flex;align-items:center;gap:8px}
@@ -1378,7 +1274,7 @@ body.panel-dragging *{cursor:grabbing!important}
 <div id="cmp">
   <div class="hd"><b>对比</b><i id="cmpk">人均 GDP</i><button id="cmpadd" class="tgl add" title="添加任意国家到对比（跨洲）">＋ 添加</button><button id="cmptraj" class="tgl" title="切换到排名变化轨迹">轨迹</button><button id="cmpx" title="关闭">✕</button></div>
   <canvas id="cmpcv"></canvas>
-  <div id="cmpload"><i></i><span>正在加载对比数据…</span></div>
+  <div id="cmpload"></div>
   <canvas id="cmptrajcv"></canvas>
   <div id="cmpzoom" class="hide">滚轮缩放时间轴 · 双击复位</div>
   <div id="cmprows"></div>
@@ -1483,14 +1379,16 @@ body.panel-dragging *{cursor:grabbing!important}
   <button data-go="gain"><b>这些年，谁涨得最快？</b><em id="start-yr">人均 GDP 的首末年份涨幅</em></button>
   <button data-go="shrink"><b>哪些地方的人口在变少？</b><em>看人口负增长的地区</em></button>
   <button data-go="life"><b>寿命差距有多大？</b><em>最长寿与最短寿相差多少年</em></button>
-  <button data-go="duel"><b>中国 vs 印度：谁在崛起？</b><em id="start-duel">一键加入对比，看 24 年名次变化</em></button>
+  <button data-go="duel"><b>中国 vs 印度：谁在崛起？</b><em id="start-duel">一键对比历年名次变化</em></button>
 </div>
 
-<div id="insight">
+<div id="insight" role="dialog" aria-modal="true" aria-labelledby="studio-title">
   <div class="ins-card">
     <div class="ins-hd">
-      <div><b>洞察工作台</b><span>INSIGHT STUDIO</span></div>
-      <button id="insx" title="关闭">✕</button>
+      <canvas id="studio-sky" aria-hidden="true"></canvas>
+      <div class="studio-mark" aria-hidden="true"></div>
+      <div><h2 id="studio-title">洞察工作台</h2><span>ORBIS　/　INSIGHT STUDIO</span></div>
+      <button id="insx" aria-label="关闭洞察工作台" title="关闭">✕</button>
     </div>
     <div class="ins-tabs">
       <button data-tab="movers" class="on">排名变化榜</button>
@@ -1503,40 +1401,41 @@ body.panel-dragging *{cursor:grabbing!important}
     <div class="ins-body">
       <div id="ins-movers" class="ins-pane on"></div>
       <div id="ins-fx" class="ins-pane">
-        <div class="fx-bar">
-          <span>区间</span>
-          <button data-d="d7" class="on">近 7 天</button>
-          <button data-d="d30">近 30 天</button>
+        <div class="st-toolbar">
+          <div><h3>本币兑美元表现</h3><p id="fx-intro"></p></div>
+          <div class="fx-bar" role="group" aria-label="统计区间">
+            <button data-d="d7" class="on">近 7 天</button>
+            <button data-d="d30">近 30 天</button>
+          </div>
         </div>
-        <p class="fx-intro" id="fx-intro"></p>
         <div id="ins-fxout"></div>
       </div>
       <div id="ins-twin" class="ins-pane">
         <div class="ins-repbar">
-          <select id="ins-twin-country"></select>
+          <select aria-label="匹配国家" id="ins-twin-country"></select>
           <button id="ins-twingo">找孪生国</button>
         </div>
         <div id="ins-twinout"></div>
       </div>
-      <div id="ins-scatter" class="ins-pane"><canvas id="inscv"></canvas><p class="ins-cap" id="inscap"></p></div>
+      <div id="ins-scatter" class="ins-pane"><div class="st-toolbar"><div><h3>人均 GDP 与预期寿命</h3><p id="inscap"></p></div><span id="st-corr"></span></div><div class="st-plot"><canvas id="inscv"></canvas><div id="st-point" hidden></div></div></div>
       <div id="ins-predict" class="ins-pane">
       <div class="ins-repbar">
-        <select id="ins-pred-country"></select>
+        <select aria-label="预测国家" id="ins-pred-country"></select>
         <span style="font-size:11px;color:var(--ink3)">参照国</span>
-        <select id="ins-pred-ref"><option value="">无</option></select>
+        <select aria-label="参照国" id="ins-pred-ref"><option value="">无</option></select>
         <button id="ins-predgo">生成预测</button>
       </div>
-      <div id="ins-predout"></div>
+      <div id="ins-predout"></div><div id="st-history"></div>
     </div>
     <div id="ins-report" class="ins-pane">
         <div class="ins-repbar">
-          <select id="ins-repcountry"></select>
+          <select aria-label="报告国家" id="ins-repcountry"></select>
           <button id="ins-repgen">生成报告</button>
         </div>
         <div id="ins-repout"></div>
       </div>
     </div>
-    <div class="ins-foot"><span id="ins-meta"></span><span>数据：世界银行 WDI · 全部现场计算</span></div>
+    <div class="ins-foot"><span id="ins-meta"></span><span id="studio-source"></span></div>
   </div>
 </div>
 
@@ -1600,11 +1499,20 @@ body.panel-dragging *{cursor:grabbing!important}
 
 <script>/*__THREE_JS__*/</script>
 <script>/*__GLOBE_DATA__*/</script>
+<script>/*__FEEDBACK_JS__*/</script>
 <script>
 (function(){
 "use strict";
 var D=window.ATLAS_DATA, CS=D.countries, YEARS=D.meta.years;
 var LASTY=YEARS[YEARS.length-1], YI=YEARS.length-1;
+// 兼容旧版离线快照，其年份字段误存了第二项（65+）的原始百分比。
+CS.forEach(function(c){
+  if(Array.isArray(c.age)&&c.age.length===3&&Number.isFinite(c.a0y)&&c.a0y>=0&&c.a0y<=100&&
+     Math.abs(c.a0y-c.age[1])<0.0051){
+    c.age=[c.age[0],c.age[2],c.age[1]];
+    c.a0y=null;
+  }
+});
 var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
 var $=function(s){return document.querySelector(s);};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});};
@@ -1782,12 +1690,6 @@ function valOf(c,k,yi){
   var a=c&&c[k]; return (a&&a.length)?a[yi==null?DS.yi:yi]:null;
 }
 function yspan(a,b){ return YEARS[0]+(a||'–')+YEARS[YEARS.length-1]; }
-function syncYearCopy(){
-  var d=$('#ddelta'), p=$('#dplay'), e=$('#start-yr');
-  if(d) d.title='切换：'+yspan(' → ')+' 的变化';
-  if(p) p.title='播放 '+yspan(' → ');
-  if(e) e.textContent='人均 GDP 的 '+yspan(' → ')+' 涨幅';
-}
 function syncYearCopy(){
   var d=$('#ddelta'), p=$('#dplay'), e=$('#start-yr');
   if(d) d.title='切换：'+yspan(' → ')+' 的变化';
@@ -2117,18 +2019,19 @@ function buildPolPaths(){
     return p;
   });
 }
-function paintFills(){
-  var data=DS.ind!=='cont';
-  pg.setTransform(1,0,0,1,0,0); pg.clearRect(0,0,P2W,P2H);
-  pg.setTransform(P2W/3600,0,0,P2H/1800,0,0);
+function paintFills(){ paintRegions(pg,DS.ind==='cont'?null:FILL); }
+function paintRegions(ctx,fills){
+  var w=ctx.canvas.width,h=ctx.canvas.height;
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,w,h);
+  ctx.setTransform(w/3600,0,0,h/1800,0,0);
   for(var i=0;i<CS.length;i++){
     var p=POLP[i]; if(!p) continue;
     var c=CS[i], reps=repsFor(CBOX[i]);
-    pg.globalAlpha = c.off?0.26:(data?0.93:0.62);
-    pg.fillStyle = c.off ? '#5A6472' : (data ? FILL[i] : (CONT[c.cn||'AS']||CONT.AS).c);
-    for(var r=0;r<reps.length;r++){ pg.save(); pg.translate(reps[r],0); pg.fill(p,'evenodd'); pg.restore(); }
+    ctx.globalAlpha = c.off?0.26:(fills?0.93:0.62);
+    ctx.fillStyle = c.off ? '#5A6472' : (fills ? fills[i] : (CONT[c.cn||'AS']||CONT.AS).c);
+    for(var r=0;r<reps.length;r++){ ctx.save(); ctx.translate(reps[r],0); ctx.fill(p,'evenodd'); ctx.restore(); }
   }
-  pg.globalAlpha=1;
+  ctx.globalAlpha=1;
 }
 function paintEdges(){
   eg.setTransform(1,0,0,1,0,0); eg.clearRect(0,0,P2W,P2H);
@@ -2403,7 +2306,7 @@ canvas.addEventListener('pointerdown',function(e){
 canvas.addEventListener('pointermove',function(e){
   if(pointers.has(e.pointerId)) pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pointers.size>=2 && pinch){
-    var d=pdist()||1; state.r=clamp(pinch.r0*pinch.d0/d,1.6,7); state.last=performance.now(); return;
+    var d=pdist()||1; state.r=clamp(pinch.r0*pinch.d0/d,1.6,explore?.zoomLimit||7); state.last=performance.now(); return;
   }
   if(drag){
     var dx=e.clientX-drag.x, dy=e.clientY-drag.y;
@@ -2414,16 +2317,17 @@ canvas.addEventListener('pointermove',function(e){
     drag.x=e.clientX; drag.y=e.clientY; state.last=performance.now();
     return;
   }
-  hoverPick(e.clientX,e.clientY);
+  if(!explore?.active) hoverPick(e.clientX,e.clientY);
 });
 function endPointer(e){
   if(pointers.has(e.pointerId)) pointers.delete(e.pointerId);
   try{ canvas.releasePointerCapture(e.pointerId); }catch(_){}
   if(pointers.size<2) pinch=null;
   if(pointers.size===0){
-    if(drag && !drag.moved){
+    if(drag && !drag.moved && e.type!=='pointercancel'){
       var hit=pickCountry(drag.x,drag.y);
-      if(hit) openContinent(hit.cn||'AS',drag.x,drag.y);
+      if(explore?.active) explore.pick(hit);
+      else if(hit) openContinent(hit.cn||'AS',drag.x,drag.y);
     }
     drag=null; state.last=performance.now();
   }
@@ -2432,10 +2336,10 @@ canvas.addEventListener('pointerup',endPointer);
 canvas.addEventListener('pointercancel',endPointer);
 canvas.addEventListener('wheel',function(e){
   e.preventDefault(); state.last=performance.now(); state.anim=null; state.vT=0; state.vP=0;
-  state.r=clamp(state.r*Math.exp(e.deltaY*0.0011),1.6,7);
+  state.r=clamp(state.r*Math.exp(e.deltaY*0.0011),1.6,explore?.zoomLimit||7);
   markDirty();
 },{passive:false});
-canvas.addEventListener('dblclick',goHome);
+canvas.addEventListener('dblclick',function(){if(!explore?.active) goHome();});
 
 $('#zin').onclick=function(){ state.r=clamp(state.r/1.32,1.6,7); state.last=performance.now(); markDirty(); };
 $('#zout').onclick=function(){ state.r=clamp(state.r*1.32,1.6,7); state.last=performance.now(); markDirty(); };
@@ -3224,6 +3128,8 @@ window.__search=function(txt){
 
 document.addEventListener('keydown',function(e){
   var tag=(e.target.tagName||'').toLowerCase();
+  if(explore?.active)return;
+  if(typeof INS!=='undefined'&&INS&&INS.open)return;
   if(tag==='input'||tag==='textarea'){
     if(e.key==='Escape'){ sugg.classList.remove('on'); e.target.blur(); }
     return;
@@ -3266,6 +3172,7 @@ function resize(){
   if(Math.abs(state.r-previous)<.01) state.r=START.r;
   if(state.anim&&Math.abs(state.anim.to.r-previous)<.01) state.anim.to.r=START.r;
   renderer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix();
+  if(explore?.active) explore.layout();
   if(cmpEl.classList.contains('on')) drawCmpChart();
   layoutTicks();
   if(CV.open){
@@ -3303,9 +3210,13 @@ function animate(now){
     motionDrag=true;
   } else if(!drag && pointers.size===0){
     if(Math.abs(state.vT)>1e-4 || Math.abs(state.vP)>1e-4){
-      state.theta+=state.vT; state.phi=clamp(state.phi+state.vP,0.14,Math.PI-0.14);
-      state.vT*=0.93; state.vP*=0.93;
+      // 以原 60 Hz 阻尼为基准积分，避免高刷新率下镜头过早停住。
+      var decay=Math.pow(.93,dt*60), step=(1-decay)/.07;
+      state.theta+=state.vT*step; state.phi=clamp(state.phi+state.vP*step,0.14,Math.PI-0.14);
+      state.vT*=decay; state.vP*=decay;
       motionDrag=true;
+    } else if(explore?.active && explore.drift(now,dt)){
+      autoSpin=true;
     } else if(state.autoOn && !CV.open && now-state.last>4200){
       state.theta+=dt*0.030; autoSpin=true;
     }
@@ -3317,7 +3228,7 @@ function animate(now){
   tickPlay(now);
 
   var moving=motionDrag||autoSpin;
-  if(!CV.open) tickLinks(now);                  // 对比连线光点（30fps、按需标记 dirty）
+  if(!CV.open&&!explore?.active) tickLinks(now); // 对比连线光点（30fps、按需标记 dirty）
   updateCx();
   if(!CV.open&&homeTick)homeTick();
 
@@ -3326,6 +3237,7 @@ function animate(now){
   if(motionDrag){ settle=2; }                  // 松手后留 2 帧高清把画面补清晰
   setPR(wantPR);
   stepOrbit(dt,moving);
+  if(explore?.active) explore.tick(now,moving);
 
   if(motionDrag||autoSpin){ dirty=true; }
   else if(settle>0){ settle--; dirty=true; }   // 惯性结束后的补清晰帧
@@ -3592,14 +3504,32 @@ var YMAX=YEARS.length-1;
 function cmpKey(){ return DS.cmp.some(function(c){ return c && c.isCity; })?'pop':CI(); }
 
 /* ---- 添加国家选择器：搜索 + 按洲分组，跨洲任意选 ---- */
+function selectionKey(){ return JSON.stringify(DS.cmp.map(c => c.iso3 || c.n)); }
+var pickerInitial, cmpSelection;
 function openAddPick(){
   if(!isMember()){ toast('对比暂不可用'); return; }
-  $('#addpick').classList.add('on');
-  $('#apq').value='';
-  renderAddList('');
-  setTimeout(function(){ try{ $('#apq').focus(); }catch(e){} },60);
+  var picker=$('#addpick'), input=$('#apq'), list=$('#aplist');
+  if(picker.classList.contains('on')) return;
+  pickerInitial=selectionKey();
+  picker.classList.add('on');
+  input.value='';
+  $('#apcount').textContent='';
+  $('#apsel').textContent='已选 '+DS.cmp.length+' / 4';
+  OrbisFeedback.run(list,{
+    title:'正在整理国家索引',detail:'按大洲分组',duration:360,
+    show:()=>renderAddList(input.value),
+    fail:msg=>{list.textContent=msg;}
+  });
+  input.focus();
 }
-function closeAddPick(){ $('#addpick').classList.remove('on'); }
+function closeAddPick(){
+  OrbisFeedback.cancel($('#aplist'));
+  $('#addpick').classList.remove('on');
+  if(DS.cmp.length && pickerInitial!==selectionKey()){
+    cmpSelection=null;
+    renderCmp();
+  }
+}
 function renderAddList(q){
   q=(q||'').trim().toLowerCase();
   var box=$('#aplist'), total=0, html='';
@@ -3654,7 +3584,7 @@ function renderAddList(q){
   var x=$('#apx'); if(x) x.onclick=closeAddPick;
   var done=$('#apdone'); if(done) done.onclick=closeAddPick;
   var ap=$('#addpick'); if(ap) ap.onclick=function(e){ if(e.target===ap) closeAddPick(); };
-  var inp=$('#apq'); if(inp) inp.oninput=function(){ renderAddList(inp.value); };
+  var inp=$('#apq'); if(inp) inp.oninput=function(){ OrbisFeedback.cancel($('#aplist')); renderAddList(inp.value); };
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'&&$('#addpick').classList.contains('on')){ e.stopPropagation(); closeAddPick(); }
   },true);
@@ -3733,7 +3663,10 @@ function cmpZoomLabel(){
   el.innerHTML='已放大 <b>'+z.toFixed(1)+'×</b> · 滚轮继续缩放 / 双击复位';
 }
 function renderCmp(){
-  var wasOn=cmpEl.classList.contains('on');
+  var loading=$('#cmpload'), current=selectionKey();
+  var changed=cmpSelection!==current;
+  cmpSelection=current;
+  if(changed || !isMember() || !DS.cmp.length) OrbisFeedback.cancel(loading);
   renderSlot();
   if(typeof rebuildLinks==='function') rebuildLinks();
   if(!isMember()){ cmpEl.classList.remove('on'); setTimeout(placeSubbar,0); return; }
@@ -3784,24 +3717,19 @@ function renderCmp(){
       DS.cmp.splice(+b.dataset.x,1); renderCmp(); refreshHud();
     };
   });
+  if(changed && !$('#addpick').classList.contains('on')){
+    OrbisFeedback.run(loading,{
+      title:'正在绘制对比图',detail:DS.cmp.map(c=>c.n).join(' · '),duration:570,
+      show:renderCmp,fail:msg=>toast(msg)
+    });
+  }
   if(CMPTRAJ){
     $('#cmpcv').style.display='none';
     $('#cmptrajcv').style.display='block';
-    drawRankTraj(DS.cmp,'#cmptrajcv');
-  }else{
-    $('#cmpcv').style.display='';
-    $('#cmptrajcv').style.display='none';
-    if(!wasOn && !DS.cmp.length===false){
-      /* 首次打开：先给一个加载态，再画图，避免“瞬间蹦出来” */
-      cmpEl.classList.add('loading');
-      clearTimeout(renderCmp._lt);
-      renderCmp._lt=setTimeout(function(){
-        cmpEl.classList.remove('loading');
-        drawCmpChart();
-      }, 720);
-    }else{
-      drawCmpChart();
-    }
+  }
+  if(!loading.hasAttribute('aria-busy')){
+    if(CMPTRAJ) drawRankTraj(DS.cmp,'#cmptrajcv');
+    else drawCmpChart();
   }
   $('#cmpstruct').innerHTML=cmpStructHTML();
   $('#cmpfn').innerHTML=cmpText();
@@ -3824,7 +3752,7 @@ function shortNum(v){
 function drawCmpChart(){
   var cv=$('#cmpcv'); if(!cv||!cv.clientWidth) return;
   var k=cmpKey(), dpr=Math.min(window.devicePixelRatio||1,2);
-  var w=cv.clientWidth, h=112;
+  var w=cv.clientWidth, h=cv.clientHeight;
   cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
   var g=cv.getContext('2d');
   g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
@@ -3929,7 +3857,9 @@ function cmpStructHTML(){
            c.age.some(function(x){ return x!=null; });
   });
   if(!list.length) return '';
-  var yr=(list[0]&&list[0].a0y)||'';
+  // 仅当全部对比对象拥有同一年份的有效标注时才显示共用年份。
+  var yr=Number(list[0].a0y);
+  if(!YEARS.includes(yr)||!list.every(c=>Number(c.a0y)===yr)) yr='';
   var h='<div class="st-h">人口结构'+(yr?' · '+yr+' 年':'')+' · 0–14 / 15–64 / 65+</div>';
   h+=list.map(function(c){
     var a=c.age, y=+a[0]||0, m=+a[1]||0, o=+a[2]||0, t=(y+m+o)||1;
@@ -4220,7 +4150,7 @@ function sceneLife(){
 }
 /* 结论文案都从当前真实数据算，不写死数字 */
 var SCENES={
-  gain:{ind:'dpc',dir:'top',msg:function(){ return '按人均 GDP 变化率排序——24 年里涨得最多的排在榜首'; }},
+  gain:{ind:'dpc',dir:'top',msg:function(){ return yspan()+' 年人均 GDP 涨幅最高的国家排在榜首'; }},
   shrink:{ind:'dpop',dir:'bot',msg:function(){ return '人口在变少的地方排在榜单末尾，点国家看细节'; }},
   life:{ind:'le',yi:sceneLife,dir:'top',fly:[15,45,2.7],msg:function(){
     var yi=DS.yi;
@@ -4233,7 +4163,7 @@ var SCENES={
   }},
   duel:{ind:'pc',dir:'top',cmp:['CHN','IND'],fly:[82,24,2.9],msg:function(){
     var cn=sceneC('CHN'), ind=sceneC('IND');
-    if(!cn||!ind) return '中国 vs 印度：看 24 年名次变化';
+    if(!cn||!ind) return '中国 vs 印度：看 '+yspan()+' 年名次变化';
     var j=indLastIdx('pc'); if(j<0) j=YMAX;
     var a=cn.pc&&cn.pc[j], b=ind.pc&&ind.pc[j];
     var t=(a&&b)?(a/b).toFixed(1):'?';
@@ -4344,6 +4274,11 @@ var GUIDE_CH=[
 '<li><b>洲别 / 卫星</b>：右侧"洲别"按钮切换政治边界层的显隐。</li>'+
 '<li><b>画质切换</b> · 右下角 <code>⚡</code> 在高清、光影、流畅之间循环。光影模式模拟日落，城市灯光来自 NASA Black Marble 2016，并非实时昼夜。云图来自 Solar System Scope（CC BY 4.0）。</li>'+
 '</ul>'+
+'<h4>时空探索</h4>'+
+'<p>在地球首页点击「时空探索」，点选地球或下拉菜单切换国家。按 <code>Esc</code> 返回原视角。</p>'+
+'<ul><li><b>双时空地球</b>选择两年和同一指标。左右拖动中线，双击可将它移回中心。灰色表示缺测，国界按当前地图显示。</li>'+
+'<li><b>出生那年</b>选择起始年回看全球或一个国家的变化。点击扬声器可开启配乐。年份只保留在当前页面。</li>'+
+'<li><b>贸易流向</b>展示可定位的前六个货物贸易伙伴，线宽随金额增加。进口按对方出口额估算，缺报不计。点击伙伴可单独查看。</li></ul>'+
 '<h4>搜索与下钻</h4>'+
 '<ul>'+
 '<li><b>搜索</b>：右上角输入国名（中/英/缩写）或城市名，即时出建议；<code>Enter</code> 选第一条，<code>Esc</code> 收起。建议项可直接拖入对比卡。</li>'+
@@ -4374,7 +4309,7 @@ var GUIDE_CH=[
 '<li><b>六项指标</b>：GDP、人口、人均 GDP、预期寿命、城镇化、城市数。</li>'+
 '<li><b>主要营收业务</b>：通俗概括的产业标签（如中国＝制造业/电子产品/出口贸易）；无具体标签的国家显示"服务业 68%"这类产业占比，均注明非官方口径。</li>'+
 '<li><b>汇率</b>：央行参考价（1 美元兑本币），带近 7 天升跌；红=升值、绿=贬值。</li>'+
-'<li><b>洞察文字</b>：收入排名、24 年变化、与全球/亚洲参照系的对比。</li>'+
+'<li><b>洞察文字</b>：收入排名、区间变化、与全球/亚洲参照系的对比。</li>'+
 '</ul>'+
 '<h4>怎么操作</h4>'+
 '<ul>'+
@@ -4412,7 +4347,7 @@ var GUIDE_CH=[
 '<div class="gu-tip">按 <code>ESC</code> 关闭工作台。</div>'+
 '<p>右上角带锁标的入口点开，有 5 个分析页签：</p>'+
 '<h4>① 排名变化榜</h4>'+
-'<p>24 年间人均 GDP 名次涨跌最大的 9 个国家（仅样本充足国家），看谁崛起、谁掉队。</p>'+
+'<p>历年人均 GDP 名次涨跌最大的 9 个国家（仅样本充足国家），看谁崛起、谁掉队。</p>'+
 '<h4>② 汇率变化榜</h4>'+
 '<p>按<b>本币相对美元升跌幅</b>排名，可切"近 7 天 / 近 30 天"。红=升值、绿=贬值，显示国旗、货币代码、汇率与涨跌幅。数据来自 Frankfurter（111 家央行，含 ECB）。</p>'+
 '<h4>③ 轨迹孪生</h4>'+
@@ -4449,6 +4384,7 @@ var GUIDE_CH=[
 '<li><code>ESC</code>：国家浮层逐层返回；或关闭数据说明 / 洞察工作台 / 指南；或清除悬停。</li>'+
 '<li><code>← →</code>：年份减 1 / 加 1。</li>'+
 '<li><code>Home / End</code>：跳到首年 / 末年。</li>'+
+'<li><code>H</code> 切换地球专注模式。<code>Esc</code> 恢复界面。</li>'+
 '<li><code>空格</code>：播放 / 暂停时间轴。</li>'+
 '<li><code>/</code>：聚焦搜索框。</li>'+
 '<li><code>+ −</code>：地球缩放（非国家视图）。</li>'+
@@ -4673,7 +4609,10 @@ function openPreview(o){
   else body.innerHTML='<pre></pre>', body.firstChild.textContent=o.preview!=null?o.preview:o.data;
   $('#preview').classList.add('on');
 }
-function closePreview(){ $('#preview').classList.remove('on'); PV_STATE=null; }
+function closePreview(){
+  OrbisFeedback.cancel($('#pv-body'));
+  $('#preview').classList.remove('on'); PV_STATE=null;
+}
 function showShareBox(url){
   var box=$('#sharebox'), inp=$('#sharein');
   if(!box||!inp){ toast('复制失败，请手动复制地址栏'); return; }
@@ -4901,7 +4840,7 @@ function probeStatus(){
     var t=(st.last_fetch||'').replace('T',' ').slice(0,16);
     /* 实时数据：在线时同步世行最新数据 */
     if(isMember()){
-      setLight('live','实时已更新至 <b>'+y+'</b> 年',
+      setLight('live','数据更新至 <b>'+y+'</b> 年',
         (st.source_updated?'世行更新 '+st.source_updated+' · ':'')+'抓取于 '+t+' · 每 12 小时自动同步');
       if(y && y>YEARS[YEARS.length-1]) loadLive();
     }else{
@@ -4952,9 +4891,12 @@ function applyLive(d){
     if(ok) hit++;
     /* 年龄结构与城镇化率在前端是标量快照，这里同步到实时数据的最新年份 */
     if(src.a0 && src.a65 && ny.length){
-      var li=ny.length-1, v0=src.a0[li], v2=src.a65[li];
+      var li=ny.length-1;
+      while(li>0&&(src.a0[li]==null||src.a65[li]==null))li--;
+      var v0=src.a0[li],v2=src.a65[li];
       if(v0!=null && v2!=null){
         c.age=[v0, Math.max(0,100-v0-v2), v2];
+        c.a0y=ny[li];
       }
     }
     if(src.urb && ny.length){
@@ -4963,6 +4905,12 @@ function applyLive(d){
     }
   });
   if(!hit) return;
+  if(d.countries.WLD && D.world){
+    keys.forEach(function(k){
+      var series=d.countries.WLD[k];
+      if(series && series.length===ny.length) D.world[k]=series.slice();
+    });
+  }
   var atLatest=(DS.yi>=YMAX);
   YEARS=ny; YMAX=YEARS.length-1; LASTY=YEARS[YMAX];
   /* 城市对比的人口是伪序列，年份轴变长后要重建，否则与年份错位 */
@@ -4976,7 +4924,7 @@ function applyLive(d){
   alignYearToData(DS.ind);
   if(DS.ind!=='cont'){ computeFills(); repaintPol(); }
   syncYearCopy();
-  syncYearCopy();
+  if(explore?.active) explore.refresh();
   syncDock(); buildRank(); renderCmp(); renderTicks(); fitCmp();
   if(CV.open){ drawView(); refreshHud(); }
   toast('已载入 '+LASTY+' 年数据 · '+hit+' 国');
@@ -5077,24 +5025,21 @@ function renderTicks(){
 
 /* ---- 分享图：把当前对比渲染成一张 1080×1350 的卡片 ---- */
 var SHARE_FONT='"PingFang SC","Microsoft YaHei","Hiragino Sans GB",-apple-system,"Segoe UI",sans-serif';
-function loadFlag(src){
-  return new Promise(function(res){
-    if(!src) return res(null);
-    var im=new Image();
-    im.onload=function(){ res(im); };
-    im.onerror=function(){ res(null); };
-    im.src=src;
-  });
-}
-function exportShare(){
-  var k=CI(), list=DS.cmp.slice(0,4);
+function exportShare(country){
+  var k=country?CI():cmpKey(), list=country?[country]:DS.cmp.slice(0,4);
   if(!list.length && CV.open && CV.mode==='c' && CV.c) list=[CV.c];
   if(!list.length){ toast('先在对比面板选 1–4 个国家'); return; }
-  Promise.all(list.map(function(c){ return loadFlag(c.fi); })).then(function(flags){
-    try{
+  var sub=list.map(c=>c.n).join(' · ')+' · '+yspan();
+  var body=$('#pv-body');
+  if(body.hasAttribute('aria-busy')) return;
+  openPreview({title:'分享图预览',sub:sub});
+  OrbisFeedback.run(body,{
+    title:'正在生成分享图',detail:'1080 × 1350 · PNG',button:$('#pv-save'),
+    work:signal=>Promise.all(list.map(c=>OrbisFeedback.image(c.fi,signal))),
+    show:function(flags){
       var cv=drawShare(k,list,flags,{preview:true});
       openPreview({
-        title:'分享图预览', sub:list.map(function(c){return c.n;}).join(' · ')+' · '+YEARS[0]+'–'+YEARS[YEARS.length-1],
+        title:'分享图预览', sub:sub,
         type:'image', data:cv.toDataURL('image/png'), filename:shareFilename(list),
         onSave:function(){
           cv.toBlob(function(b){
@@ -5104,7 +5049,8 @@ function exportShare(){
           },'image/png');
         }
       });
-    }catch(e){ console.log(e); toast('生成失败：'+e.message); }
+    },
+    fail:msg=>{ closePreview(); toast(msg); }
   });
 }
 function drawShare(k,list,flags,opts){
@@ -5426,18 +5372,31 @@ function insOpen(){
     var ap=$('#accpanel'); if(ap) ap.style.display='block';
     return;
   }
+  stopPlay();
   INS.open=true;
   $('#insight').classList.add('on');
+  studioHeader();
+  $('#insx').focus({preventScroll:true});
   if(!INS.repCountry) INS.repCountry=defaultRepCountry();
   fillRepCountries();
+  $('#ins-repout').replaceChildren();
   insRender();
 }
-function insClose(){ INS.open=false; $('#insight').classList.remove('on'); }
+function stopStudioJobs(active){
+  for(const [tab, id] of [['predict','#ins-predout'],['report','#ins-repout'],['twin','#ins-twinout']]){
+    if(active!==tab) OrbisFeedback.cancel($(id));
+  }
+}
+function insClose(){
+  stopStudioJobs(); INS.open=false; $('#insight').classList.remove('on');
+  $('#insbtn').focus({preventScroll:true});
+}
 
 /* ---- 页1：排名变化榜（24 年名次涨跌最大的国家） ---- */
-function movers(k,n){
+function movers(k,n,last){
   k=k||'pc'; n=n||8;
-  var tab=rankTable(k), last=YEARS.length-1, out=[];
+  var tab=rankTable(k), out=[];
+  if(last==null)last=YMAX;
   for(var i=0;i<CS.length;i++){
     var c=CS[i];
     if(c.off||(DS.sov&&c.dep)) continue;
@@ -5450,22 +5409,7 @@ function movers(k,n){
   out.sort(function(a,b){ return Math.abs(b.d)-Math.abs(a.d); });
   return out.slice(0,n);
 }
-function renderMovers(){
-  var k='pc', list=movers(k,9), box=$('#ins-movers');
-  var maxd=1; list.forEach(function(o){ maxd=Math.max(maxd,Math.abs(o.d)); });
-  var h='<div class="mv-hd">世界名次变化 · '+IND[k].n+' · '+YEARS[0]+' → '+YEARS[YEARS.length-1]+'（样本充足国家）</div>';
-  list.forEach(function(o,i){
-    var up=o.d>0, w=Math.round(Math.abs(o.d)/maxd*50);
-    h+='<div class="mv-row"><span class="mv-rank">'+(i+1)+'</span>'+
-       (o.c.fi?'<img src="'+o.c.fi+'" alt="">':'')+
-       '<span class="mv-name">'+esc(o.c.n)+'</span>'+
-       '<span class="mv-bar"><i class="'+(up?'mv-up':'mv-down')+'" style="width:'+w+'%;'+
-       (up?'left:50%':'left:'+(50-w)+'%')+'"></i></span>'+
-       '<span class="mv-val '+(up?'mv-up':'mv-down')+'">第'+o.r0+' → '+o.r1+' '+(up?'↑':'↓')+Math.abs(o.d)+'</span></div>';
-  });
-  box.innerHTML=h;
-}
-
+/*__STUDIO_JS__*/
 /* ---- 页2：人均 GDP × 预期寿命散点（看"富"和"长寿"的关系） ---- */
 var INS_SCATTER=null;
 function renderScatter(){
@@ -5482,16 +5426,18 @@ function renderScatter(){
     if(x!=null&&y!=null&&x>0&&y>0) pts.push({c:c,x:x,y:y});
   });
   INS_SCATTER=pts;
+  $('#st-point').hidden=true;
+  if(pts.length<2){ $('#inscap').textContent='当前年份的有效样本不足'; $('#st-corr').textContent=''; cv.onclick=cv.onpointermove=null;return; }
   var L=54,R=18,T=16,B=34, pw=w-L-R, ph=h-T-B;
-  var xmin=Math.log10(Math.max(300,Math.min.apply(null,pts.map(function(p){return p.x;}))));
-  var xmax=Math.log10(Math.min.apply(null,[Math.max.apply(null,pts.map(function(p){return p.x;})),200000]));
+  var xmin=Math.log10(Math.min.apply(null,pts.map(function(p){return p.x;}))*.9);
+  var xmax=Math.log10(Math.max.apply(null,pts.map(function(p){return p.x;}))*1.1);
   var ymin=Math.max(35,Math.floor(Math.min.apply(null,pts.map(function(p){return p.y;}))/5)*5-5);
   var ymax=Math.min(90,Math.ceil(Math.max.apply(null,pts.map(function(p){return p.y;}))/5)*5+5);
   var X=function(v){ return L+(Math.log10(v)-xmin)/(xmax-xmin)*pw; };
   var Y=function(v){ return h-B-(v-ymin)/(ymax-ymin)*ph; };
   /* 网格与刻度 */
-  g.strokeStyle='rgba(120,160,220,.12)'; g.fillStyle='rgba(140,160,190,.6)';
-  g.font='9px sans-serif'; g.textAlign='center'; g.textBaseline='top';
+  g.strokeStyle='rgba(120,160,220,.12)'; g.fillStyle='#9fb4ce';
+  g.font='11px sans-serif'; g.textAlign='center'; g.textBaseline='top';
   [1000,3000,10000,30000,100000].forEach(function(v){
     if(Math.log10(v)<xmin||Math.log10(v)>xmax) return;
     var x=X(v); g.beginPath(); g.moveTo(x,T); g.lineTo(x,h-B); g.stroke();
@@ -5512,14 +5458,24 @@ function renderScatter(){
   });
   /* 相关性 */
   var r=pearson(pts.map(function(p){return Math.log10(p.x);}),pts.map(function(p){return p.y;}));
-  $('#inscap').innerHTML='横轴人均 GDP（对数）· 纵轴预期寿命 '+YEARS[yi]+' · 共 '+pts.length+' 国 · '+
-    '相关系数 <b style="color:var(--acc)">r = '+r.toFixed(2)+'</b>'+
-    (r>0.6?'——越富越长寿，关系很强':r>0.3?'——有钱确实更长寿，但不是必然':'——钱和寿命没那么直接');
-  /* 点击散点进国家 */
-  cv.onclick=function(e){
+  $('#inscap').textContent=YEARS[yi]+' 年 · '+pts.length+' 个样本 · 横轴为人均 GDP（美元，对数刻度），纵轴为预期寿命';
+  $('#st-corr').textContent='相关系数  '+r.toFixed(2);
+  var tip=$('#st-point');
+  cv.onpointerleave=function(){tip.hidden=true;};
+  cv.onpointermove=function(e){
+    var best=nearestPoint(e);tip.hidden=!best;cv.style.cursor=best?'pointer':'crosshair';
+    if(!best)return;
+    tip.textContent=best.c.n+' · '+fC(best.x)+' 美元 · '+best.y.toFixed(1)+' 岁';
+    tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,X(best.x)+8))+'px';
+    tip.style.top=(Y(best.y)<48?Y(best.y)+14:Y(best.y)-44)+'px';
+  };
+  function nearestPoint(e){
     var rect=cv.getBoundingClientRect(), mx=e.clientX-rect.left, my=e.clientY-rect.top, best=null, bd=144;
     pts.forEach(function(p){ var dx=X(p.x)-mx, dy=Y(p.y)-my, d=dx*dx+dy*dy; if(d<bd){bd=d;best=p;} });
-    if(best){ insClose(); openCountry(best.c); }
+    return best;
+  }
+  cv.onclick=function(e){
+    var best=nearestPoint(e);if(best){ insClose(); openCountry(best.c); }
   };
 }
 function pearson(a,b){
@@ -5571,40 +5527,7 @@ function findTwins(base,limit){
 }
 /* 汇率变化榜：本币相对美元的升跌幅排行（正=升值/更值钱） */
 var FX_BOARD_D='d7';
-function renderFxBoard(){
-  var box=$('#ins-fxout'); if(!box) return;
-  if(!FXDATA||!FXDATA.currencies){
-    box.innerHTML='<p class="tw-lead">汇率数据还没加载。确认数据服务在线后刷新页面即可。</p>';
-    $('#fx-intro').textContent='';
-    return;
-  }
-  var dk=FX_BOARD_D, arr=[];
-  CS.forEach(function(c){
-    if(c.off) return;
-    var x=fxOf(c);
-    if(!x||x[dk]==null) return;
-    arr.push({c:c,x:x,chg:x[dk]});
-  });
-  arr.sort(function(a,b){ return b.chg-a.chg; });
-  var top=arr.slice(0,10), bot=arr.slice(-8).reverse();
-  var label=dk==='d7'?'近 7 天':'近 30 天';
-  $('#fx-intro').innerHTML='按<b>本币相对美元升跌幅</b>排序 · '+label+' · '+
-    '数据日期 '+esc(FXDATA.date||'—')+' · 共 '+arr.length+' 国 · '+
-    '<span style="color:#F2734A">红=升值</span> / <span style="color:#2E9A8A">绿=贬值</span>';
-  function rows(list,start){
-    return list.map(function(o,i){
-      var up=o.chg>0;
-      return '<div class="fx-line"><span class="fx-rk">'+(start+i+1)+'</span>'+
-        (o.c.fi?'<img src="'+o.c.fi+'" alt="">':'')+
-        '<span class="fx-nm">'+esc(o.c.n)+'</span>'+
-        '<span class="fx-cc">'+esc(o.x.ccy)+'</span>'+
-        '<span class="fx-rate">'+(o.x.symbol||'')+' '+fmtFx(o.x.rate)+'</span>'+
-        '<span class="fx-chg '+(up?'up':'down')+'">'+(up?'▲ +':'▼ ')+o.chg.toFixed(2)+'%</span></div>';
-    }).join('');
-  }
-  box.innerHTML='<div class="mv-hd">涨得最多 · 本币升值</div>'+rows(top,0)+
-    '<div class="mv-hd" style="margin-top:14px">跌得最多 · 本币贬值</div>'+rows(bot,arr.length-8);
-}
+
 /* 汇率数据到位后刷新所有相关视图（不打断用户输入） */
 function renderFxViews(){
   if(INS.open&&INS.tab==='fx') renderFxBoard();
@@ -5617,7 +5540,7 @@ function renderTwins(){
   if(!sel.options.length){
     if(!INS.twinCountry) INS.twinCountry=sceneC('CHN')||CS[0];
     var list=CS.filter(function(c){return !c.off&&!(DS.sov&&c.dep)&&c.pc&&c.pc[0]>0&&c.pc[c.pc.length-1]>0;})
-               .sort(function(a,b){return (b.pop&&b.pop[YMAX]||0)-(a.pop&&a.pop[YMAX]||0);}).slice(0,40);
+               .sort(function(a,b){return (b.pop&&b.pop[YMAX]||0)-(a.pop&&a.pop[YMAX]||0);});
     if(list.indexOf(INS.twinCountry)<0) list.unshift(INS.twinCountry);
     sel.innerHTML=list.map(function(c){return '<option value="'+CS.indexOf(c)+'"'+(c===INS.twinCountry?' selected':'')+'>'+esc(c.n)+'</option>';}).join('');
   }
@@ -5626,18 +5549,18 @@ function renderTwins(){
   var list=findTwins(base,6);
   if(!list.length){ out.innerHTML='<p class="tw-lead">这个国家的数据不足，换一个国家试试。</p>'; return; }
   var t0=list[0].t;
-  var h='<p class="tw-lead">和 <b>'+esc(base.n)+'</b> 发展阶段最像的国家 —— 起点 '+fC(t0.a0)+
+  var h='<p class="tw-lead"><b>'+esc(base.n)+'</b> · '+YEARS[0]+' – '+YEARS[YMAX]+' 年人均 GDP 从 '+fC(t0.a0)+
     ' → 终点 '+fC(t0.a1)+' 美元（<b>'+t0.ma.toFixed(1)+' 倍</b>）。'+
-    '相似度 = 增长曲线形状 65% + 终点倍数 35%，跨过 '+t0.n+' 年共同数据。</p>';
+    '相似度按增长曲线形状（65%）与增长倍数（35%）计算。</p>';
   list.forEach(function(o,i){
     var t=o.t;
-    h+='<div class="tw-row" data-i="'+CS.indexOf(o.c)+'" title="点击进入 '+esc(o.c.n)+'">'+
+    h+='<button class="tw-row" data-i="'+CS.indexOf(o.c)+'" title="点击进入 '+esc(o.c.n)+'">'+
       '<span class="tw-rank">'+(i+1)+'</span>'+
       (o.c.fi?'<img src="'+o.c.fi+'" alt="">':'')+
       '<span class="tw-name">'+esc(o.c.n)+'</span>'+
       '<canvas class="tw-cv" data-cv="'+CS.indexOf(o.c)+'"></canvas>'+
       '<span class="tw-path"><b>'+fC(t.b0)+'</b> → <b>'+fC(t.b1)+'</b> · '+t.mb.toFixed(1)+' 倍</span>'+
-      '<span class="tw-score">'+t.s.toFixed(2)+'<small> / 1</small></span></div>';
+      '<span class="tw-score">'+t.s.toFixed(2)+'<small> / 1</small></span></button>';
   });
   out.innerHTML=h;
   Array.prototype.forEach.call(out.querySelectorAll('.tw-row'),function(row){
@@ -5672,6 +5595,7 @@ function twinSparkEl(cv,c){
 var PRED_DEFAULT='CHN';
 function fillPredCountries(){
   var sel=$('#ins-pred-country'), ref=$('#ins-pred-ref'); if(!sel||!ref) return;
+  if(sel.options.length)return;
   var list=CS.filter(function(c){ return !c.off && c.iso3 &&
     !['WLD','AFE','AFW','ARB','CEB','EAR','EAS','EUU','FCS','HIC','HPC','IBD','IBT','IDA','IDX','INX','LAC','LCN','LDC','LIC','LMC','LMY','LTE','MEA','MIC','MNA','NAC','OED','OSS','PRE','PSS','SAS','SSF','SST','UMC','WLD'].includes(c.iso3); });
   list.sort(function(a,b){ return (b.pop&&b.pop[b.pop.length-1]||0)-(a.pop&&a.pop[a.pop.length-1]||0); });
@@ -5746,23 +5670,38 @@ function runPredict(){
   var sel=$('#ins-pred-country'), ref=$('#ins-pred-ref'); if(!sel) return;
   var iso=sel.value, rf=ref?ref.value:'';
   if(!iso) return;
-  var btn=$('#ins-predgo'); if(btn){ btn.disabled=true; btn.textContent='计算中…'; }
   var url='/api/predict?iso='+encodeURIComponent(iso)+(rf?('&ref='+encodeURIComponent(rf)):'');
   var apiBase=(typeof API_BASE!=='undefined')?API_BASE:'';
-  fetch(apiBase+url,{credentials:'include'})
-    .then(function(r){return r.json();})
-    .then(function(d){
-      if(!d.ok && d.error && /登录|auth/i.test(d.error)) { renderPredict({ok:false,error:'请先登录'}); }
-      else renderPredict(d);
-    })
-    .catch(function(e){ renderPredict({ok:false,error:'请求失败: '+e.message}); })
-    .finally(function(){ if(btn){ btn.disabled=false; btn.textContent='生成预测'; } });
+  OrbisFeedback.run($('#ins-predout'),{
+    title:'正在计算趋势',detail:sel.selectedOptions[0].textContent,button:$('#ins-predgo'),
+    work:async function(signal){
+      var r=await fetch(apiBase+url,{credentials:'include',signal:signal});
+      if(r.status===401) return {ok:false,error:'请先登录'};
+      if(!r.ok && r.status>=500) return {ok:false,error:'预测服务暂不可用，请稍后重试'};
+      var d=await r.json();
+      if(!d.ok && /登录|auth/i.test(d.error||'')) return {ok:false,error:'请先登录'};
+      return d;
+    },
+    show:renderPredict,fail:msg=>renderPredict({ok:false,error:msg})
+  });
+}
+function generateStudioResult(tab){
+  var report=tab==='report';
+  var out=$(report?'#ins-repout':'#ins-twinout');
+  var sel=$(report?'#ins-repcountry':'#ins-twin-country');
+  if(!sel.selectedOptions.length) return;
+  OrbisFeedback.run(out,{
+    title:report?'正在生成洞察报告':'正在匹配发展轨迹',
+    detail:sel.selectedOptions[0].textContent+' · '+YEARS[0]+'–'+YEARS[report?DS.yi:YMAX],
+    button:$(report?'#ins-repgen':'#ins-twingo'),duration:report?760:520,
+    show:report?genReport:renderTwins,fail:msg=>{out.textContent=msg;}
+  });
 }
 function defaultRepCountry(){ return sceneC('CHN')||CS[0]; }
 function fillRepCountries(){
   var sel=$('#ins-repcountry');
   var list=CS.filter(function(c){return !c.off&&!(DS.sov&&c.dep);})
-             .sort(function(a,b){return (b.pop&&b.pop[YMAX]||0)-(a.pop&&a.pop[YMAX]||0);}).slice(0,40);
+             .sort(function(a,b){return (b.pop&&b.pop[YMAX]||0)-(a.pop&&a.pop[YMAX]||0);});
   sel.innerHTML=list.map(function(c){
     return '<option value="'+CS.indexOf(c)+'"'+(c===INS.repCountry?' selected':'')+'>'+esc(c.n)+'</option>';
   }).join('');
@@ -5774,35 +5713,35 @@ function genReport(){
   var le=valOf(c,'le',yi), le0=valOf(c,'le',0);
   var pop=valOf(c,'pop',yi), pop0=valOf(c,'pop',0);
   var gdp=valOf(c,'gdp',yi);
-  var rkpc=worldRank(c,'pc'), rkgdp=worldRank(c,'gdp');
+  INS.repCountry=c;
+  var rkpc=rankTable('pc')[yi][CS.indexOf(c)], rkgdp=rankTable('gdp')[yi][CS.indexOf(c)];
   var lis=[];
-  if(pc!=null&&pc0!=null&&pc0>0){
-    var m=pc/pc0;
-    lis.push('人均 GDP 从 '+y0+' 年的 <b>'+fC(pc0)+'</b> 美元涨到 <b>'+fC(pc)+'</b> 美元，'+
-      (m>=1.05?'增至 '+m.toFixed(1)+' 倍':'变化 '+(m*100).toFixed(0)+'%')+'，世界第 <b>'+rkpc+'</b> 位。');
+  if(pc!=null){
+    var change=pc0>0 && yi>0?(pc/pc0-1)*100:null;
+    lis.push('人均 GDP 为 <b>'+fC(pc)+'</b> 美元，世界第 <b>'+rkpc+'</b> 位'+(change==null?'':'，较 '+y0+' 年'+(change>=0?'增长':'下降')+Math.abs(change).toFixed(1)+'%')+'。');
   }
-  if(gdp!=null) lis.push('GDP 总量 '+fG(gdp)+' 美元，世界第 <b>'+rkgdp+'</b> 位。');
-  if(pop!=null&&pop0!=null){
+  if(gdp!=null) lis.push('GDP 总量为 '+fG(gdp)+' 美元，世界第 <b>'+rkgdp+'</b> 位。');
+  if(pop!=null && pop0>0 && yi>0){
     var dp=(pop/pop0-1)*100;
-    lis.push('人口 '+fP(pop)+'，'+y0+' 年以来'+(dp>=0?'增长':'减少')+' <b>'+Math.abs(dp).toFixed(1)+'%</b>。');
+    lis.push('人口 '+fP(pop)+'，较 '+y0+' 年'+(dp>=0?'增长':'减少')+' <b>'+Math.abs(dp).toFixed(1)+'%</b>。');
   }
   if(le!=null&&le0!=null&&Math.abs(le-le0)>=0.3)
     lis.push('预期寿命 '+(le-le0>0?'提高':'下降')+' <b>'+Math.abs(le-le0).toFixed(1)+' 岁</b>，达到 '+le.toFixed(1)+' 岁。');
-  var up=movers('pc',20).filter(function(o){return o.c===c;})[0];
-  if(up) lis.push('人均 GDP 世界名次从 <b>第'+up.r0+'</b> 升到 <b>第'+up.r1+'</b>（'+y0+'→'+YEARS[YEARS.length-1]+'）。');
-  var tw=findTwins(c,1)[0];
-  if(tw) lis.push('发展轨迹最像 <b>'+esc(tw.c.n)+'</b>（相似度 '+tw.t.s.toFixed(2)+'）：都从千人上下起步，用了 24 年增长 '+tw.t.ma.toFixed(0)+' 倍左右。');
-  var html='<h3>'+esc(c.n)+' · 数据画像</h3>'+
-    '<div class="rp-lead">基于世界银行 WDI，'+y0+'–'+y1+' 年，全部现场计算。</div>'+
+  var first=rankTable('pc')[0][CS.indexOf(c)];
+  if(first&&rkpc&&first!==rkpc) lis.push('人均 GDP 排名从 '+y0+' 年的 <b>第 '+first+'</b> 位'+(first>rkpc?'升至':'降至')+' <b>第 '+rkpc+'</b> 位。');
+  var tw=yi===YMAX?findTwins(c,1)[0]:null;
+  if(tw) lis.push('人均 GDP 发展轨迹最接近 <b>'+esc(tw.c.n)+'</b>，相似度 '+tw.t.s.toFixed(2)+'。');
+  if(!lis.length)lis.push('当前年份缺少可用于比较的指标。');
+  var html=studioProfile(c,yi)+
     '<ul>'+lis.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'+
     '<div class="rp-actions"><button id="rp-copy">复制文字</button><button id="rp-share">存为分享图</button></div>';
   var out=$('#ins-repout'); out.innerHTML=html;
   $('#rp-copy').onclick=function(e){
     e.stopPropagation();
     var txt=out.querySelector('ul').innerText.replace(/\s+/g,' ').trim();
-    copyText(txt+' —— ORBIS');
+    copyText(c.n+' · '+y1+' 年\n'+txt+' —— ORBIS');
   };
-  $('#rp-share').onclick=function(e){ e.stopPropagation(); insClose(); exportShare(); };
+  $('#rp-share').onclick=function(e){ e.stopPropagation(); insClose(); exportShare(c); };
 }
 function copyText(t){
   if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){toast('已复制');},function(){fallbackCopy(t);}); }
@@ -5815,13 +5754,14 @@ function fallbackCopy(t){
 }
 function insRender(){
   if(!INS.open) return;
+  stopStudioJobs(INS.tab);
+  studioMeta();
   if(INS.tab==='movers') renderMovers();
   else if(INS.tab==='fx') renderFxBoard();
-  else if(INS.tab==='twin') renderTwins();
+  else if(INS.tab==='twin'&&!$('#ins-twinout').hasAttribute('aria-busy')) renderTwins();
   else if(INS.tab==='scatter') setTimeout(renderScatter,30);
-  else if(INS.tab==='report'&&!$('#ins-repout').innerHTML) genReport();
-  var y=YEARS[YMAX];
-  $('#ins-meta').textContent='当前口径：'+(DS.sov?'仅主权国家':'含属地')+' · 数据至 '+y+' 年';
+  else if(INS.tab==='report'&&!$('#ins-repout').innerHTML) generateStudioResult('report');
+
 }
 
 /* ---- 事件绑定 ---- */
@@ -5831,6 +5771,7 @@ $('#insight').addEventListener('click',function(e){ if(e.target===this) insClose
 Array.prototype.forEach.call(document.querySelectorAll('#insight .ins-tabs button'),function(b){
   b.onclick=function(e){
     e.stopPropagation(); INS.tab=b.dataset.tab;
+    $('#insight .ins-body').scrollTop=0;
     Array.prototype.forEach.call(document.querySelectorAll('#insight .ins-tabs button'),function(x){x.classList.toggle('on',x===b);});
     Array.prototype.forEach.call(document.querySelectorAll('#insight .ins-pane'),function(p){p.classList.toggle('on',p.id==='ins-'+INS.tab);});
     if(INS.tab==='predict'){ fillPredCountries(); }
@@ -5838,8 +5779,17 @@ Array.prototype.forEach.call(document.querySelectorAll('#insight .ins-tabs butto
   };
 });
 $('#ins-predgo').onclick=function(e){ e.stopPropagation(); runPredict(); };
-$('#ins-repgen').onclick=function(e){ e.stopPropagation(); genReport(); };
-$('#ins-twingo').onclick=function(e){ e.stopPropagation(); renderTwins(); };
+$('#ins-repgen').onclick=function(e){ e.stopPropagation(); generateStudioResult('report'); };
+$('#ins-twingo').onclick=function(e){ e.stopPropagation(); generateStudioResult('twin'); };
+for(const [id, output] of [['#ins-repcountry','#ins-repout'],['#ins-twin-country','#ins-twinout'],
+  ['#ins-pred-country','#ins-predout'],['#ins-pred-ref','#ins-predout']]){
+  $(id).addEventListener('change',function(){
+    if(id==='#ins-repcountry') INS.repCountry=CS[+this.value];
+    OrbisFeedback.cancel($(output));
+    $(output).replaceChildren();
+    if(output==='#ins-predout')studioHistory();
+  });
+}
 Array.prototype.forEach.call(document.querySelectorAll('#ins-fx .fx-bar button'),function(b){
   b.onclick=function(e){
     e.stopPropagation(); FX_BOARD_D=b.dataset.d;
@@ -5888,8 +5838,9 @@ function accRefresh(){
   var logged=!!ACC.id;
   $('#accid').textContent=logged?ACC.id:'未登录';
   var api=$('#ap-id'); if(api) api.textContent=logged?ACC.id:'未登录';
-  /* 真实账号登录后隐藏旧的演示登录行（真实账号用全屏登录页） */
-  var demoIn=$('#ap-userin'); if(demoIn) demoIn.parentNode.style.display=AUTH_USER?'none':'';
+  // 访客通过正式登录页登录，不再在账户菜单中模拟本地登录。
+  $('#ap-userin').parentNode.style.display='none';
+  $('#ap-logout').textContent=AUTH_USER?'退出登录':'返回登录页';
   var sv=$('#csave');
   if(sv){ sv.classList.add('mem'); sv.title='导出无水印高清分享图'; }
   var cb=$('#cmpcsv'); if(cb) cb.style.display='';
@@ -5932,7 +5883,11 @@ function authAPI(path,data){
 function authEnter(user,fromLogin){
   AUTH_USER=user||null;
   var gate=$('#authgate');
-  if(gate){ gate.classList.add('gone'); setTimeout(function(){ gate.style.display='none'; },520); }
+  if(gate){
+    gate.dataset.access=user?'member':'guest';
+    gate.classList.add('gone');
+    $('#ag-pass').value='';
+  }
   if(user){
     /* 后端用户镜像到本地 ACC，兼容现有会员门控；游客沿用本地演示账号 */
     ACC={id:user.email,coins:user.coins,member:!!user.member,since:user.since};
@@ -6063,30 +6018,50 @@ function showWelcome(user){
 
 function initAuthGate(){
   var gate=$('#authgate'); if(!gate) return;
-  /* 先问后端：已登录就直接进 */
-  fetch(API_BASE+'/api/auth/me',{credentials:'include'})
-    .then(function(r){return r.json();})
-    .then(function(d){
-      if(d&&d.user){
-        /* 已登录：显示登录页并给出明确选择，不再静默跳过（避免"没输入就进入"的困惑） */
-        var w=$('#ag-warn');
-        if(w){
-          w.style.display='block';
-          w.innerHTML='<b>当前已登录：'+String(d.user.email||'').replace(/[<>&]/g,'')+'</b><br>'+
-            '可直接进入，或点下方按钮退出后重新登录。';
-        }
-        var sw=$('#ag-switch'); if(sw) sw.style.display='';
-        var goBtn=$('#ag-go');
-        if(goBtn){
-          goBtn.textContent='以 '+d.user.email+' 直接进入';
-          goBtn.onclick=function(){ authEnter(d.user,false); };
-        }
-      }
-    })
-    .catch(function(){
-      var w=$('#ag-warn');
-      if(w){ w.style.display='block'; w.textContent='连不上账号服务，请检查网络后刷新页面；也可先以访客身份浏览。'; }
-    });
+  var form=$('#ag-form'), session=$('#ag-session'), guest=$('#ag-guest');
+  var goBtn=$('#ag-go'), resume=$('#ag-continue'), sw=$('#ag-switch');
+  var busy=false, editing=false;
+  function setBusy(on){
+    busy=on;
+    gate.querySelectorAll('button').forEach(function(b){b.disabled=on;});
+  }
+  function sessionUser(){
+    return fetch(API_BASE+'/api/auth/me',{credentials:'include',cache:'no-store'})
+      .then(function(r){if(!r.ok) throw Error(); return r.json();})
+      .then(function(d){return d.user||null;});
+  }
+  function edit(){
+    editing=true;
+    form.hidden=false; session.hidden=true; $('#ag-foot').hidden=false;
+    $('#ag-err').textContent='';
+    $('#ag-email').focus();
+  }
+  function unavailable(){
+    if(gate.classList.contains('gone')) return;
+    var w=$('#ag-warn');
+    w.style.display='block'; w.textContent='暂时无法连接账号服务，可先以访客身份浏览。';
+  }
+  // 已有会话仅提供继续入口。慢响应不能打断填表，也不能替用户选择身份。
+  form.addEventListener('focusin',function(){editing=true;});
+  sessionUser().then(function(user){
+    if(!user || editing || busy || gate.classList.contains('gone')) return;
+    $('#ag-account').textContent=user.email;
+    form.hidden=true; session.hidden=false; $('#ag-foot').hidden=true;
+    resume.onclick=function(){
+      if(busy) return;
+      setBusy(true);
+      resume.textContent='正在确认账号…';
+      sessionUser().then(function(current){
+        if(current && current.email===user.email){ authEnter(current,false); return; }
+        edit();
+        $('#ag-err').textContent='登录状态已变化，请重新登录。';
+      }).catch(unavailable).finally(function(){
+        setBusy(false);
+        resume.textContent='继续使用此账号';
+      });
+    };
+  }).catch(unavailable);
+  sw.onclick=edit;
   /* 切登录/注册 */
   Array.prototype.forEach.call(gate.querySelectorAll('.ag-tabs button'),function(b){
     b.onclick=function(){
@@ -6098,36 +6073,39 @@ function initAuthGate(){
     };
   });
   function go(){
+    if(busy || form.hidden) return;
+    editing=true;
     var email=$('#ag-email').value.trim(), pass=$('#ag-pass').value;
     var err=$('#ag-err'); err.textContent='';
     if(!email||!pass){ err.textContent='请填写邮箱和密码'; return; }
-    var btn=$('#ag-go'); btn.disabled=true; btn.textContent='处理中…';
+    setBusy(true); goBtn.textContent='处理中…';
     var path=AUTH_MODE==='login'?'/api/auth/login':'/api/auth/register';
     authAPI(path,{email:email,password:pass,remember:$('#ag-remember').checked})
       .then(function(res){
-        btn.disabled=false; btn.textContent=AUTH_MODE==='login'?'登录并进入':'注册并进入';
+        setBusy(false); goBtn.textContent=AUTH_MODE==='login'?'登录并进入':'注册并进入';
         if(!res.ok||!res.j.ok){ err.textContent=res.j.error||'操作失败'; return; }
         authEnter(res.j.user,true);
       });
   }
-  $('#ag-go').onclick=go;
+  goBtn.onclick=go;
   $('#ag-pass').onkeydown=function(e){ if(e.key==='Enter') go(); };
   $('#ag-email').onkeydown=function(e){ if(e.key==='Enter') $('#ag-pass').focus(); };
-  $('#ag-guest').onclick=function(){ authEnter(null,true); };
-  /* 清除残留登录态：调后端 logout 删 session + 过期 Cookie，然后刷新回登录页 */
-  var sw=$('#ag-switch');
-  if(sw) sw.onclick=function(){
-    sw.disabled=true; sw.textContent='正在清除…';
-    authAPI('/api/auth/logout',{}).then(function(){ location.reload(); });
-  };
+  guest.onclick=function(){ if(!busy) authEnter(null,true); };
 }
 function accLogoutRemote(){
-  if(AUTH_USER) authAPI('/api/auth/logout',{});
-  AUTH_USER=null;
-  ACC={id:'',coins:0,member:false,since:null}; saveAcc(); accRefresh();
-  DS.cmp=[]; if(typeof renderCmp==='function') renderCmp();
-  $('#authgate').style.display='flex'; $('#authgate').classList.remove('gone');
-  $('#ap-msg').className='amsg'; $('#ap-msg').textContent='已退出登录';
+  // 重新加载后按当前会话重新检查，避免复用上一账号的继续按钮和表单。
+  if(!AUTH_USER){location.reload();return;}
+  var btn=$('#ap-logout');
+  btn.disabled=true;
+  authAPI('/api/auth/logout',{}).then(function(res){
+    if(!res.ok || !res.j.ok){
+      btn.disabled=false;
+      $('#ap-msg').textContent='退出失败，请稍后重试';
+      return;
+    }
+    ACC={id:'',coins:0,member:false,since:null}; saveAcc();
+    location.reload();
+  });
 }
 
 (function initAccount(){
@@ -6258,12 +6236,12 @@ $('#subadd').onchange=function(e){
     else toast('数据服务未就绪');
   };
   syncYearCopy();
-  syncYearCopy();
   renderTicks();
   watchDock();
 })();
 
 /*__HOME_JS__*/
+/*__EXPLORE_JS__*/
 
 /* 供自动化校验使用 */
 window.__globe={
@@ -7146,23 +7124,6 @@ body.plan-free #pcard .pc-more[data-pro] > button{color:rgba(232,163,74,.72)}
   }
 
   /* —— 分享名片背景：用该国最鲜明的地标/动物/文化照片 —— */
-  var SPCULT = {};          /* iso -> {img, state} */
-  var LAST_SNAP = null;     /* 记录最近一次参数，图片到位后重绘 */
-  function spCultGet(iso) {
-    var key = String(iso || '').toUpperCase();
-    var rec = SPCULT[key];
-    if (rec) return rec.img;
-    SPCULT[key] = { img: null, state: 'loading' };
-    var im = new Image();
-    im.onload = function () {
-      SPCULT[key] = { img: im, state: 'ok' };
-      /* 图晚到了：用同样的参数重画一次，预览自动更新 */
-      if (LAST_SNAP && LAST_SNAP.iso === iso) { try { makeSnap(iso, LAST_SNAP.yi); } catch (e) {} }
-    };
-    im.onerror = function () { SPCULT[key] = { img: null, state: 'fail' }; };
-    im.src = 'assets/culture/' + key + '/0.jpg';
-    return null;
-  }
   function spCultBg(ctx, im) {
     var W = SNAP_W, H = SNAP_H;
     var band = Math.round(H * 0.36);          /* 顶部通栏：地标/动物/文化照片 */
@@ -7188,8 +7149,31 @@ body.plan-free #pcard .pc-more[data-pro] > button{color:rgba(232,163,74,.72)}
   }
 
   function makeSnap(iso, yi) {
-    var m = IDX[iso], s = SER[iso];
+    var box = snapModal(), output = box.querySelector('.snap-wait');
+    if (output.hasAttribute('aria-busy') || !IDX[iso]) return;
     var cv = document.createElement('canvas');
+    box.classList.add('on');
+    box.querySelector('.cls').textContent='取消';
+    OrbisFeedback.run(output, {
+      title: '正在生成国家快照', detail: IDX[iso].zh + ' · ' + YEARS[yi] + ' 年', duration: 720,
+      work: signal => Promise.all([
+        OrbisFeedback.image('assets/culture/' + iso + '/0.jpg', signal),
+        OrbisFeedback.image(FLAGS[iso], signal)
+      ]),
+      show: ([photo, flag]) => drawSnapshot(cv, iso, yi, photo, flag),
+      fail: msg => {
+        var error = document.createElement('div');
+        error.className = 'snap-error';
+        error.textContent = msg;
+        output.replaceChildren(error);
+        box.querySelector('.cls').textContent='关闭';
+      }
+    });
+    return cv;
+  }
+
+  function drawSnapshot(cv, iso, yi, cim, img) {
+    var m = IDX[iso], s = SER[iso];
     cv.width = SNAP_W; cv.height = SNAP_H;
     var ctx = cv.getContext('2d');
     var L = 72, R = SNAP_W - 72, W = SNAP_W - 144;
@@ -7197,8 +7181,6 @@ body.plan-free #pcard .pc-more[data-pro] > button{color:rgba(232,163,74,.72)}
     spBackground(ctx, SNAP_W, SNAP_H);
 
     /* 先用该国最鲜明的地标/动物/文化照片做顶部通栏，再叠页头与正文 */
-    LAST_SNAP = { iso: iso, yi: yi };
-    var cim = spCultGet(iso);
     if (cim) spCultBg(ctx, cim);
 
     /* —— 页头 —— */
@@ -7226,8 +7208,7 @@ body.plan-free #pcard .pc-more[data-pro] > button{color:rgba(232,163,74,.72)}
 
     spHair(ctx, L, 194, R, 194, .16);
 
-    var img = FLAGS[iso] ? new Image() : null;
-    var drawRest = function () {
+    {
       /* —— 国家抬头 —— */
       var y = 292;
       if (img && img.width) {
@@ -7509,37 +7490,43 @@ body.plan-free #pcard .pc-more[data-pro] > button{color:rgba(232,163,74,.72)}
       ctx.letterSpacing = '0px';
 
       openSnapModal(cv, m.zh + '-' + YEARS[yi]);
-    };
-
-    if (img) {
-      img.onload = drawRest;
-      img.onerror = function () { img = null; drawRest(); };
-      img.src = FLAGS[iso];
-    } else drawRest();
-    return cv;
+    }
   }
 
   /* 调试出口：无头浏览器里直接取画布核对版式 */
   window.__orbisSnap = makeSnap;
 
-  function openSnapModal(cv, name) {
+  function snapModal() {
     var box = document.getElementById('psnap');
     if (!box) {
       box = document.createElement('div');
       box.id = 'psnap';
       box.innerHTML = '<div class="box">' +
-        '<img alt="分享名片">' +
+        '<div class="snap-wait"></div><img alt="分享名片">' +
         '<div class="row"><button class="pri">下载图片</button><button class="cls">关闭</button></div>' +
-        '<div class="note">1080 × 1440 · 直接发微信 / 贴文档都能看清</div>' +
+        '<div class="note">1080 × 1440 · PNG · 点图看原尺寸</div>' +
         '</div>';
       document.body.appendChild(box);
+      function closeSnap(){
+        OrbisFeedback.cancel(box.querySelector('.snap-wait'));
+        box.classList.remove('on');
+      }
       box.addEventListener('click', function (e) {
-        if (e.target === box || e.target.classList.contains('cls')) box.classList.remove('on');
+        if (e.target === box || e.target.classList.contains('cls')) closeSnap();
       });
       window.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') box.classList.remove('on');
-      });
+        if (e.key === 'Escape' && box.classList.contains('on')) {
+          e.stopPropagation(); closeSnap();
+        }
+      }, true);
+      window.addEventListener('hashchange', closeSnap);
     }
+    return box;
+  }
+
+  function openSnapModal(cv, name) {
+    var box = snapModal();
+    box.querySelector('.cls').textContent='关闭';
     var url = cv.toDataURL('image/png');
     box.querySelector('img').src = url;
     var dl = box.querySelector('.pri');
@@ -7836,16 +7823,9 @@ body.plan-free #pcard .pc-more[data-pro] > button{color:rgba(232,163,74,.72)}
     var b = snapBtn();
     if (b) {
       b.click();
-      /* 弹窗是第一次出图时才创建的，晚一拍再补提示 */
-      setTimeout(hintNote, 260);
       return;
     }
     toast('先选一个国家，再生成快照');
-  }
-
-  function hintNote() {
-    var n = document.querySelector('#psnap .note');
-    if (n && n.textContent.indexOf('点图') < 0) n.textContent += ' · 点图看原尺寸';
   }
 
   /* 国家面板的操作行：链接 / 存为图 之后补一个「快照」 */
@@ -7979,7 +7959,9 @@ body.plan-free #pcard .pc-more[data-pro] > button{color:rgba(232,163,74,.72)}
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
   function api(p,o){
-    o=o||{}; o.credentials='include';
+    // 访客明确选择本次不使用已保存的会话，按需更新也应当以访客访问。
+    var gate=document.getElementById('authgate');
+    o=o||{}; o.credentials=gate && gate.dataset.access==='guest'?'omit':'include';
     if(o.body){o.headers={'Content-Type':'application/json'};o.body=JSON.stringify(o.body)}
     return fetch(p,o).then(function(r){return r.json().catch(function(){return {}})})
       .catch(function(){return {}});
@@ -8306,40 +8288,6 @@ body.plan-free #pcard .pc-more[data-pro] > button{color:rgba(232,163,74,.72)}
     },5000);
   }
 
-  /* ---------------- 登录态自动恢复（不留闪烁） ----------------
-     页面刷新（包括按需更新发布后的自动刷新）时后端 session 还在，但登录封面会重新出现。
-     做法分两段：
-       1) <head> 里先给 <html> 加 od-gate-wait，把封面压成透明（只留深色底 + 加载层）；
-       2) 这里查 /api/auth/me —— 有 session 就替用户点掉即将出现的「以 xxx 直接进入」，
-          确认没 session 才把封面放出来。
-     所以正常用户永远看不到登录页闪一下；退出登录的人还是会正常看到登录页。 */
-  (function resumeSession(){
-    var revealed=false, waited=0;
-    function reveal(){ if(revealed) return; revealed=true; document.documentElement.classList.remove('od-gate-wait'); }
-    function waitEnter(){
-      waited+=120;
-      var b=document.getElementById('ag-go'), g=document.getElementById('authgate');
-      if(b && g && (b.textContent||'').indexOf('直接进入')>=0){
-        window.__odResume=1;
-        /* 刷新不是「登录」，不重播欢迎画面；用一个临时 class 压住，
-           4 秒后自动摘掉，不影响同一页面里之后的正常登录流程 */
-        var root=document.documentElement;
-        root.classList.add('od-skip-welcome');
-        setTimeout(function(){ root.classList.remove('od-skip-welcome'); },4200);
-        b.click();                 /* 等价于用户点「以 xxx 直接进入」 */
-        setTimeout(reveal,120);    /* 等封面自己进 .gone 淡出，再放行，避免露出任何一帧 */
-        return;
-      }
-      if(waited>2600){ reveal(); return; }
-      setTimeout(waitEnter,120);
-    }
-    fetch('/api/auth/me',{credentials:'include'})
-      .then(function(r){ return r.json(); })
-      .then(function(d){ if(d && d.user){ waitEnter(); } else { reveal(); } })
-      .catch(function(){ reveal(); });
-    setTimeout(reveal,3500);       /* 兜底：任何异常都不留黑屏 */
-  })();
-
   /* ---------------- 挂载入口 ---------------- */
   function sync(){
     var nEl=document.querySelector('#cname'), eEl=document.querySelector('#cen');
@@ -8359,5 +8307,7 @@ body.plan-free #pcard .pc-more[data-pro] > button{color:rgba(232,163,74,.72)}
 </script>
 <!-- __ONDEMAND_END__ -->
 <style>/*__HOME_CSS__*/</style>
+<style>/*__EXPLORE_CSS__*/</style>
+<style>/*__FEEDBACK_CSS__*/</style>
 </body>
 </html>

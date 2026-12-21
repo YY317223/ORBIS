@@ -24,29 +24,9 @@ ORBIS_HTML = os.path.join(FRONTEND, "orbis.html")
 MARK_START = "<!-- __ONDEMAND_START__ -->"
 MARK_END = "<!-- __ONDEMAND_END__ -->"
 
-# 放在 <head> 最前面的极小块：先把登录封面压住，等确认没有 session 再放出来。
-# 为什么必须放在 head：orbis.html 是 6.7MB 单文件，浏览器可能在解析到文末脚本之前
-# 就已经把封面画出来了；只有一开始就压住，才不会出现「登录页闪一下」。
+# 更新旧版页面时移除隐藏登录封面的补丁，避免遗留遮罩。
 HEAD_START = "<!-- __OD_GATE_START__ -->"
 HEAD_END = "<!-- __OD_GATE_END__ -->"
-HEAD_BLOCK = HEAD_START + r"""
-<style id="odGateCss">
-html.od-gate-wait #authgate{opacity:0!important;pointer-events:none!important}
-html.od-gate-wait,html.od-gate-wait body{background:#08090B}
-/* 查登录态期间先盖一层和封面同色的底，避免露出半成品界面。
-   延迟 0.2s 才淡入：网络正常时根本看不到，只有真的慢才出现。 */
-html.od-gate-wait::before{content:"";position:fixed;inset:0;z-index:99997;background:#08090B;
-  opacity:0;animation:odVeil .18s ease .2s forwards}
-html.od-gate-wait::after{content:"正在加载";position:fixed;left:0;right:0;bottom:46px;z-index:99998;
-  text-align:center;letter-spacing:.32em;color:#7d8ea2;font:11px/1 "PingFang SC","Microsoft YaHei",sans-serif;
-  opacity:0;animation:odVeil .2s ease .3s forwards}
-@keyframes odVeil{to{opacity:1}}
-/* 自动恢复登录时顺手跳过「欢迎来到 ORBIS」：刷新不是登录，不该再放一遍 3.7 秒的封面 */
-html.od-skip-welcome #welcome{display:none!important}
-</style>
-<script>try{document.documentElement.classList.add('od-gate-wait')}catch(e){}</script>
-""" + HEAD_END
-
 BLOCK = MARK_START + r"""
 <style id="odCss">
 #odMask{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;
@@ -129,7 +109,9 @@ BLOCK = MARK_START + r"""
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
   function api(p,o){
-    o=o||{}; o.credentials='include';
+    // 访客明确选择本次不使用已保存的会话，按需更新也应当以访客访问。
+    var gate=document.getElementById('authgate');
+    o=o||{}; o.credentials=gate && gate.dataset.access==='guest'?'omit':'include';
     if(o.body){o.headers={'Content-Type':'application/json'};o.body=JSON.stringify(o.body)}
     return fetch(p,o).then(function(r){return r.json().catch(function(){return {}})})
       .catch(function(){return {}});
@@ -456,40 +438,6 @@ BLOCK = MARK_START + r"""
     },5000);
   }
 
-  /* ---------------- 登录态自动恢复（不留闪烁） ----------------
-     页面刷新（包括按需更新发布后的自动刷新）时后端 session 还在，但登录封面会重新出现。
-     做法分两段：
-       1) <head> 里先给 <html> 加 od-gate-wait，把封面压成透明（只留深色底 + 加载层）；
-       2) 这里查 /api/auth/me —— 有 session 就替用户点掉即将出现的「以 xxx 直接进入」，
-          确认没 session 才把封面放出来。
-     所以正常用户永远看不到登录页闪一下；退出登录的人还是会正常看到登录页。 */
-  (function resumeSession(){
-    var revealed=false, waited=0;
-    function reveal(){ if(revealed) return; revealed=true; document.documentElement.classList.remove('od-gate-wait'); }
-    function waitEnter(){
-      waited+=120;
-      var b=document.getElementById('ag-go'), g=document.getElementById('authgate');
-      if(b && g && (b.textContent||'').indexOf('直接进入')>=0){
-        window.__odResume=1;
-        /* 刷新不是「登录」，不重播欢迎画面；用一个临时 class 压住，
-           4 秒后自动摘掉，不影响同一页面里之后的正常登录流程 */
-        var root=document.documentElement;
-        root.classList.add('od-skip-welcome');
-        setTimeout(function(){ root.classList.remove('od-skip-welcome'); },4200);
-        b.click();                 /* 等价于用户点「以 xxx 直接进入」 */
-        setTimeout(reveal,120);    /* 等封面自己进 .gone 淡出，再放行，避免露出任何一帧 */
-        return;
-      }
-      if(waited>2600){ reveal(); return; }
-      setTimeout(waitEnter,120);
-    }
-    fetch('/api/auth/me',{credentials:'include'})
-      .then(function(r){ return r.json(); })
-      .then(function(d){ if(d && d.user){ waitEnter(); } else { reveal(); } })
-      .catch(function(){ reveal(); });
-    setTimeout(reveal,3500);       /* 兜底：任何异常都不留黑屏 */
-  })();
-
   /* ---------------- 挂载入口 ---------------- */
   function sync(){
     var nEl=document.querySelector('#cname'), eEl=document.querySelector('#cen');
@@ -520,28 +468,12 @@ def _inject_body(html):
     return html[:i] + BLOCK + "\n" + html[i:]
 
 
-def _inject_head(html):
-    """把「压住登录封面」的小块插到 <head> 最前面；重复调用只替换不叠加。"""
-    if HEAD_START in html and HEAD_END in html:
-        return re.sub(re.escape(HEAD_START) + r".*?" + re.escape(HEAD_END), HEAD_BLOCK, html,
-                      count=1, flags=re.S)
-    i = html.find("<head>")
-    if i >= 0:
-        j = i + len("<head>")
-        return html[:j] + "\n" + HEAD_BLOCK + html[j:]
-    i = html.find("<body")
-    if i >= 0:
-        return html[:i] + HEAD_BLOCK + "\n" + html[i:]
-    return HEAD_BLOCK + html
-
-
 def apply(html):
-    """页头压封面 + 文末脚本，两处一起处理（重复调用安全）。
-
-    page_data.rebuild_page() 只调这一个函数，所以把两块都放在这里，
-    避免以后加的东西在重建页面时被漏掉。
-    """
-    return _inject_body(_inject_head(html))
+    """实时更新只注入按需更新功能，不干预账号和登录页。"""
+    if HEAD_START in html and HEAD_END in html:
+        html = re.sub(re.escape(HEAD_START) + r".*?" + re.escape(HEAD_END), "", html,
+                      count=1, flags=re.S)
+    return _inject_body(html)
 
 
 def patch_file(path=None):

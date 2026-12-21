@@ -41,6 +41,14 @@ for key, name in {
     "/*__ATLAS_CSS__*/": "atlas.css",
     "/*__HOME_JS__*/": "home.js",
     "/*__HOME_CSS__*/": "home.css",
+    "/*__EXPLORE_JS__*/": "explore.js",
+    "/*__EXPLORE_CSS__*/": "explore.css",
+    "__BILATERAL__": "globe_assets/bilateral.json",
+    "__HISTORY__": "globe_assets/history.json",
+    "/*__STUDIO_JS__*/": "studio.js",
+    "/*__STUDIO_CSS__*/": "studio.css",
+    "/*__FEEDBACK_JS__*/": "feedback.js",
+    "/*__FEEDBACK_CSS__*/": "feedback.css",
 }.items():
     with open(os.path.join(BASE, name), encoding="utf-8") as f:
         block = f.read()

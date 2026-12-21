@@ -68,6 +68,7 @@ var earthMat=new THREE.ShaderMaterial({
     dayMap:{value:dayTex}, normals:{value:normTex}, waterMask:{value:specTex},
     clouds:{value:cloudTex}, lightsMap:{value:nightTex},
     regions:{value:polTex}, borders:{value:edgeTex}, light:{value:SDIR},
+    pastRegions:{value:polTex}, curtain:{value:0}, atlasMode:{value:0},
     political:polVisible, metric:{value:0}, phase:sunAngle, level:detail, time:sceneClock
   },
   vertexShader:globeVertex,
@@ -77,6 +78,8 @@ var earthMat=new THREE.ShaderMaterial({
     uniform vec3 light;
     uniform float political, metric, phase, level, time;
     uniform sampler2D dayMap, normals, waterMask, clouds, lightsMap, regions, borders;
+    uniform sampler2D pastRegions;
+    uniform float curtain, atlasMode;
     void main(){
       vec2 uv=atlasUV;
       vec3 n=normalize(surface);
@@ -127,6 +130,8 @@ var earthMat=new THREE.ShaderMaterial({
       vec4 paint=vec4(0.), line=vec4(0.);
       if(political>.5){
         paint=texture2D(regions,uv);
+        // Physical framebuffer pixels. Both dates use one projection and one border texture.
+        if(curtain>0. && gl_FragCoord.x<curtain) paint=texture2D(pastRegions,uv);
         line=texture2D(borders,uv);
         vec3 tint=paint.rgb*mix(clamp(.94+(luma-.34)*.42+(terrain-1.)*.46,.72,1.22),1.,metric);
         albedo=mix(albedo,tint,clamp(paint.a*1.22,0.,1.));
@@ -143,6 +148,12 @@ var earthMat=new THREE.ShaderMaterial({
       float coverage=vapor*mix(.94,.32,political)*(1.-.86*political*metric);
       col=mix(col,cloudCol,clamp(coverage,0.,1.));
       col=mix(col,paint.rgb,paint.a*metric*.89);
+      if(atlasMode>.5){
+        vec3 atlas=paint.rgb*clamp(.96+.26*(luma-.38)+.32*(terrain-1.),.80,1.15);
+        vec3 deep=mix(vec3(.018,.051,.11),vec3(.045,.174,.29),.33*day+.67*mu);
+        col=mix(deep+.08*col,atlas,smoothstep(.01,.7,paint.a));
+        if(atlasMode>1.5) col+=.34*vec3(1.,.81,.49)*lights;
+      }
       col=mix(col,line.rgb,line.a*mix(.84,.53,limb));
       // 蓝色空气透视、日落暖边与太阳方向同步。夜面保留微弱的轮廓。
       float haze=pow(limb,2.55);
@@ -197,7 +208,7 @@ function stepOrbit(dt,moving){
   }
   if(moving&&!perfMode&&!reducedMotion.matches) sceneClock.value+=dt;
   pixelScale.value=renderer.getPixelRatio();
-  earthMat.uniforms.metric.value=DS.ind==='cont'?0:1;
+  earthMat.uniforms.metric.value=earthMat.uniforms.atlasMode.value || DS.ind!=='cont' ? 1:0;
   camera.updateMatrix();
   lightDir.set(-.67-.28*exposure,.34+.03*exposure,.87-.67*exposure).normalize();
   SDIR.copy(lightDir).transformDirection(camera.matrix);

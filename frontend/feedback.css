@@ -1,0 +1,42 @@
+/* 结果区共用的轨道标记。只表示正在处理，不对应完成百分比。 */
+.orb-task {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:clamp(140px,24vh,250px); width:100%; gap:5px; padding:20px 14px;
+  background:radial-gradient(ellipse at 50% 40%,rgba(55,117,180,.1),transparent 68%);
+  text-align:center; font:13px/1.5 var(--ui-font); color:#e4f2ff;
+}
+.orb-task strong{font-size:14px; font-weight:500; letter-spacing:.06em}
+.orb-task small{font-size:11px; color:#94aec9; letter-spacing:.04em}
+.orb-task small:empty{display:none}
+.orb-task-mark{display:grid; place-items:center; position:relative; width:46px; height:46px; margin-bottom:6px}
+.orb-task-mark::before,.orb-task-mark::after,.orb-task-mark i::after{content:'';border-radius:50%}
+.orb-task-mark::before{
+  width:24px;height:24px;box-shadow:0 0 20px #4a98e576,inset 0 0 2px #c5e8ff;
+  background:radial-gradient(circle at 33% 27%,#c5e7ff,#599ce6 34%,#1b528b 59%,#091832 79%);
+}
+.orb-task-mark::after{position:absolute;inset:12px 0;transform:rotate(-29deg);border:1px solid #a2d5ffa3;border-top-color:transparent}
+.orb-task-mark i{position:absolute;inset:0;border:1px solid #8bb9e43b;border-radius:50%;animation:orbTaskTurn 1.75s linear infinite}
+.orb-task-mark i::after{position:absolute;top:-3px;left:20px;width:5px;height:5px;background:#cbeaff;box-shadow:0 0 8px 1px #74b7ff}
+@keyframes orbTaskTurn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.orb-task-mark i{animation:none}}
+#insight [aria-busy="true"] .orb-task{min-height:clamp(160px,34vh,340px)}
+#insight .ins-repbar button:disabled,#preview #pv-save:disabled{opacity:.55;cursor:wait}
+#addpick .ap-list[aria-busy="true"]{min-height:min(calc(88vh - 186px),600px);display:grid;align-items:center;overflow:hidden}
+#cmpload{display:none}
+#cmpload[aria-busy="true"]{display:block;position:absolute;inset:40px 15px 12px}
+#cmpload .orb-task{min-height:0;height:100%}
+#cmp:has(#cmpload[aria-busy="true"]) :is(#cmpcv,#cmptrajcv,#cmpzoom,#cmprows,#cmpstruct,#cmpfn,#cmpfoot){visibility:hidden}
+#psnap .box img{max-height:calc(92vh - 100px);max-width:90vw;object-fit:contain}
+#psnap .snap-wait:empty{display:none}
+#psnap .snap-wait:not(:empty){
+  width:min(345px,86vw);background:linear-gradient(140deg,#102238,#08131f);
+  border:1px solid #9fcaff36;border-radius:18px;box-shadow:0 20px 80px #0006;
+}
+#psnap .snap-wait:not(:empty)~:is(img,.note),#psnap .snap-wait:not(:empty)~.row .pri{display:none}
+#psnap .snap-error{padding:30px 14px;text-align:center;color:#d2e6ff}
+@media(prefers-reduced-motion:no-preference){
+  #psnap.on .snap-wait:empty + img,
+  #cmp.on:has(#cmpload:empty) :is(#cmpcv,#cmptrajcv,#cmprows,#cmpstruct,#cmpfn,#cmpfoot){animation:orbResult .22s ease-out}
+  @keyframes orbResult{from{opacity:0;transform:translateY(4px)}}
+}
+@media(max-height:560px){#addpick .ap-list[aria-busy="true"]{min-height:100px}}

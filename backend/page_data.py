@@ -110,16 +110,11 @@ def apply(backup=True):
             arr = _align({y: v for y, v in zip(years, series or [])}, idx, n)
             c[k] = arr
             filled[k] += sum(1 for v in arr if v is not None)
-        # 年龄结构：a0（0-14 岁占比）、a65（65+ 占比），第三项是 15-64
-        a0 = src.get("a0")
-        a65 = src.get("a65")
-        a0v = a0[idx[years[-1]]] if a0 and len(a0) == n else None
-        a65v = a65[idx[years[-1]]] if a65 and len(a65) == n else None
-        if a0v is None or a65v is None:
-            a0v, a65v = _latest_pair(a0, a65, years)
-        if a0v is not None and a65v is not None:
-            c["age"] = [round(a0v, 2), round(a65v, 2), round(100 - a0v - a65v, 2)]
-            c["a0y"] = _latest_year(a0, a65, years)
+        # 对比面板与分享图按 0–14 / 15–64 / 65+ 读取同一年的三个比例。
+        a0v, a65v, age_year = _latest_pair(src.get("a0"), src.get("a65"), years)
+        if age_year is not None:
+            c["age"] = [round(a0v, 2), round(100 - a0v - a65v, 2), round(a65v, 2)]
+            c["a0y"] = age_year
         urb = src.get("urb")
         if urb:
             uv, uy = _latest_val(urb, years)
@@ -172,13 +167,8 @@ def _latest_pair(s1, s2, years):
         a = s1[i] if s1 and i < len(s1) else None
         b = s2[i] if s2 and i < len(s2) else None
         if a is not None and b is not None:
-            return a, b
-    return None, None
-
-
-def _latest_year(s1, s2, years):
-    _, y = _latest_pair(s1, s2, years)
-    return y
+            return a, b, years[i]
+    return None, None, None
 
 
 def rebuild_page(timeout=300):
