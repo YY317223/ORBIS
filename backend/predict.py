@@ -15,8 +15,9 @@ import math
 import os
 import statistics
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-WB = os.path.join(HERE, "data", "wb.json")
+from datapath import DATA  # noqa: E402
+
+WB = os.path.join(DATA, "wb.json")
 
 MIN_POINTS = 12          # 至少 12 个有效年度点才预测
 HORIZON = 15             # 最长外推 15 年（2025 -> 2040）

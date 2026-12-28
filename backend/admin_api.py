@@ -19,8 +19,9 @@ import fetch_wb
 import mailer
 import page_data
 
+from datapath import DATA  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
 WB = os.path.join(DATA, "wb.json")
 FX = os.path.join(DATA, "fx.json")
 SUBDB = os.path.join(DATA, "subs.db")
@@ -289,6 +290,51 @@ def settings():
         "user": smtp.get("user", ""),
         "configured": bool(smtp.get("host") and smtp.get("password")),
     }, "default_password": admin_auth.is_default_password()}
+
+
+def smtp_save(body):
+    """保存 SMTP 配置到 backend/config.json（密码留空表示沿用旧值）。"""
+    body = body if isinstance(body, dict) else {}
+    src = body.get("smtp") if isinstance(body.get("smtp"), dict) else body
+    host = (src.get("host") or "").strip()
+    if not host:
+        return 400, {"ok": False, "error": "SMTP 主机不能为空"}
+    try:
+        port = int(src.get("port") or 465)
+    except (TypeError, ValueError):
+        return 400, {"ok": False, "error": "端口必须是数字"}
+    if not (1 <= port <= 65535):
+        return 400, {"ok": False, "error": "端口超出范围"}
+    old = {}
+    try:
+        old = json.load(open(CONFIG, encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        old = {}
+    old_smtp = old.get("smtp") if isinstance(old.get("smtp"), dict) else {}
+    password = src.get("password")
+    if password is None or not str(password).strip():
+        password = old_smtp.get("password") or ""
+    user = (src.get("user") or old_smtp.get("user") or "").strip()
+    frm = (src.get("from") or old_smtp.get("from") or "").strip()
+    ssl_on = src.get("ssl") if "ssl" in src else old_smtp.get("ssl", True)
+    if isinstance(ssl_on, str):
+        ssl_on = ssl_on.strip().lower() not in ("0", "false", "no", "off", "")
+    new_smtp = {"host": host, "port": port, "ssl": bool(ssl_on),
+                "user": user, "password": password, "from": frm}
+    old["smtp"] = new_smtp
+    old.setdefault("_说明", "复制自 config.example.json；SMTP 配置保存在本文件，密码为邮箱授权码")
+    try:
+        tmp = CONFIG + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(old, f, ensure_ascii=False, indent=2)
+        os.replace(tmp, CONFIG)
+        try:
+            os.chmod(CONFIG, 0o600)
+        except OSError:
+            pass
+    except OSError as e:
+        return 500, {"ok": False, "error": "写入配置失败: %s" % e}
+    return 200, {"ok": True, "message": "SMTP 已保存（下次发信立即生效）"}
 
 
 def change_password(old, new):

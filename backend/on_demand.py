@@ -25,9 +25,11 @@ from datetime import datetime, timedelta, timezone
 
 import staging
 import trade_fetch
+import ids
+
+from datapath import DATA  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
 WB = os.path.join(DATA, "wb.json")
 TRADE = os.path.join(DATA, "trade.json")
 STORE = os.path.join(DATA, "country_requests.json")
@@ -281,7 +283,7 @@ def request(iso, user, metrics=None):
         if _today_count(rows, uid) >= MAX_PER_USER:
             return False, "今天的按需更新次数已用完（%d 次/天）" % MAX_PER_USER
 
-        rid = "r" + _now().strftime("%Y%m%d%H%M%S") + str(int(time.time() * 1000) % 1000)
+        rid = "r" + ids.snowflake_str()   # 雪花 ID：趋势递增、对外字符串，规避 JS 精度丢失
         rec = {"id": rid, "iso3": iso, "uid": uid, "email": user.get("email"),
                "metrics": wanted, "created": _iso_now(), "status": "queued"}
         rows.append(rec)

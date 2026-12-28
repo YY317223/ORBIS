@@ -139,6 +139,20 @@ body{color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","P
 .ag-admin b{font-weight:400}
 
 .ag-err{margin:0 0 6px; font-size:11.5px; line-height:1.6; color:#E08A6A}
+.ag-reset{display:none}
+.ag-card.reset>.ag-reset{display:block}
+.ag-card.reset>:not(.ag-reset){display:none!important}
+.ag-reset-hd{margin:0 0 14px; font-size:14px; letter-spacing:.16em; color:#F2EEE6}
+.ag-code-row{display:flex; align-items:flex-end; gap:10px}
+.ag-code-row .ag-field{flex:1; min-width:0}
+.ag-send{flex:none; margin-bottom:8px; height:36px; padding:0 12px; border:1px solid rgba(242,238,230,.28);
+  border-radius:2px; background:rgba(255,255,255,.06); color:#F7F3EB; font:400 12px/1 inherit;
+  cursor:pointer; letter-spacing:.06em; transition:border-color .2s, color .2s}
+.ag-send:hover{border-color:#C8A56A; color:#FFD9B4}
+.ag-send:disabled{opacity:.45; cursor:not-allowed}
+.ag-msg{margin:10px 0 14px; min-height:18px; font-size:11.5px; line-height:1.6; color:#9DB0C6}
+.ag-msg.ok{color:#8FD6A8}
+.ag-msg.err{color:#E08A6A}
 .ag-note{margin:9px 0 0; font-size:10.5px; line-height:1.7; color:rgba(242,238,230,.28)}
 .ag-foot{margin:6px 0 0; font-size:10.5px; line-height:1.7; color:rgba(242,238,230,.30)}
 .ag-warn{margin-top:10px; font-size:11.5px; line-height:1.6; color:#D9A96A}
@@ -1044,6 +1058,19 @@ body.panel-dragging *{cursor:grabbing!important}
       <p class="ag-note">管理员账号与普通用户分开，普通邮箱无法进入管理后台。</p>
       <p class="ag-foot" id="ag-foot">登录后可使用完整账户功能 · 游客可免费浏览地球</p>
       <div class="ag-warn" id="ag-warn" style="display:none"></div>
+      <div id="ag-reset" class="ag-reset">
+        <div class="ag-reset-hd">找回密码</div>
+        <div id="ag-r-msg" class="ag-msg"></div>
+        <label class="ag-field"><span>注册邮箱</span><input id="ag-r-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+        <div class="ag-code-row">
+          <label class="ag-field"><span>验证码</span><input id="ag-r-code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 位数字"></label>
+          <button id="ag-r-send" class="ag-send" type="button">发送验证码</button>
+        </div>
+        <label class="ag-field"><span>新密码</span><input id="ag-r-pass" type="password" autocomplete="new-password" placeholder="至少 6 位"></label>
+        <label class="ag-field"><span>确认新密码</span><input id="ag-r-pass2" type="password" autocomplete="new-password" placeholder="再输入一次"></label>
+        <button id="ag-r-go" class="ag-go" type="button">重置密码</button>
+        <button id="ag-r-back" class="ag-guest" type="button" style="margin-top:10px">返回登录</button>
+      </div>
     </div>
 
     <p class="ag-src">世界银行 WDI · 2000–2025 · 217 个国家与地区</p>
@@ -4753,6 +4780,20 @@ function parseHash(){
 function applyLink(){
   var H=parseHash(), path=H.path, q=H.q, touched=false;
   LINK_GUARD=true;
+  /* 0. 路由守卫：个人中心需要登录 */
+  if(path && /^(account|me)(\/|$)/.test(path)){
+    if(AUTH_USER){
+      var accp=document.getElementById('accpanel');
+      if(accp) accp.classList.add('on');
+      LINK_GUARD=false; return false;
+    }
+    try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+    var gate=$('#authgate');
+    if(gate){ gate.style.display='flex'; gate.classList.remove('gone'); }
+    var warn=$('#ag-warn');
+    if(warn){ warn.style.display='block'; warn.textContent='请先登录后访问个人中心'; }
+    LINK_GUARD=false; return false;
+  }
   /* 1. 指标（含变化口径） */
   if(q.i && IND[q.i] && q.i!==DS.ind){ setInd(q.i); touched=true; }
   /* 2. 对比组 */
@@ -4810,7 +4851,9 @@ function apiFetch(path, opt){
   opt.headers=opt.headers||{};
   opt.credentials='include';
   if(opt.body) opt.headers['Content-Type']='application/json';
+  var tk=authToken(); if(tk) opt.headers['Authorization']='Bearer '+tk;
   return fetch(API_BASE+path, opt).then(function(r){
+    if(r.status===401 && tk){ authSetToken(''); }
     return r.json().then(function(j){
       if(!r.ok) throw new Error((j&&j.error)||('HTTP '+r.status));
       return j;
@@ -5873,9 +5916,14 @@ function accLogout(){
 /* ---- 登录封面：进入主界面前先认证（后端真实账号） ---- */
 var AUTH_USER=null;             // 当前后端登录用户，null=游客
 var AUTH_MODE='login';
+var TOKEN_KEY='orbis.jwt';
+function authToken(){ try{ return sessionStorage.getItem(TOKEN_KEY)||''; }catch(e){ return ''; } }
+function authSetToken(t){ try{ if(t) sessionStorage.setItem(TOKEN_KEY,t); else sessionStorage.removeItem(TOKEN_KEY); }catch(e){} }
+function authHeader(){ var t=authToken(); return t?{'Authorization':'Bearer '+t}:{}; }
 function authAPI(path,data){
+  var h={'Content-Type':'application/json'}; var tk=authToken(); if(tk) h['Authorization']='Bearer '+tk;
   return fetch(API_BASE+path,{
-    method:'POST',headers:{'Content-Type':'application/json'},
+    method:'POST',headers:h,
     credentials:'include',body:JSON.stringify(data||{})
   }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
     .catch(function(){ return {ok:false,j:{error:'连不上数据服务，请稍后再试'}}; });
@@ -6026,7 +6074,7 @@ function initAuthGate(){
     gate.querySelectorAll('button').forEach(function(b){b.disabled=on;});
   }
   function sessionUser(){
-    return fetch(API_BASE+'/api/auth/me',{credentials:'include',cache:'no-store'})
+    return fetch(API_BASE+'/api/auth/me',{credentials:'include',cache:'no-store',headers:authHeader()})
       .then(function(r){if(!r.ok) throw Error(); return r.json();})
       .then(function(d){return d.user||null;});
   }
@@ -6084,12 +6132,79 @@ function initAuthGate(){
       .then(function(res){
         setBusy(false); goBtn.textContent=AUTH_MODE==='login'?'登录并进入':'注册并进入';
         if(!res.ok||!res.j.ok){ err.textContent=res.j.error||'操作失败'; return; }
+        if(res.j.access_token) authSetToken(res.j.access_token);
         authEnter(res.j.user,true);
       });
   }
   goBtn.onclick=go;
   $('#ag-pass').onkeydown=function(e){ if(e.key==='Enter') go(); };
   $('#ag-email').onkeydown=function(e){ if(e.key==='Enter') $('#ag-pass').focus(); };
+  /* 找回密码 */
+  var agcard=gate.querySelector('.ag-card');
+  function rmsg(t,cls){ var m=$('#ag-r-msg'); if(!m) return; m.className='ag-msg'+(cls?' '+cls:''); m.textContent=t||''; }
+  var rtimer=null, rcd=0;
+  function cooldown(sec){
+    var btn=$('#ag-r-send'); if(!btn) return;
+    rcd=sec; btn.disabled=true; btn.textContent=rcd+' 秒后重发';
+    clearInterval(rtimer);
+    rtimer=setInterval(function(){
+      rcd--;
+      if(rcd<=0){ clearInterval(rtimer); btn.disabled=false; btn.textContent='发送验证码'; }
+      else btn.textContent=rcd+' 秒后重发';
+    },1000);
+  }
+  var fog=$('#ag-fog');
+  if(fog) fog.onclick=function(e){
+    if(e) e.preventDefault();
+    if(agcard) agcard.classList.add('reset');
+    var re=$('#ag-r-email'); if(re && !re.value) re.value=$('#ag-email').value.trim();
+    rmsg('');
+    var b=$('#ag-r-send'); if(b && !b.disabled) b.textContent='发送验证码';
+    if(re) re.focus();
+  };
+  var rback=$('#ag-r-back');
+  if(rback) rback.onclick=function(){ if(agcard) agcard.classList.remove('reset'); $('#ag-err').textContent=''; $('#ag-fog').focus(); };
+  var rsend=$('#ag-r-send');
+  if(rsend) rsend.onclick=function(){
+    var email=$('#ag-r-email').value.trim();
+    if(!email){ rmsg('请先填写注册邮箱','err'); return; }
+    var btn=this; btn.disabled=true; btn.textContent='发送中…';
+    authAPI('/api/auth/forgot',{email:email}).then(function(res){
+      if(!res.ok||!res.j.ok){
+        btn.disabled=false; btn.textContent='发送验证码';
+        rmsg(res.j.error||'发送失败，请稍后再试','err');
+        if(res.j.retry_after) cooldown(res.j.retry_after);
+        return;
+      }
+      var msg=res.j.message||'验证码已发送，请查收邮箱';
+      if(res.j.dev_code){ msg+='　演示环境验证码：'+res.j.dev_code; var rc=$('#ag-r-code'); if(rc) rc.value=res.j.dev_code; }
+      rmsg(msg,'ok'); cooldown(60);
+    });
+  };
+  var rgo=$('#ag-r-go');
+  if(rgo) rgo.onclick=function(){
+    var email=$('#ag-r-email').value.trim(), code=$('#ag-r-code').value.trim();
+    var pass=$('#ag-r-pass').value, pass2=$('#ag-r-pass2').value;
+    if(!email){ rmsg('请填写注册邮箱','err'); return; }
+    if(!/^\d{6}$/.test(code)){ rmsg('请输入 6 位数字验证码','err'); return; }
+    if(pass.length<6){ rmsg('密码至少 6 位','err'); return; }
+    if(pass!==pass2){ rmsg('两次输入的密码不一致','err'); return; }
+    var btn=this; btn.disabled=true; btn.textContent='提交中…';
+    authAPI('/api/auth/reset',{email:email,code:code,password:pass}).then(function(res){
+      btn.disabled=false; btn.textContent='重置密码';
+      if(!res.ok||!res.j.ok){ rmsg(res.j.error||'重置失败，请稍后再试','err'); return; }
+      if(agcard) agcard.classList.remove('reset');
+      AUTH_MODE='login';
+      Array.prototype.forEach.call(gate.querySelectorAll('.ag-tabs button'),function(x){x.classList.toggle('on',x.dataset.m==='login');});
+      $('#ag-go').textContent='登录并进入';
+      $('#ag-foot').textContent='登录后可使用完整账户功能 · 游客可免费浏览地球';
+      $('#ag-err').textContent='';
+      $('#ag-email').value=email; $('#ag-pass').value=''; $('#ag-pass').focus();
+      $('#ag-r-pass').value=''; $('#ag-r-pass2').value=''; $('#ag-r-code').value='';
+      rmsg('');
+      if(typeof toast==='function') toast('密码已重置，请用新密码登录');
+    });
+  };
   guest.onclick=function(){ if(!busy) authEnter(null,true); };
 }
 function accLogoutRemote(){
@@ -6103,7 +6218,7 @@ function accLogoutRemote(){
       $('#ap-msg').textContent='退出失败，请稍后重试';
       return;
     }
-    ACC={id:'',coins:0,member:false,since:null}; saveAcc();
+    ACC={id:'',coins:0,member:false,since:null}; saveAcc(); authSetToken('');
     location.reload();
   });
 }

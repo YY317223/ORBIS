@@ -13,8 +13,9 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone, timedelta
 
+from datapath import DATA  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
 OUT = os.path.join(DATA, "wb.json")
 
 API = "https://api.worldbank.org/v2/country/all/indicator/{ind}?format=json&per_page=20000&date={y0}:{y1}"

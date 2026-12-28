@@ -18,8 +18,10 @@ import sqlite3
 import time
 from datetime import datetime, timedelta, timezone
 
+from datapath import DATA  # noqa: E402
+import jwt_auth  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
 DB = os.path.join(DATA, "admin.db")
 CFG = os.path.join(DATA, "admin.json")
 COOKIE = "orbis_admin"
@@ -177,10 +179,15 @@ def login(user, password, ip="unknown"):
         con.commit()
     finally:
         con.close()
-    return True, {"token": token, "expires": expires, "default_password": is_default_password()}
+    ttl = SESSION_HOURS * 3600
+    access = jwt_auth.encode({"sub": username(), "sid": token, "role": "admin"}, ttl)
+    return True, {"token": token, "access_token": access, "token_type": "Bearer",
+                  "expires_in": ttl, "expires": expires,
+                  "default_password": is_default_password()}
 
 
 def valid(token):
+    token = jwt_auth.sid_from_token(token)
     if not token:
         return False
     con = _db()
@@ -193,6 +200,9 @@ def valid(token):
 
 
 def logout(token):
+    token = jwt_auth.sid_from_token(token)
+    if not token:
+        return
     con = _db()
     try:
         con.execute("DELETE FROM admin_sessions WHERE token=?", (token,))

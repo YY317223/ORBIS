@@ -313,7 +313,15 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
     <section class="page" id="p-settings">
       <header class="pageHead"><span class="eyebrow"></span><h2></h2></header>
       <div class="box"><h3>SMTP 邮件配置</h3><div id="setSmtp"></div>
-        <p class="hint">SMTP 配置保存在后端 <code>config.json</code>。修改后请重启服务。</p>
+        <div class="bar" style="margin-top:10px;flex-wrap:wrap;gap:8px">
+          <input id="smHost" placeholder="SMTP 主机，如 smtp.qq.com" style="width:200px">
+          <input id="smPort" placeholder="端口，如 465" style="width:100px">
+          <input id="smUser" placeholder="邮箱账号，如 xxx@qq.com" style="width:210px">
+          <input id="smPass" type="password" placeholder="邮箱授权码（留空表示不修改）" style="width:220px">
+          <input id="smFrom" placeholder="发件地址，如 ORBIS &lt;xxx@qq.com&gt;" style="width:260px">
+          <button class="btn pri" id="smGo">保存 SMTP</button>
+        </div>
+        <p class="hint" id="smNote">QQ 邮箱：主机 <code>smtp.qq.com</code>、端口 <code>465</code>、SSL 开；密码填 QQ 邮箱的「授权码」而不是登录密码（QQ 邮箱 → 设置 → 账户 → POP3/SMTP 服务 → 生成授权码）。「发件地址」与账号保持一致。保存后即时生效。</p>
       </div>
       <div class="box"><h3>管理员账号</h3>
         <div class="bar"><input id="unNew" type="text" placeholder="新账号（3-24位小写字母/数字/_）" style="width:250px"><input id="unPw" type="password" placeholder="当前密码" style="width:170px"><button class="btn pri" id="unGo">修改账号</button></div>
@@ -341,10 +349,18 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
   function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
   function toast(msg,err){var t=$('#toast');t.textContent=msg;t.className='on'+(err?' err':'');clearTimeout(t._t);t._t=setTimeout(function(){t.className=''},2600)}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  var TOKEN_KEY='orbis.admin.jwt';
+  function adminToken(){try{return sessionStorage.getItem(TOKEN_KEY)||''}catch(e){return ''}}
+  function adminSetToken(t){try{if(t)sessionStorage.setItem(TOKEN_KEY,t);else sessionStorage.removeItem(TOKEN_KEY)}catch(e){}}
   function api(path,opt){
     opt=opt||{};opt.credentials='include';
-    if(opt.body){opt.headers=opt.headers||{};opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(opt.body)}
-    return fetch(API+path,opt).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}}).catch(function(){return {ok:r.ok,j:{}}})})
+    opt.headers=opt.headers||{};
+    var tk=adminToken();if(tk)opt.headers['Authorization']='Bearer '+tk;
+    if(opt.body){opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(opt.body)}
+    return fetch(API+path,opt).then(function(r){
+      if(r.status===401&&path.indexOf('/api/admin/login')!==0){adminSetToken('');setTimeout(function(){location.reload()},120)}
+      return r.json().then(function(j){return {ok:r.ok,status:r.status,j:j}}).catch(function(){return {ok:r.ok,status:r.status,j:{}}})
+    })
       .catch(function(){return {ok:false,j:{error:'连不上服务'}}})
   }
   function needAuth(res){if(res&&res.status===401){location.reload();return true}return false}
@@ -366,7 +382,7 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
     var un=$('#user').value.trim(), pw=$('#pw').value, btn=$('#lgGo'); btn.disabled=true; btn.textContent='验证中…'; $('#lgErr').textContent='';
     api('/api/admin/login',{method:'POST',body:{username:un,password:pw}}).then(function(r){
       btn.disabled=false;btn.textContent='进入控制台';
-      if(r.ok&&r.j.ok){enter();if(r.j.default_password)toast('当前使用默认密码，请到系统设置修改')}
+      if(r.ok&&r.j.ok){if(r.j.access_token)adminSetToken(r.j.access_token);enter();if(r.j.default_password)toast('当前使用默认密码，请到系统设置修改')}
       else $('#lgErr').textContent=r.j.error||'登录失败';
     });
   }
@@ -393,7 +409,7 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
     else if(p==='settings')loadSettings();
   }
   $$('#nav button').forEach(function(b){b.onclick=function(){loadPage(b.dataset.p)}});
-  $('#logout').onclick=function(){api('/api/admin/logout',{method:'POST'}).then(function(){location.reload()})};
+  $('#logout').onclick=function(){api('/api/admin/logout',{method:'POST'}).then(function(){adminSetToken('');location.reload()})};
 
   /* 总览 */
   OrbisConsole.init(loadPage);
@@ -840,6 +856,8 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
       $('#setSmtp').innerHTML=[['SMTP 主机',s.host||'未配置'],['端口',s.port||'—'],['SSL',s.ssl?'是':'否'],
         ['发件地址',s.from||'—'],['账号',s.user||'—'],['状态',s.configured?'<span class="badge ok">已配置</span>':'<span class="badge warn">未配置 · 走 outbox</span>']]
         .map(function(x){return '<div class="row"><span class="k">'+x[0]+'</span><span class="v">'+x[1]+'</span></div>'}).join('');
+      $('#smHost').value=s.host||''; $('#smPort').value=s.port||465;
+      $('#smUser').value=s.user||''; $('#smPass').value=''; $('#smFrom').value=s.from||'';
       $('#pwNote').innerHTML=r.j.default_password?'<span class="badge warn">当前使用默认密码，请尽快修改</span>':'密码已自定义。';
       $('#unNew').placeholder='新账号（当前：'+(r.j.username||'admin')+'）';
       $('#unNote').textContent='当前账号：'+(r.j.username||'admin')+'。修改后请用新账号登录。';
@@ -850,6 +868,18 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
     api('/api/admin/username',{method:'POST',body:{username:$('#unNew').value.trim(),password:$('#unPw').value}}).then(function(r){
       b.disabled=false;toast(r.j.ok?'账号已修改，请用新账号重新登录':(r.j.error||'失败'),!r.j.ok);
       if(r.j.ok){$('#unNew').value='';$('#unPw').value='';loadSettings()}
+    });
+  };
+  var smGo=document.getElementById('smGo');
+  if(smGo) smGo.onclick=function(){
+    var b=this; b.disabled=true;
+    api('/api/admin/smtp',{method:'POST',body:{
+      host:$('#smHost').value.trim(), port:parseInt($('#smPort').value,10)||465,
+      user:$('#smUser').value.trim(), password:$('#smPass').value.trim(),
+      from:$('#smFrom').value.trim(), ssl:true
+    }}).then(function(r){
+      b.disabled=false; toast(r.j.ok?'SMTP 已保存，现在发信立即生效':(r.j.error||'保存失败'),!r.j.ok);
+      if(r.j.ok) loadSettings();
     });
   };
   $('#pwGo').onclick=function(){

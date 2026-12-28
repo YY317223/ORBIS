@@ -22,8 +22,9 @@ import fetch_fx
 import fetch_wb
 import page_data
 
+from datapath import DATA  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
 CONFIG = os.path.join(DATA, "crawler.json")
 LOG = os.path.join(DATA, "crawler_log.json")
 LOCK = threading.Lock()

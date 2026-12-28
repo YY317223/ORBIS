@@ -19,9 +19,10 @@ import tempfile
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
+import ids
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
+from datapath import DATA  # noqa: E402
 ROOT = os.path.dirname(HERE)
 STAGE = os.path.join(DATA, "staging")
 INDEX = os.path.join(STAGE, "index.json")
@@ -71,7 +72,7 @@ def create(source="manual", note="", files=None):
     返回 (ok, batch_info 或 error)。
     """
     _ensure()
-    bid = "b" + datetime.now().strftime("%Y%m%d%H%M%S") + "_" + uuid.uuid4().hex[:6]
+    bid = "b" + ids.snowflake_str()   # 雪花 ID 替代“时间戳+随机后缀”
     bdir = os.path.join(STAGE, bid)
     os.makedirs(bdir, exist_ok=False)
     saved = []

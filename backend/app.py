@@ -34,11 +34,14 @@ import admin_auth
 import admin_api
 import crawler
 import on_demand
+import json_util
+import validate
+from errors import HTTPError
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)                          # 项目根目录
 FRONTEND = os.path.join(ROOT, "frontend", "dist")     # 前端成品目录（前后端分离）
-DATA = os.path.join(HERE, "data")
+from datapath import DATA  # noqa: E402
 WB = os.path.join(DATA, "wb.json")
 FX = os.path.join(DATA, "fx.json")
 FX_HOURS = float(os.environ.get("FX_HOURS", "6"))   # 汇率刷新间隔（央行牌价每天发布，6h 足够跟上）
@@ -450,8 +453,9 @@ class Handler(BaseHTTPRequestHandler):
         print("[http] " + fmt % args)
 
     def _send(self, code, body, ctype="application/json; charset=utf-8", extra=None):
+        self._sent = True
         if isinstance(body, (dict, list)):
-            body = json.dumps(body, ensure_ascii=False).encode("utf-8")
+            body = json_util.dumps(body).encode("utf-8")
         elif isinstance(body, str):
             body = body.encode("utf-8")
         self.send_response(code)
@@ -463,8 +467,8 @@ class Handler(BaseHTTPRequestHandler):
         allow = origin if (origin in CORS_ORIGINS or origin == "null") else "null"
         self.send_header("Access-Control-Allow-Origin", allow)
         self.send_header("Access-Control-Allow-Credentials", "true")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        self.send_header("Access-Control-Allow-Methods", "GET,POST,OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        self.send_header("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS")
         self.send_header("Cache-Control", "no-store")
         for k, v in (extra or {}).items():
             self.send_header(k, v)
@@ -478,7 +482,37 @@ class Handler(BaseHTTPRequestHandler):
     def do_HEAD(self):
         self.do_GET()
 
+    # ---- 统一认证过滤器：Authorization: Bearer <JWT> 优先，兼容旧 Cookie ----
+    def _bearer(self):
+        raw = self.headers.get("Authorization") or ""
+        if raw.lower().startswith("bearer "):
+            return raw.split(None, 1)[1].strip() or None
+        return None
+
+    def _bearer_token(self, role):
+        """校验 Bearer JWT 并校验角色；无效时抛 401，而不是静默降级。"""
+        import jwt_auth
+        raw = self._bearer()
+        if not raw:
+            return None
+        try:
+            payload = jwt_auth.decode(raw)
+        except ValueError:
+            raise HTTPError(401, "TOKEN_INVALID", "登录凭证无效或已过期，请重新登录")
+        if payload.get("role") != role:
+            raise HTTPError(403, "FORBIDDEN", "无权访问该接口")
+        return raw
+
+    def _user_token(self):
+        token = self._bearer_token("user")
+        if token:
+            return token
+        return auth.token_from_cookie(self.headers.get("Cookie"))
+
     def _admin_token(self):
+        token = self._bearer_token("admin")
+        if token:
+            return token
         return admin_auth.token_from_cookie(self.headers.get("Cookie"))
 
     def _admin_guard(self):
@@ -488,7 +522,7 @@ class Handler(BaseHTTPRequestHandler):
             return False
         return True
 
-    def do_GET(self):
+    def _do_GET(self):
         u = urlparse(self.path)
         p = unquote(u.path)   # 中文路径在请求行里是 %XX 编码，解出来才能匹配
         q = parse_qs(u.query)
@@ -571,7 +605,7 @@ class Handler(BaseHTTPRequestHandler):
         if p in ("/", "/index.html", "/orbis.html", "/太空地球.html"):
             return self.serve_page()
         if p == "/api/auth/me":
-            tok = auth.token_from_cookie(self.headers.get("Cookie"))
+            tok = self._user_token()
             u = auth.user_by_token(tok)
             return self._send(200, {"ok": True, "user": u})
         if p == "/api/status":
@@ -617,7 +651,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"ok": True, **data})
         if p == "/api/country/status":
             iso = (q.get("iso", [""])[0] or "").upper()
-            usr = auth.user_by_token(auth.token_from_cookie(self.headers.get("Cookie")))
+            usr = auth.user_by_token(self._user_token())
             return self._send(200, {"ok": True, **on_demand.status(iso, usr)})
         if p == "/api/subscriptions":
             con = db()
@@ -651,7 +685,7 @@ class Handler(BaseHTTPRequestHandler):
                                              "#8b98a8"), "text/html; charset=utf-8")
         return self._send(404, {"ok": False, "error": "not found"})
 
-    def do_POST(self):
+    def _do_POST(self):
         u = urlparse(self.path)
         n = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(n) if n else b"{}"
@@ -685,6 +719,9 @@ class Handler(BaseHTTPRequestHandler):
             if ep == "mail/test":
                 code, data = admin_api.mail_test(body.get("to"), body.get("subject"),
                                                  body.get("text"), mailer.send)
+                return self._send(code, data)
+            if ep == "smtp":
+                code, data = admin_api.smtp_save(body)
                 return self._send(code, data)
             if ep == "password":
                 code, data = admin_api.change_password(body.get("old"), body.get("new"))
@@ -720,52 +757,89 @@ class Handler(BaseHTTPRequestHandler):
 
         # 按需抓取：登录用户点国家触发
         if u.path == "/api/country/request":
-            usr = auth.user_by_token(auth.token_from_cookie(self.headers.get("Cookie")))
+            usr = auth.user_by_token(self._user_token())
             if not usr:
                 return self._send(401, {"ok": False, "error": "登录后才能请求更新该国数据"})
-            ok, payload = on_demand.request(body.get("iso3"), usr, body.get("metrics"))
+            iso = validate.iso3(body.get("iso3"))
+            metrics = validate.metrics(body.get("metrics"))
+            ok, payload = on_demand.request(iso, usr, metrics)
             if ok:
                 return self._send(200, {"ok": True, **payload})
             return self._send(400, {"ok": False, "error": payload})
 
         # ---- 真实账号系统 ----
         if u.path == "/api/auth/register":
-            ok, payload = auth.register(body.get("email"), body.get("password"))
+            email = validate.email(body.get("email"))
+            password = validate.password(body.get("password"))
+            ok, payload = auth.register(email, password)
             if not ok:
                 return self._send(400, {"ok": False, **payload})
             # 注册后直接登录，省一次输入
-            ok2, login_payload = auth.login(body.get("email"), body.get("password"))
+            ok2, login_payload = auth.login(email, password)
             if ok2:
                 return self._send(200, {"ok": True, **login_payload},
                                   extra={"Set-Cookie": auth.cookie_header(login_payload["token"]).split(": ", 1)[1]})
             return self._send(200, {"ok": True, **payload})
         if u.path == "/api/auth/login":
-            ok, payload = auth.login(body.get("email"), body.get("password"), body.get("remember", True))
+            email = validate.email(body.get("email"))
+            password = validate.password(body.get("password"))
+            ok, payload = auth.login(email, password, body.get("remember", True))
             if not ok:
                 return self._send(401, {"ok": False, **payload})
             return self._send(200, {"ok": True, **payload},
                               extra={"Set-Cookie": auth.cookie_header(
                                   payload["token"], None if body.get("remember", True) else 86400).split(": ", 1)[1]})
+        if u.path == "/api/auth/forgot":
+            email = validate.email(body.get("email"))
+            ok, payload = auth.request_reset(email)
+            if not ok:
+                return self._send(429, {"ok": False, **payload})
+            mail_kind = "skip"
+            dev_code = None
+            if payload.get("exists"):
+                code = payload["code"]
+                minutes = payload.get("minutes", 10)
+                text = ("你正在重置 ORBIS 账号密码。\n\n验证码：%s\n"
+                        "验证码 %d 分钟内有效。如果这不是你本人操作，请忽略这封邮件。\n\n—— ORBIS"
+                        % (code, minutes))
+                html = mail_shell(
+                    "找回密码",
+                    "<div style=\"color:#5d6b7d;font-size:13px;line-height:1.9\">"
+                    "你正在重置 ORBIS 账号密码，验证码：</div>"
+                    "<div style=\"font-size:30px;font-weight:700;letter-spacing:6px;color:#152238;margin:14px 0\">%s</div>"
+                    "<div style=\"color:#8b98a8;font-size:12px\">验证码 %d 分钟内有效。如果这不是你本人操作，请忽略这封邮件。</div>"
+                    % (code, minutes), "", "")
+                mail_kind, mail_detail = mailer.send(email, "ORBIS 找回密码验证码", text, html)
+                if mail_kind == "outbox":
+                    dev_code = code
+                if mail_kind == "error":
+                    print("[forgot] 邮件发送失败 %s: %s" % (email, mail_detail))
+                    return self._send(502, {"ok": False, "mail": mail_kind,
+                                            "error": "验证码邮件发送失败，请联系管理员检查 SMTP 配置"})
+            out = {"ok": True,
+                   "message": "如果该邮箱已注册，验证码已发送，%d 分钟内有效。" % payload.get("minutes", 10),
+                   "mail": mail_kind}
+            if dev_code:
+                out["dev_code"] = dev_code
+            return self._send(200, out)
+        if u.path == "/api/auth/reset":
+            email = validate.email(body.get("email"))
+            code = validate.code(body.get("code"))
+            password = validate.password(body.get("password"))
+            ok, payload = auth.reset_password(email, code, password)
+            return self._send(200 if ok else 400, {"ok": ok, **payload})
         if u.path == "/api/auth/logout":
-            tok = auth.token_from_cookie(self.headers.get("Cookie"))
+            tok = self._user_token()
             auth.logout(tok)
             return self._send(200, {"ok": True}, extra={"Set-Cookie": auth.cookie_header("", 0).split(": ", 1)[1]})
         if u.path == "/api/auth/buy":
-            tok = auth.token_from_cookie(self.headers.get("Cookie"))
+            tok = self._user_token()
             ok, payload = auth.buy_member(tok)
             return self._send(200 if ok else 400, {"ok": ok, **payload})
 
         if u.path == "/api/subscribe":
-            email = (body.get("email") or "").strip().lower()
-            codes = []
-            for x in (body.get("codes") or []):
-                c = str(x).strip().upper()
-                if c and c not in codes:
-                    codes.append(c)
-            if "@" not in email or len(email) < 5 or "." not in email.split("@")[-1]:
-                return self._send(400, {"ok": False, "error": "邮箱格式不对"})
-            if len(codes) > 60:
-                return self._send(400, {"ok": False, "error": "一次最多订阅 60 个国家"})
+            email = validate.email(body.get("email"))
+            codes = validate.codes(body.get("codes"))
             if not codes:
                 return self._send(400, {"ok": False, "error": "先选几个国家"})
             con = db()
@@ -844,6 +918,32 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"ok": True, "sent": n})
 
         return self._send(404, {"ok": False, "error": "not found"})
+
+    # ---- 统一异常处理（对应 @RestControllerAdvice）----
+    def _dispatch(self, method):
+        self._sent = False
+        try:
+            if method == "GET":
+                self._do_GET()
+            else:
+                self._do_POST()
+        except HTTPError as e:
+            if not self._sent:
+                self._send(e.status, {"ok": False, "code": e.code, "error": e.message,
+                                      "fields": e.fields})
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
+            if not self._sent:
+                self._send(500, {"ok": False, "code": "INTERNAL_ERROR",
+                                 "error": "服务器内部错误，请稍后再试"})
+
+    def do_GET(self):
+        self._dispatch("GET")
+
+    def do_POST(self):
+        self._dispatch("POST")
 
     def serve_page(self):
         if not os.path.exists(PAGE):
