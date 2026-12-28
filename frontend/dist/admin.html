@@ -414,7 +414,7 @@ pre{white-space:pre-wrap;word-break:break-all;font:11px/1.7 ui-monospace,Consola
   /* 总览 */
   OrbisConsole.init(loadPage);
   function loadOverview(){
-    api('/api/wb').then(function(r){OrbisConsole.chart(r.ok?r.j:null)});
+    api('/api/admin/wb').then(function(r){OrbisConsole.chart(r.ok?r.j:null)});
     api('/api/admin/overview').then(function(r){
       if(!r.ok){OrbisConsole.state(false);toast('加载失败',true);return}
       var d=r.j,s=d.status||{};

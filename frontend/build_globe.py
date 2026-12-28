@@ -33,8 +33,6 @@ TEX = {
 
 # 拆分的源码只在构建时读取，静态成品仍可离线使用。
 for key, name in {
-    "__PCARD_JSON__": "pcard.json",
-    "__CULTURE_JSON__": "culture.json",
     "/*__ORBIT_JS__*/": "orbit.js",
     "/*__REGION_JS__*/": "region.js",
     "/*__COUNTRY_JS__*/": "country.js",
@@ -43,8 +41,6 @@ for key, name in {
     "/*__HOME_CSS__*/": "home.css",
     "/*__EXPLORE_JS__*/": "explore.js",
     "/*__EXPLORE_CSS__*/": "explore.css",
-    "__BILATERAL__": "globe_assets/bilateral.json",
-    "__HISTORY__": "globe_assets/history.json",
     "/*__STUDIO_JS__*/": "studio.js",
     "/*__STUDIO_CSS__*/": "studio.css",
     "/*__FEEDBACK_JS__*/": "feedback.js",

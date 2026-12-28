@@ -23,6 +23,7 @@ import time
 import traceback
 import webbrowser
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
@@ -76,6 +77,23 @@ STATE = {
     "fx_fetching": False,
     "notified": 0,
 }
+
+
+@lru_cache(maxsize=1)
+def atlas_payload():
+    """登录专用数据独立于可公开缓存的地球首页。静态数据随服务重启更新。"""
+    files = {
+        "card": "pcard.json",
+        "culture": "culture.json",
+        "trade": "globe_assets/bilateral.json",
+        "history": "globe_assets/history.json",
+    }
+    data = {}
+    for name, path in files.items():
+        with open(os.path.join(ROOT, "frontend", path), encoding="utf-8") as f:
+            data[name] = json.load(f)
+    raw = json_util.dumps(data).encode("utf-8")
+    return raw, gzip.compress(raw, 5)
 
 
 def load_fx():
@@ -509,6 +527,12 @@ class Handler(BaseHTTPRequestHandler):
             return token
         return auth.token_from_cookie(self.headers.get("Cookie"))
 
+    def _require_user(self):
+        user = auth.user_by_token(self._user_token())
+        if not user:
+            raise HTTPError(401, "LOGIN_REQUIRED", "请先登录")
+        return user
+
     def _admin_token(self):
         token = self._bearer_token("admin")
         if token:
@@ -542,6 +566,8 @@ class Handler(BaseHTTPRequestHandler):
             one = lambda k, d="": (q.get(k, [d])[0] or d)
             if ep == "me":
                 return self._send(200, {"ok": True, "admin": True})
+            if ep == "wb":
+                return self._send(200, load_doc() or {"ok": False})
             if ep == "overview":
                 code, data = admin_api.overview(STATE, status_payload)
                 return self._send(code, data)
@@ -610,10 +636,18 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"ok": True, "user": u})
         if p == "/api/status":
             return self._send(200, status_payload())
+        if p == "/api/atlas":
+            self._require_user()
+            raw, compressed = atlas_payload()
+            if "gzip" in self.headers.get("Accept-Encoding", ""):
+                return self._send(200, compressed, extra={"Content-Encoding": "gzip"})
+            return self._send(200, raw)
         if p == "/api/wb":
+            self._require_user()
             doc = load_doc()
             return self._send(200, doc or {"ok": False})
         if p == "/api/predict":
+            self._require_user()
             try:
                 import predict as _predict
                 iso = (q.get("iso", [""])[0] or "")
@@ -622,6 +656,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:  # noqa: BLE001
                 return self._send(500, {"ok": False, "error": "预测失败: %s" % e})
         if p == "/api/fx":
+            self._require_user()
             fx = STATE["fx"] or load_fx()
             # 数据过时就后台刷新，本次先返回缓存（不阻塞响应）
             if fx:
@@ -635,6 +670,7 @@ class Handler(BaseHTTPRequestHandler):
                     pass
             return self._send(200, fx or {"ok": False})
         if p == "/api/country":
+            self._require_user()
             doc = load_doc() or {}
             iso = (q.get("iso", [""])[0] or "").upper()
             c = (doc.get("countries") or {}).get(iso)
@@ -642,6 +678,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, {"ok": False, "error": "unknown iso"})
             return self._send(200, {"ok": True, "iso": iso, "years": doc.get("years"), "values": c})
         if p == "/api/country/detail":
+            self._require_user()
             iso = (q.get("iso", [""])[0] or "").upper()
             doc = load_doc() or {}
             data = on_demand.detail(iso, doc)
@@ -650,10 +687,12 @@ class Handler(BaseHTTPRequestHandler):
             data["name"] = name_of(doc, iso)
             return self._send(200, {"ok": True, **data})
         if p == "/api/country/status":
+            user = self._require_user()
             iso = (q.get("iso", [""])[0] or "").upper()
-            usr = auth.user_by_token(self._user_token())
-            return self._send(200, {"ok": True, **on_demand.status(iso, usr)})
+            return self._send(200, {"ok": True, **on_demand.status(iso, user)})
         if p == "/api/subscriptions":
+            if not self._admin_guard():
+                return
             con = db()
             try:
                 rows = con.execute("SELECT email, codes, created FROM subs ORDER BY id DESC LIMIT 200").fetchall()
@@ -757,9 +796,7 @@ class Handler(BaseHTTPRequestHandler):
 
         # 按需抓取：登录用户点国家触发
         if u.path == "/api/country/request":
-            usr = auth.user_by_token(self._user_token())
-            if not usr:
-                return self._send(401, {"ok": False, "error": "登录后才能请求更新该国数据"})
+            usr = self._require_user()
             iso = validate.iso3(body.get("iso3"))
             metrics = validate.metrics(body.get("metrics"))
             ok, payload = on_demand.request(iso, usr, metrics)
@@ -838,6 +875,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200 if ok else 400, {"ok": ok, **payload})
 
         if u.path == "/api/subscribe":
+            self._require_user()
             email = validate.email(body.get("email"))
             codes = validate.codes(body.get("codes"))
             if not codes:
@@ -898,6 +936,7 @@ class Handler(BaseHTTPRequestHandler):
                                     "confirm": confirm})
 
         if u.path == "/api/unsubscribe":
+            self._require_user()
             email = (body.get("email") or "").strip().lower()
             con = db()
             try:

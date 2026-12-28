@@ -3,9 +3,13 @@
 一个 Three.js 3D 地球数据可视化（前端） + 纯标准库 Python 数据服务（后端）的项目。
 代码已按 **前端 / 后端分离** 组织，前端成品可直接双击查看，后端提供 HTTP API 并托管前端页面。
 
+## 访问权限
+
+访客可浏览地球、各级地图、基础指标和排行榜。国家详情、快照、对比、数据订阅、洞察工作台和时空探索需要登录，普通账号即可使用。选择访客模式不会使用已保存的登录会话。邮件里的专属退订链接仍可直接使用。
+
 ## v1.5 · 时空探索
 
-登录或选择访客模式后，从首页进入「时空探索」。拖动分界线对照两个年份，从出生年份回放人口与经济变化，或切换进出口查看主要贸易伙伴。点击伙伴可锁定单条流向，按 H 进入专注模式，按 Esc 返回。
+登录后，从首页进入「时空探索」。拖动分界线对照两个年份，从出生年份回放人口与经济变化，或切换进出口查看主要贸易伙伴。点击伙伴可锁定单条流向，按 H 进入专注模式，按 Esc 返回。
 
 [完整更新记录](CHANGELOG.md) · [探索模式、数据来源与本地预览](frontend/VISUALS.md#时空探索)
 
@@ -57,11 +61,11 @@ ORBIS/
 
 > 设计说明：`backend/app.py` 用 `FRONTEND = <项目根>/frontend/dist` 统一定位前端页面与静态资源，
 > 前端构建脚本 `frontend/build_globe.py` 同样从 `dist/` 读 `data.js`、写回 `dist/orbis.html`。
-> 前端、后端各自独立成目录，仅通过明确约定的路径与 HTTP API 联动。
+> `/api/atlas` 登录后提供国家快照、文化名片、历史和贸易数据。首页内联基础地图与公开指标。
 
 ## 前端
 
-- **直接看效果**：双击 `frontend/dist/orbis.html` 即可（已内联 three.js、数据、贴图）。
+- **直接看效果**：双击 `frontend/dist/orbis.html` 即可（可离线浏览基础地图，完整功能需连接后端）。
 - **改源码后重新打包**：
   ```bash
   cd frontend
@@ -122,8 +126,13 @@ HOST=0.0.0.0 PORT=8080 python3 app.py
 - `orbis.service` 的 `WorkingDirectory` 与 `ExecStart` 指向 `backend/`；
 - `orbis.conf` 把 80 端口反代到后端 8080，`/assets/` 设置 7 天缓存。
 - 部署目录建议保持与本仓库一致（如 `/opt/orbis/backend`、`/opt/orbis/frontend/dist`）。
+- 请同时更新前后端，并保留 `frontend/pcard.json`、`frontend/culture.json`、`frontend/globe_assets/history.json` 和 `frontend/globe_assets/bilateral.json`。这四个文件由后端读取，请勿放到公开静态目录。更新这些文件后需重启后端。
 - 数据目录建议放在代码仓库之外（如 `/opt/orbis-dataset`），在 systemd 单元里用
   `Environment=ORBIS_DATA_DIR=/opt/orbis-dataset` 指定，并确保运行用户有读写权限。
+
+## 访问权限测试
+
+在仓库根目录运行 `python -m unittest discover -s tests -v`。测试使用临时数据库并模拟发信。浏览器测试需安装 Playwright 和 Chromium，可将 `ORBIS_TEST_BROWSER` 设为 `chrome` 来使用已安装的 Chrome。
 
 ## 备注
 - 后端每 12 小时检查一次世界银行数据；也可 `python3 app.py --once` 挂系统计划任务。

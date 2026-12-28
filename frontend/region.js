@@ -125,7 +125,7 @@ function fillRegionList(key){
   $('#clist-n').textContent=IND[metric].n+' · '+IND[metric].u;
   var list=$('#clist-rows');
   list.innerHTML=rows.map(function(r,j){
-    var c=CS[r.i],iso=(c.iso3||'').toUpperCase(),dr=isMember()&&iso?' draggable="true" data-drag="c:'+iso+'"':'';
+    var c=CS[r.i],iso=(c.iso3||'').toUpperCase(),dr=isSignedIn()&&iso?' draggable="true" data-drag="c:'+iso+'"':'';
     var percent=100*Math.abs(r.v||0)/peak;
     return '<button data-i="'+r.i+'"'+dr+' title="'+esc(c.n)+'" style="--weight:'+percent.toFixed(2)+'%"'+
       (CV.hov===r.i?' class="active"':'')+'><b>'+String(j+1).padStart(2,'0')+'</b>'+

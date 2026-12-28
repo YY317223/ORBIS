@@ -100,8 +100,8 @@ BLOCK = MARK_START + r"""
 }
 </style>
 <script>
-(function(){
-  var CUR=null, TIMER=null, LOGGED=null, ISO=null, NAME=null, SEL=null, DETAIL=null, BASE=null, STATE='idle';
+document.addEventListener('orbis:login',function(event){
+  var CUR=null, TIMER=null, ISO=null, NAME=null, SEL=null, DETAIL=null, BASE=null, STATE='idle';
   var METRICS=[['pop','人口'],['gdp','GDP'],['pc','人均 GDP'],['exports','出口前三'],['imports','进口前三']];
   var M=null;   /* 弹窗 DOM 引用 */
 
@@ -109,18 +109,8 @@ BLOCK = MARK_START + r"""
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
   function api(p,o){
-    // 访客明确选择本次不使用已保存的会话，按需更新也应当以访客访问。
-    var gate=document.getElementById('authgate');
-    o=o||{}; o.credentials=gate && gate.dataset.access==='guest'?'omit':'include';
-    o.headers=o.headers||{};
-    var tk=''; try{ tk=sessionStorage.getItem('orbis.jwt')||''; }catch(e){}
-    if(tk) o.headers['Authorization']='Bearer '+tk;
-    if(o.body){o.headers['Content-Type']='application/json';o.body=JSON.stringify(o.body)}
-    return fetch(p,o).then(function(r){
-      if(r.status===401 && tk){ try{ sessionStorage.removeItem('orbis.jwt'); }catch(e){} }
-      return r.json().catch(function(){return {}});
-    })
-      .catch(function(){return {}});
+    if(o && o.body) o.body=JSON.stringify(o.body);
+    return event.detail.apiFetch(p,o).catch(function(err){return {ok:false,error:err.message};});
   }
   function isoOf(name,en){
     var cs=(window.ATLAS_DATA||{}).countries||[];
@@ -321,13 +311,11 @@ BLOCK = MARK_START + r"""
       setState(sel.length?'':'至少勾选 1 个指标','');
     }
   }
-  /* 未开始/已结束时的默认展示：登录用户看「将抓取」清单，游客直接看当前已发布数值 */
   function refreshIdle(){
     M.note.textContent='';
     M.reload.style.display='none';
     M.go.style.display='';
     if(M.go.textContent==='刷新页面') M.go.textContent='开始抓取';
-    if(LOGGED===false){ render(checked()); return; }
     renderSel();
   }
   function loadDetail(then){
@@ -350,14 +338,6 @@ BLOCK = MARK_START + r"""
     M.mask.classList.add('on');
     setState('正在读取该国当前已发布的数据…','');
     M.res.innerHTML='';
-    api('/api/auth/me').then(function(r){
-      LOGGED=!!(r&&r.user);
-      if(!LOGGED){
-        setState('未登录：下面是该国当前已发布的数值；请求实时更新需要先登录账号','wait');
-        M.go.disabled=true; M.go.textContent='登录后才能请求';
-      }
-      refreshIdle();
-    });
     loadDetail(function(){
       /* 记录「抓取前」的值，发布后拿它做对比 */
       if(DETAIL && !BASE) BASE=DETAIL;
@@ -368,7 +348,6 @@ BLOCK = MARK_START + r"""
   function start(){
     var sel=checked();
     if(!sel.length){ return; }
-    if(LOGGED===false){ setState('请先登录，再请求更新该国数据','err'); return; }
     STATE='running';
     SEL=sel.slice();
     M.note.textContent='';
@@ -444,41 +423,6 @@ BLOCK = MARK_START + r"""
     },5000);
   }
 
-  /* ---------------- 登录态自动恢复（不留闪烁） ----------------
-     页面刷新（包括按需更新发布后的自动刷新）时后端 session 还在，但登录封面会重新出现。
-     做法分两段：
-       1) <head> 里先给 <html> 加 od-gate-wait，把封面压成透明（只留深色底 + 加载层）；
-       2) 这里查 /api/auth/me —— 有 session 就替用户点掉即将出现的「以 xxx 直接进入」，
-          确认没 session 才把封面放出来。
-     所以正常用户永远看不到登录页闪一下；退出登录的人还是会正常看到登录页。 */
-  (function resumeSession(){
-    var revealed=false, waited=0;
-    function reveal(){ if(revealed) return; revealed=true; document.documentElement.classList.remove('od-gate-wait'); }
-    function waitEnter(){
-      waited+=120;
-      var b=document.getElementById('ag-go'), g=document.getElementById('authgate');
-      if(b && g && (b.textContent||'').indexOf('直接进入')>=0){
-        window.__odResume=1;
-        /* 刷新不是「登录」，不重播欢迎画面；用一个临时 class 压住，
-           4 秒后自动摘掉，不影响同一页面里之后的正常登录流程 */
-        var root=document.documentElement;
-        root.classList.add('od-skip-welcome');
-        setTimeout(function(){ root.classList.remove('od-skip-welcome'); },4200);
-        b.click();                 /* 等价于用户点「以 xxx 直接进入」 */
-        setTimeout(reveal,120);    /* 等封面自己进 .gone 淡出，再放行，避免露出任何一帧 */
-        return;
-      }
-      if(waited>2600){ reveal(); return; }
-      setTimeout(waitEnter,120);
-    }
-    var ah={}; try{ var at=sessionStorage.getItem('orbis.jwt'); if(at) ah['Authorization']='Bearer '+at; }catch(e){}
-    fetch('/api/auth/me',{credentials:'include',headers:ah})
-      .then(function(r){ return r.json(); })
-      .then(function(d){ if(d && d.user){ waitEnter(); } else { reveal(); } })
-      .catch(function(){ reveal(); });
-    setTimeout(reveal,3500);       /* 兜底：任何异常都不留黑屏 */
-  })();
-
   /* ---------------- 挂载入口 ---------------- */
   function sync(){
     var nEl=document.querySelector('#cname'), eEl=document.querySelector('#cen');
@@ -494,7 +438,7 @@ BLOCK = MARK_START + r"""
     };
   }
   setInterval(sync, 700);
-})();
+},{once:true});
 </script>
 """ + MARK_END
 
