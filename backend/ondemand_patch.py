@@ -100,8 +100,8 @@ BLOCK = MARK_START + r"""
 }
 </style>
 <script>
-(function(){
-  var CUR=null, TIMER=null, LOGGED=null, ISO=null, NAME=null, SEL=null, DETAIL=null, BASE=null, STATE='idle';
+document.addEventListener('orbis:login',function(event){
+  var CUR=null, TIMER=null, ISO=null, NAME=null, SEL=null, DETAIL=null, BASE=null, STATE='idle';
   var METRICS=[['pop','人口'],['gdp','GDP'],['pc','人均 GDP'],['exports','出口前三'],['imports','进口前三']];
   var M=null;   /* 弹窗 DOM 引用 */
 
@@ -109,12 +109,8 @@ BLOCK = MARK_START + r"""
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
   function api(p,o){
-    // 访客明确选择本次不使用已保存的会话，按需更新也应当以访客访问。
-    var gate=document.getElementById('authgate');
-    o=o||{}; o.credentials=gate && gate.dataset.access==='guest'?'omit':'include';
-    if(o.body){o.headers={'Content-Type':'application/json'};o.body=JSON.stringify(o.body)}
-    return fetch(p,o).then(function(r){return r.json().catch(function(){return {}})})
-      .catch(function(){return {}});
+    if(o && o.body) o.body=JSON.stringify(o.body);
+    return event.detail.apiFetch(p,o).catch(function(err){return {ok:false,error:err.message};});
   }
   function isoOf(name,en){
     var cs=(window.ATLAS_DATA||{}).countries||[];
@@ -315,13 +311,11 @@ BLOCK = MARK_START + r"""
       setState(sel.length?'':'至少勾选 1 个指标','');
     }
   }
-  /* 未开始/已结束时的默认展示：登录用户看「将抓取」清单，游客直接看当前已发布数值 */
   function refreshIdle(){
     M.note.textContent='';
     M.reload.style.display='none';
     M.go.style.display='';
     if(M.go.textContent==='刷新页面') M.go.textContent='开始抓取';
-    if(LOGGED===false){ render(checked()); return; }
     renderSel();
   }
   function loadDetail(then){
@@ -344,14 +338,6 @@ BLOCK = MARK_START + r"""
     M.mask.classList.add('on');
     setState('正在读取该国当前已发布的数据…','');
     M.res.innerHTML='';
-    api('/api/auth/me').then(function(r){
-      LOGGED=!!(r&&r.user);
-      if(!LOGGED){
-        setState('未登录：下面是该国当前已发布的数值；请求实时更新需要先登录账号','wait');
-        M.go.disabled=true; M.go.textContent='登录后才能请求';
-      }
-      refreshIdle();
-    });
     loadDetail(function(){
       /* 记录「抓取前」的值，发布后拿它做对比 */
       if(DETAIL && !BASE) BASE=DETAIL;
@@ -362,7 +348,6 @@ BLOCK = MARK_START + r"""
   function start(){
     var sel=checked();
     if(!sel.length){ return; }
-    if(LOGGED===false){ setState('请先登录，再请求更新该国数据','err'); return; }
     STATE='running';
     SEL=sel.slice();
     M.note.textContent='';
@@ -453,7 +438,7 @@ BLOCK = MARK_START + r"""
     };
   }
   setInterval(sync, 700);
-})();
+},{once:true});
 </script>
 """ + MARK_END
 

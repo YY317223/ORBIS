@@ -1,7 +1,6 @@
 // 同一颗地球、独立的探索状态。查看历史或贸易时不改写主图的年份、对比组及分享链接。
-var explore = (function(){
-  const trade = __BILATERAL__;
-  const past = __HISTORY__;
+var explore;
+function createExplorer(trade,past){
   // 仅扩展探索时间轴，不影响原有的排名、订阅和预测口径。
   const before=Array.from({length:Math.max(0,YEARS[0]-past.first)},(_,i)=>past.first+i);
   let years=before.concat(YEARS),lastIndex=years.length-1;
@@ -641,7 +640,7 @@ var explore = (function(){
     center(false);
   }
   function open(mode){
-    if(CV.open||(!modes[mode]&&mode!=='focus'))return;
+    if(!isSignedIn()||CV.open||(!modes[mode]&&mode!=='focus'))return;
     if(!xp.mode){
       const view=state.anim?.to||state;
       xp.saved={home:Math.abs(view.r-START.r)<.01,r:view.r,theta:view.theta,phi:view.phi,auto:state.autoOn,links:LINK.group.visible,play:DS.play};
@@ -761,24 +760,15 @@ var explore = (function(){
     if(e.key==='Escape'&&xp.mode){
       e.preventDefault();e.stopImmediatePropagation();
       if(xp.focus)quiet();else close();
-    }else if(e.key.toLowerCase()==='h' && !e.target.matches('input,select,textarea,[contenteditable]')){
+    }else if(isSignedIn() && e.key.toLowerCase()==='h' && !e.target.matches('input,select,textarea,[contenteditable]')){
       if(!$('#authgate').classList.contains('gone')||CV.open||INS.open||document.querySelector('#guide.on,#datainfo.on,#addpick.on,#preview.on,#psnap.on,#accpanel.on'))return;
       e.preventDefault();quiet();
     }
   },true);
   window.addEventListener('hashchange',close);
-  // 深链接仍经过正常登录或访客选择。
   const requested=previewOptions.get('explore');
-  if(Object.hasOwn(modes,requested)){
-    const gate=$('#authgate');
-    const observe=new MutationObserver(launch);
-    function launch(){
-      if(!gate.classList.contains('gone'))return;
-      observe.disconnect();open(requested);
-    }
-    observe.observe(gate,{attributes:true,attributeFilter:['class']});launch();
-  }
+  if(Object.hasOwn(modes,requested)) open(requested);
   return {get active(){return !!xp.mode;},
     get zoomLimit(){return xp.mode?Math.max(7,xp.fit*1.2):7;},
     pick:selectCountry,layout,refresh,tick,drift};
-})();
+}

@@ -24,8 +24,9 @@ import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
+from datapath import DATA  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
 OWID_DIR = os.path.join(DATA, "owid")
 CSV = os.path.join(OWID_DIR, "life-expectancy.csv")
 OUT = os.path.join(DATA, "owid.json")

@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FRONTEND = os.path.join(ROOT, "frontend", "dist")
-DATA = os.path.join(HERE, "data")
+from datapath import DATA  # noqa: E402
 WB = os.path.join(DATA, "wb.json")
 DATA_JS = os.path.join(FRONTEND, "data.js")
 ORBIS_HTML = os.path.join(FRONTEND, "orbis.html")
@@ -71,7 +71,7 @@ def version_label(now=None):
 def apply(backup=True):
     """把 wb.json 合并进 data.js。返回统计信息。"""
     if not os.path.exists(WB):
-        raise RuntimeError("缺少 backend/data/wb.json，先抓取世行数据")
+        raise RuntimeError("缺少 %s，先抓取世行数据" % WB)
     with open(WB, encoding="utf-8") as f:
         wb = json.load(f)
     # 方案 3/4：世行缺失单元格用 DBnomics / OWID 离线底库补齐（只补 None，不覆盖已有值）

@@ -16,8 +16,9 @@ from datetime import datetime
 from email.message import EmailMessage
 from email.utils import formataddr, formatdate
 
+from datapath import DATA  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
 OUTBOX = os.path.join(DATA, "outbox")
 CONFIG = os.path.join(HERE, "config.json")
 

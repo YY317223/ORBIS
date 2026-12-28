@@ -29,7 +29,7 @@ from datetime import datetime, timedelta, timezone
 import hs2
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
+from datapath import DATA  # noqa: E402
 CACHE_X = os.path.join(DATA, "trade_cache", "X")
 CACHE_M = os.path.join(DATA, "trade_cache", "M")
 OUT = os.path.join(DATA, "trade.json")

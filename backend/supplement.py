@@ -9,7 +9,7 @@ import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
+from datapath import DATA  # noqa: E402
 WB = os.path.join(DATA, "wb.json")
 
 

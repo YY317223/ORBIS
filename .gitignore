@@ -10,6 +10,7 @@ __pycache__/
 # 运行数据与真实凭据（不入仓库）
 *.db
 backend/config.json
+backend/dataset.json
 backend/data/
 **/data/admin.json
 **/data/trade_cache/

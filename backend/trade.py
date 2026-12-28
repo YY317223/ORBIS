@@ -17,7 +17,7 @@ import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
+from datapath import DATA  # noqa: E402
 TRADE = os.path.join(DATA, "trade.json")
 _cache = {"mtime": None, "doc": None}
 

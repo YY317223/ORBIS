@@ -30,8 +30,9 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
+from datapath import DATA  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
 OUT = os.path.join(DATA, "fx.json")
 API = "https://api.frankfurter.dev/v2"
 UA = "ORBIS/1.0 (exchange-rate monitor)"

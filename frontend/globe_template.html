@@ -139,6 +139,20 @@ body{color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","P
 .ag-admin b{font-weight:400}
 
 .ag-err{margin:0 0 6px; font-size:11.5px; line-height:1.6; color:#E08A6A}
+.ag-reset{display:none}
+.ag-card.reset>.ag-reset{display:block}
+.ag-card.reset>:not(.ag-reset){display:none!important}
+.ag-reset-hd{margin:0 0 14px; font-size:14px; letter-spacing:.16em; color:#F2EEE6}
+.ag-code-row{display:flex; align-items:flex-end; gap:10px}
+.ag-code-row .ag-field{flex:1; min-width:0}
+.ag-send{flex:none; margin-bottom:8px; height:36px; padding:0 12px; border:1px solid rgba(242,238,230,.28);
+  border-radius:2px; background:rgba(255,255,255,.06); color:#F7F3EB; font:400 12px/1 inherit;
+  cursor:pointer; letter-spacing:.06em; transition:border-color .2s, color .2s}
+.ag-send:hover{border-color:#C8A56A; color:#FFD9B4}
+.ag-send:disabled{opacity:.45; cursor:not-allowed}
+.ag-msg{margin:10px 0 14px; min-height:18px; font-size:11.5px; line-height:1.6; color:#9DB0C6}
+.ag-msg.ok{color:#8FD6A8}
+.ag-msg.err{color:#E08A6A}
 .ag-note{margin:9px 0 0; font-size:10.5px; line-height:1.7; color:rgba(242,238,230,.28)}
 .ag-foot{margin:6px 0 0; font-size:10.5px; line-height:1.7; color:rgba(242,238,230,.30)}
 .ag-warn{margin-top:10px; font-size:11.5px; line-height:1.6; color:#D9A96A}
@@ -998,6 +1012,15 @@ body.panel-dragging *{cursor:grabbing!important}
 <style>
 /*__ATLAS_CSS__*/
 </style>
+<style>
+/* 在身份确认前采用访客视图，包括其他脚本稍后挂载的工具。 */
+body:not(.signed-in) :is(#uzCmp,#uzSub,#insbtn,#exploreBtn,#clist-add,#cslot,#csnap,#csave,#odBtn,#start [data-go="duel"]),
+body:not(.signed-in) #country:not(.dockon) :is(#cstats,#cstory,#ctrend,#cacts,#culture),
+body:not(.atlas-ready) #csnap,body.signed-in #countryLogin,#country.dockon #countryLogin{display:none!important}
+#countryLogin{padding:10px 14px;border-radius:9px;border:1px solid #d5af7866;
+  background:#d5af7814;color:#efc891;font:inherit;font-size:13px;cursor:pointer}
+#countryLogin:hover{background:#d5af7828}
+</style>
 </head>
 <body>
 <!-- 登录封面：进入主界面之前 -->
@@ -1044,6 +1067,19 @@ body.panel-dragging *{cursor:grabbing!important}
       <p class="ag-note">管理员账号与普通用户分开，普通邮箱无法进入管理后台。</p>
       <p class="ag-foot" id="ag-foot">登录后可使用完整账户功能 · 游客可免费浏览地球</p>
       <div class="ag-warn" id="ag-warn" style="display:none"></div>
+      <div id="ag-reset" class="ag-reset">
+        <div class="ag-reset-hd">找回密码</div>
+        <div id="ag-r-msg" class="ag-msg"></div>
+        <label class="ag-field"><span>注册邮箱</span><input id="ag-r-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+        <div class="ag-code-row">
+          <label class="ag-field"><span>验证码</span><input id="ag-r-code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 位数字"></label>
+          <button id="ag-r-send" class="ag-send" type="button">发送验证码</button>
+        </div>
+        <label class="ag-field"><span>新密码</span><input id="ag-r-pass" type="password" autocomplete="new-password" placeholder="至少 6 位"></label>
+        <label class="ag-field"><span>确认新密码</span><input id="ag-r-pass2" type="password" autocomplete="new-password" placeholder="再输入一次"></label>
+        <button id="ag-r-go" class="ag-go" type="button">重置密码</button>
+        <button id="ag-r-back" class="ag-guest" type="button" style="margin-top:10px">返回登录</button>
+      </div>
     </div>
 
     <p class="ag-src">世界银行 WDI · 2000–2025 · 217 个国家与地区</p>
@@ -1087,12 +1123,8 @@ body.panel-dragging *{cursor:grabbing!important}
 <div id="accpanel" class="chrome">
   <div class="hd"><b>我的账户</b><button id="accx" title="收起">✕</button></div>
   <div class="arow"><span>账号</span><b id="ap-id">—</b></div>
-  <div id="ap-view" class="ap-allopen" style="padding:10px 12px;background:rgba(72,208,138,.07);border:1px solid rgba(72,208,138,.25);border-radius:8px"><em style="font-style:normal;font-size:11px;color:var(--ok)">当前：全部功能已开放 · 对比 / 洞察 / 订阅 / 无水印分享均可使用</em></div>
+  <div id="ap-view" style="padding:10px 12px;color:var(--ink2);font-size:12px;line-height:1.7"></div>
   <div id="ap-msg" class="amsg"></div>
-  <div class="auser">
-    <input id="ap-userin" type="text" autocomplete="off" placeholder="输入手机号 登录 / 切换">
-    <button id="ap-login">登录 / 切换</button>
-  </div>
   <button id="ap-logout" class="alogout">退出登录</button>
 </div>
 <style>
@@ -1448,6 +1480,7 @@ body.panel-dragging *{cursor:grabbing!important}
     <div id="crumb"></div>
     <button id="cback"><svg viewBox="0 0 16 16" fill="none"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>返回</span></button>
     <div id="ctitle"><canvas id="clocator" aria-hidden="true" width="148" height="148"></canvas><img id="cflag" alt=""><div class="sw" id="csw" style="display:none"></div><div><div class="n" id="cname"></div><div class="e" id="cen"></div><div class="zone" id="czone"></div></div></div>
+    <button type="button" id="countryLogin">登录查看国家详情</button>
     <div id="cstats"></div>
     <div id="ctrend"></div>
     <div id="cstory"></div>
@@ -2135,7 +2168,7 @@ function rebuildLinks(){
   var grp=LINK.group;
   while(grp.children.length) grp.remove(grp.children[0]);
   LINK.arcs=[]; LINK.rings=[];
-  if(typeof isMember!=='function'||!isMember()||!DS.cmp||DS.cmp.length<2) { markDirty(); return; }
+  if(typeof isSignedIn!=='function'||!isSignedIn()||!DS.cmp||DS.cmp.length<2) { markDirty(); return; }
   var cols=['#FF9A3C','#4DA6FF','#3CE0A0','#FF5FC8'];   /* 连线专用高饱和配色，比 CMPC 更亮 */
   /* 端点脉冲环 */
   DS.cmp.forEach(function(c,i){
@@ -2546,7 +2579,7 @@ function openContinent(key,sx,sy){
 /* ---- 进入国家 ---- */
 /* ===== 文化名片：国家视图左下的横向图文画廊（照片来自 assets/culture/<ISO>/<i>.jpg） ===== */
 var CULT_PAL=['#C9A55D','#7FB3D5','#E0A06A','#8FBF9F','#B591C9','#D98F8F','#6FB4A8','#D8A0B4'];
-var CULTURE=__CULTURE_JSON__;
+var CULTURE={};
 function cultMix(hex,a){
   var r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
   return 'rgb('+Math.round(10+(r-10)*a)+','+Math.round(15+(g-15)*a)+','+Math.round(24+(b-24)*a)+')';
@@ -2784,13 +2817,13 @@ function fillHudContinent(key){
 
   var yi=DS.yi;
   fillRegionList(key);
-  var dh=$('#clist-drag'); if(dh) dh.classList.toggle('off',!isMember());
+  var dh=$('#clist-drag'); if(dh) dh.classList.toggle('off',!isSignedIn());
   renderSlot();
   $('#clist').classList.add('on');
 }
 
 function fillHudCountry(c){
-  var yi=DS.yi;
+  var yi=DS.yi, logged=isSignedIn();
   var g=c.gdp?c.gdp[yi]:null, p=c.pop?c.pop[yi]:null, pc=c.pc?c.pc[yi]:null, le=c.le?c.le[yi]:null;
   var K=CONT[c.cn||'AS']||CONT.AS;
   $('#crumb').innerHTML=crumbHTML([['地球','globe'],[K.n,c.cn||'AS'],[c.n,'']]);
@@ -2798,24 +2831,35 @@ function fillHudCountry(c){
   $('#cback').querySelector('span').textContent=(CONT[NAV.prev]?'返回'+CONT[NAV.prev].n:'返回地球');
   $('#cname').textContent=c.n;
   $('#cen').textContent=c.en+'   /   '+c.iso3;
-  $('#czone').textContent=(CONT[c.cn]?CONT[c.cn].n+' · ':'')+(c.reg||'')+(c.inc&&c.inc!=='—'?' · '+c.inc:'')+(c.dep?' · 属地':'')+' · '+YEARS[yi]+' 年';
+  $('#czone').textContent='';
   var fl=$('#cflag');
   if(c.fi){ fl.src=c.fi; fl.style.display=''; } else { fl.style.display='none'; }
   $('#csw').style.display='none';
-  setStats([['GDP',g==null?'—':fG(g),g==null?'':'美元'],
-            ['人口',p==null?'—':fP(p),''],
-            ['人均 GDP',pc==null?'—':fC(pc),pc==null?'':'美元'],
-            ['预期寿命',le==null?'—':le.toFixed(1),le==null?'':'岁'],
-            ['城镇化',c.urb==null?'—':Math.round(c.urb),c.urb==null?'':'%'],
-            ['城市',String((c.city||[]).length),'个']]);
-  var st=$('#cstory'); var stx=countryStory(c), indx=industryHTML(c), fxx=fxHTML(c);
-  st.innerHTML=(indx||'')+(fxx||'')+stx; st.classList.toggle('on',!!(stx||indx||fxx));
-  var added=DS.cmp.indexOf(c)>=0;
-  $('#cacts').style.display=''; $('#cadd').style.display=isMember()?'':'none';
-  $('#cadd').classList.toggle('on',added);
-  $('#cadd').innerHTML= added?'✓ 已加入对比':'<span>＋</span>加入对比';
-  if($('#culture').parentElement!==$('#chud')) $('#chud').appendChild($('#culture'));
-  renderCulture(c);
+  if(logged){
+    $('#czone').textContent=(CONT[c.cn]?CONT[c.cn].n+' · ':'')+(c.reg||'')+(c.inc&&c.inc!=='—'?' · '+c.inc:'')+(c.dep?' · 属地':'')+' · '+YEARS[yi]+' 年';
+    setStats([['GDP',g==null?'—':fG(g),g==null?'':'美元'],
+              ['人口',p==null?'—':fP(p),''],
+              ['人均 GDP',pc==null?'—':fC(pc),pc==null?'':'美元'],
+              ['预期寿命',le==null?'—':le.toFixed(1),le==null?'':'岁'],
+              ['城镇化',c.urb==null?'—':Math.round(c.urb),c.urb==null?'':'%'],
+              ['城市',String((c.city||[]).length),'个']]);
+    var st=$('#cstory'); var stx=countryStory(c), indx=industryHTML(c), fxx=fxHTML(c);
+    st.innerHTML=(indx||'')+(fxx||'')+stx; st.classList.toggle('on',!!(stx||indx||fxx));
+    var added=DS.cmp.indexOf(c)>=0;
+    $('#cacts').style.display=''; $('#cadd').style.display='';
+    $('#cadd').classList.toggle('on',added);
+    $('#cadd').innerHTML= added?'✓ 已加入对比':'<span>＋</span>加入对比';
+    if($('#culture').parentElement!==$('#chud')) $('#chud').appendChild($('#culture'));
+    renderCulture(c);
+  }else{
+    // 洲和国家复用同一个面板，切入国家时清掉之前的统计和趋势图。
+    $('#cstats').replaceChildren();
+    $('#ctrend').replaceChildren();
+    $('#cstory').replaceChildren();
+    $('#cstory').classList.remove('on');
+    $('#cacts').style.display='none';
+    $('#culture').classList.add('off');
+  }
 
   $('#clegend').innerHTML='<span><i class="cap"></i>首都</span><span><i class="adm1"></i>省级中心</span><span><i class="gen"></i>其他城市</span>';
   $('#chelp').innerHTML='<b>滚轮</b>缩放 · <b>拖拽</b>平移 · 点击邻国切换 · <b>ESC</b> 返回'+
@@ -2829,7 +2873,7 @@ function fillHudCountry(c){
     bar.style.display='';
     bar.scrollTop=bar.scrollLeft=0;
     bar.innerHTML='<b>城市索引 <strong>'+list.length+'</strong><span>人口</span></b>'+list.map(function(ct){
-      return '<button draggable="true" data-drag="city:'+CV.c.iso3+':'+encodeURIComponent(ct.n)+'" data-ci="'+ct.index+'" style="--share:'+((ct.p||0)/peak*100).toFixed(2)+'%">'+
+      return '<button draggable="'+logged+'" data-drag="city:'+CV.c.iso3+':'+encodeURIComponent(ct.n)+'" data-ci="'+ct.index+'" style="--share:'+((ct.p||0)/peak*100).toFixed(2)+'%">'+
              (ct.cap?'<i class="cap"></i>':(ct.adm1?'<i class="adm1"></i>':'<i class="gen"></i>'))+'<span>'+esc(ct.n)+'</span>'+
              (ct.p?'<em>'+fP(ct.p)+'</em>':'')+'</button>';
     }).join('');
@@ -3011,7 +3055,8 @@ function hoverCountry(x,y){
   var h=$('#hover');
   if(key){
     var yi=DS.yi, u;
-    if(DS.ind!=='cont'){
+    if(!isSignedIn()) u='';
+    else if(DS.ind!=='cont'){
       u=IND[DS.ind].n+' '+fmtVal(DS.ind,valOf(key,DS.ind))+' '+IND[DS.ind].u+' · ';
     }else{
       var g=key.gdp?key.gdp[yi]:null, p=key.pop?key.pop[yi]:null;
@@ -3019,7 +3064,7 @@ function hoverCountry(x,y){
     }
     h.innerHTML=esc(key.n)+'<em>'+esc(key.en)+'</em><u>'+u+'点击查看城市 →</u>';
     h.classList.add('on'); h.style.left=x+'px'; h.style.top=y+'px';
-    h.setAttribute('draggable','true'); CV.hovIso=(key.iso3||'');
+    h.draggable=isSignedIn(); CV.hovIso=isSignedIn()?(key.iso3||''):'';
   }else{ h.classList.remove('on'); h.removeAttribute('draggable'); CV.hovIso=''; }
 }
 
@@ -3048,12 +3093,12 @@ function renderSugg(items){
   sugg.innerHTML=items.map(function(it){
     if(it.k==='c'){
       var c=it.c;
-      return '<div class="sg" draggable="true" data-drag="c:'+(c.iso3||'')+'" data-k="c" data-i="'+CS.indexOf(c)+'">'+
+      return '<div class="sg" draggable="'+isSignedIn()+'" data-drag="c:'+(c.iso3||'')+'" data-k="c" data-i="'+CS.indexOf(c)+'">'+
         (c.fi?'<img src="'+c.fi+'" alt="">':'<i class="dot"></i>')+
         '<span>'+esc(c.n)+'</span><em>'+esc(c.en||'')+'</em></div>';
     }
     var ct=it.ct, cls=ct.cap?'cap':(ct.adm1?'':'gen');
-    return '<div class="sg" draggable="true" data-drag="t:'+it.j+'" data-k="t" data-j="'+it.j+'"><i class="dot '+cls+'"></i>'+
+    return '<div class="sg" draggable="'+isSignedIn()+'" data-drag="t:'+it.j+'" data-k="t" data-j="'+it.j+'"><i class="dot '+cls+'"></i>'+
       '<span>'+esc(ct.n)+'</span><em>'+esc(ct.co.n)+
       (ct.cap?' · 首都':(ct.adm1?' · 省级中心':''))+'</em></div>';
   }).join('');
@@ -3507,7 +3552,7 @@ function cmpKey(){ return DS.cmp.some(function(c){ return c && c.isCity; })?'pop
 function selectionKey(){ return JSON.stringify(DS.cmp.map(c => c.iso3 || c.n)); }
 var pickerInitial, cmpSelection;
 function openAddPick(){
-  if(!isMember()){ toast('对比暂不可用'); return; }
+  if(!isSignedIn()){ toast('请先登录后使用对比'); return; }
   var picker=$('#addpick'), input=$('#apq'), list=$('#aplist');
   if(picker.classList.contains('on')) return;
   pickerInitial=selectionKey();
@@ -3578,7 +3623,7 @@ function renderAddList(q){
   var b=$('#cmpadd'); if(b) b.onclick=function(e){ e.stopPropagation(); openAddPick(); };
   var cb=$('#clist-add'); if(cb) cb.onclick=function(e){ e.stopPropagation(); openAddPick(); };
   window.__syncClistAdd=function(){
-    var el=$('#clist-add'); if(el) el.classList.toggle('off',!isMember());
+    var el=$('#clist-add'); if(el) el.classList.toggle('off',!isSignedIn());
   };
   window.__syncClistAdd();
   var x=$('#apx'); if(x) x.onclick=closeAddPick;
@@ -3590,7 +3635,7 @@ function renderAddList(q){
   },true);
 })();
 function addCompare(c){
-  if(!isMember()) return;
+  if(!isSignedIn()) return;
   if(!c||c.off) return;
   var i=DS.cmp.indexOf(c);
   if(i>=0) DS.cmp.splice(i,1);
@@ -3599,7 +3644,7 @@ function addCompare(c){
 }
 /* 加入城市对比：城市仅有人口，构造一段恒定人口序列以复用曲线/对比逻辑 */
 function addCityCompare(ct){
-  if(!ct || !ct.co) return;
+  if(!isSignedIn() || !ct || !ct.co) return;
   if(DS.cmp.some(function(c){ return c.isCity && c.co===ct.co && c.n===ct.n; })) return;
   if(DS.cmp.length>=4) DS.cmp.shift();
   DS.cmp.push({n:ct.n, iso3:'CITY:'+(ct.co.iso3||ct.co.n)+':'+encodeURIComponent(ct.n),
@@ -3619,7 +3664,7 @@ function placeSubbar(){
 }
 function toggleSubbar(force){
   var bar=$('#subbar'); if(!bar) return;
-  var on=(force===undefined)? !bar.classList.contains('on') : !!force;
+  var on=isSignedIn() && (force===undefined ? !bar.classList.contains('on') : !!force);
   bar.classList.toggle('on', on);
   if(on){ subInitFromCompare(); placeSubbar(); var i=$('#cmpmail'); if(i) setTimeout(function(){ try{i.focus();}catch(e){} },60); }
 }
@@ -3666,10 +3711,10 @@ function renderCmp(){
   var loading=$('#cmpload'), current=selectionKey();
   var changed=cmpSelection!==current;
   cmpSelection=current;
-  if(changed || !isMember() || !DS.cmp.length) OrbisFeedback.cancel(loading);
+  if(changed || !isSignedIn() || !DS.cmp.length) OrbisFeedback.cancel(loading);
   renderSlot();
   if(typeof rebuildLinks==='function') rebuildLinks();
-  if(!isMember()){ cmpEl.classList.remove('on'); setTimeout(placeSubbar,0); return; }
+  if(!isSignedIn()){ cmpEl.classList.remove('on'); setTimeout(placeSubbar,0); return; }
   var k=cmpKey();
   if(!DS.cmp.length){
     CMPZ.a=0; CMPZ.b=YMAX;
@@ -4167,13 +4212,11 @@ var SCENES={
     var j=indLastIdx('pc'); if(j<0) j=YMAX;
     var a=cn.pc&&cn.pc[j], b=ind.pc&&ind.pc[j];
     var t=(a&&b)?(a/b).toFixed(1):'?';
-    return isMember()
-      ? ('中国人均 GDP 是印度的 '+t+' 倍 · 对比卡已生成，点「轨迹」看名次变化')
-      : ('中国人均 GDP 是印度的 '+t+' 倍 · 可一键生成对比');
+    return '中国人均 GDP 是印度的 '+t+' 倍 · 对比卡已生成，点「轨迹」看名次变化';
   }}
 };
 function playScene(id){
-  var S=SCENES[id]; if(!S) return;
+  var S=SCENES[id]; if(!S || (S.cmp && !isSignedIn())) return;
   hideStart(true);                   /* 临时关闭：动作结束/回到地球后自动回来 */
   stopPlay();
   if(CV.open) closeOverlay();
@@ -4183,7 +4226,7 @@ function playScene(id){
   setYear(yi);
   if(S.dir) setRankDir(S.dir);
   if(S.fly) flyTo(S.fly[0],S.fly[1],S.fly[2],1200);
-  if(isMember() && S.cmp && S.cmp.length){
+  if(isSignedIn() && S.cmp && S.cmp.length){
     S.cmp.forEach(function(iso){ var c=sceneC(iso); if(c&&!c.off) DS.cmp.push(c); });
     renderCmp();
   }
@@ -4237,7 +4280,7 @@ var GUIDE_CH=[
 '<li>注册只需邮箱和密码（至少 6 位），注册后<b>自动登录</b>。勾选"保持登录 30 天"可免重复登录。</li>'+
 '<li>进入后先看到主地球视图。底部是<b>数据台</b>（时间轴），右上角是<b>搜索框</b>和<b>洞察工作台</b>入口，左上角是品牌区（数据说明 / 使用指南）。</li>'+
 '</ol>'+
-'<div class="gu-tip"><b>游客 vs 注册用户：</b>游客可自由浏览地球与基础功能；<b>注册后</b>还可使用多国对比、洞察工作台、无水印分享、数据订阅等全部功能。</div>'+
+'<div class="gu-tip"><b>游客 vs 注册用户：</b>访客可浏览地球和地图。<b>登录后</b>可查看国家详情、使用对比、订阅、洞察工作台和时空探索。</div>'+
 '<h4>页面整体结构</h4>'+
 '<ul>'+
 '<li><b>主地球视图</b>：默认进入的 3D 地球，可旋转缩放、按指标染色。</li>'+
@@ -4254,14 +4297,7 @@ var GUIDE_CH=[
 '<li>连不上账号服务时，封面会显示提示，此时仍可先以游客浏览。</li>'+
 '</ul>'+
 '<h4>账户面板</h4>'+
-'<p>右上角点账户按钮（显示邮箱 + 币数）展开面板：</p>'+
-'<ul>'+
-
-
-'<li><b>版本预览</b>：<code>v=free / full / real</code> 三个按钮切换视图体验，<b>只改显示，不动真实购买记录</b>。地址栏也会同步 <code>?v=free</code> 参数，方便发给别人看不同版本。</li>'+
-'<li><b>退出登录</b>：清除登录态并回到封面。</li>'+
-'</ul>'+
-'<div class="gu-tip warn"><b>提示：</b>想先看看会员长什么样，用版本预览切到 full，不用真的花币。</div>'},
+'<p>点右上角的账户按钮，可查看当前身份。访客可点「返回登录页」登录。已登录用户可点「退出登录」结束会话。</p>'},
 
 {n:'地球主视图',s:'GLOBE',h:''+
 '<h3>地球主视图</h3><div class="gu-sub">GLOBE</div>'+
@@ -4338,14 +4374,14 @@ var GUIDE_CH=[
 '<h4>导出与分享</h4>'+
 '<ul>'+
 '<li><b>链接</b>：复制带状态的 URL，发给别人打开就是同样的对比组合与年份。</li>'+
-'<li><b>存图</b>：导出 1080×1350 的分享图；<b>CSV</b>：导出指标序列表格（会员可见）。</li>'+
+'<li><b>存图</b>：导出 1080×1350 的分享图；<b>CSV</b>：导出指标序列表格（登录后可用）。</li>'+
 '<li>点每行 <code>✕</code> 删除单个，或点 <code>清空</code> 清空整组。</li>'+
 '</ul>'},
 
 {n:'洞察工作台',s:'INSIGHTS',h:''+
 '<h3>洞察工作台</h3><div class="gu-sub">INSIGHTS</div>'+
 '<div class="gu-tip">按 <code>ESC</code> 关闭工作台。</div>'+
-'<p>右上角带锁标的入口点开，有 5 个分析页签：</p>'+
+'<p>登录后点击右上角的入口，有 5 个分析页签：</p>'+
 '<h4>① 排名变化榜</h4>'+
 '<p>历年人均 GDP 名次涨跌最大的 9 个国家（仅样本充足国家），看谁崛起、谁掉队。</p>'+
 '<h4>② 汇率变化榜</h4>'+
@@ -4366,7 +4402,7 @@ var GUIDE_CH=[
 '<li>导出为<b>无水印</b>高清分享图，仅加 ORBIS 品牌角标。</li>'+
 '</ul>'+
 '<h4>复制链接</h4>'+
-'<p>国家详情的"链接"、对比卡的"链接"会复制当前视图 URL（含指标、年份、对比国）。发给别人打开即可复现，<b>无需登录</b>。</p>'+
+'<p>国家详情的"链接"、对比卡的"链接"会复制当前视图 URL（含指标、年份、对比国）。收件人登录后可查看国家详情和对比组合。</p>'+
 '<h4>数据订阅提醒 <span style="font-size:10px;color:var(--acc)"></span></h4>'+
 '<ol class="gu-steps">'+
 '<li>在有对比组的状态下，对比卡底部填邮箱，点订阅。</li>'+
@@ -4475,7 +4511,7 @@ $('#rdep').onclick=function(e){
 };
 syncDock();
 buildRank();
-if(!applyLink()) syncLink();
+/* 等用户确认身份后再恢复分享链接，避免丢失对比组。 */
 window.__link={hash:function(){ return location.hash; }, apply:applyLink, sync:syncLink};
 
 /* ---- 轻提示 + 一键复制当前视图链接 ---- */
@@ -4642,7 +4678,7 @@ function buildCSV(){
   return {csv:csv, filename:filename, lines:lines, name:IN.n||k};
 }
 function exportCSV(){
-  if(!isMember()){ toast('导出暂不可用'); return; }
+  if(!isSignedIn()){ toast('导出暂不可用'); return; }
   if(!DS.cmp.length){ cmpMsg('先加入国家再导出','err'); return; }
   var b=buildCSV();
   /* 预览只显示前 12 行，避免 26 年数据刷屏 */
@@ -4717,6 +4753,7 @@ function linkHash(){
   return base+qs;
 }
 function syncLink(){
+  if(!$('#authgate').dataset.access) return;
   var h=linkHash();
   var cur=(location.hash||'').replace(/^#/,'');
   if(cur===h) return;
@@ -4751,16 +4788,30 @@ function parseHash(){
   return {path:path, q:q};
 }
 function applyLink(){
+  if(!$('#authgate').dataset.access) return false;
   var H=parseHash(), path=H.path, q=H.q, touched=false;
   LINK_GUARD=true;
+  /* 0. 路由守卫：个人中心需要登录 */
+  if(path && /^(account|me)(\/|$)/.test(path)){
+    if(isSignedIn()){
+      var accp=document.getElementById('accpanel');
+      if(accp) accp.classList.add('on');
+      LINK_GUARD=false; return false;
+    }
+    try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+    $('#accpanel').classList.add('on');
+    $('#ap-msg').textContent='请先登录后访问个人中心';
+    LINK_GUARD=false; return false;
+  }
   /* 1. 指标（含变化口径） */
   if(q.i && IND[q.i] && q.i!==DS.ind){ setInd(q.i); touched=true; }
   /* 2. 对比组 */
-  if(q.c!=null){
+  if(isSignedIn() && q.c!=null){
     var want=q.c.split(',').map(function(x){ return x.trim(); }).filter(Boolean);
     var got=want.map(function(iso){
       if(iso.indexOf('CITY:')===0){
-        var rest=iso.slice(5), ci=rest.indexOf(':'), coIso=rest.slice(0,ci).toUpperCase(), nm=decodeURIComponent(rest.slice(ci+1));
+        var rest=iso.slice(5), ci=rest.indexOf(':'), coIso=rest.slice(0,ci).toUpperCase(), nm;
+        try{ nm=decodeURIComponent(rest.slice(ci+1)); }catch(e){ return null; }
         var co=CS.filter(function(x){ return (x.iso3||'').toUpperCase()===coIso; })[0];
         if(!co) return null;
         var t=(co.city||[]).filter(function(tt){ return tt.n===nm; })[0];
@@ -4786,7 +4837,8 @@ function applyLink(){
   }
   var m=path.match(/^c\/(.+)$/);
   if(m){
-    var key=decodeURIComponent(m[1]);
+    var key;
+    try{ key=decodeURIComponent(m[1]); }catch(e){ LINK_GUARD=false; return false; }
     var c=CS.filter(function(x){ return x.iso3===key; })[0] ||
           CS.filter(function(x){ return x.n===key || x.en===key; })[0];
     if(c && !c.off){ openCountry(c); setTimeout(function(){ LINK_GUARD=false; },120); return true; }
@@ -4808,9 +4860,11 @@ var LIVE={ok:false, st:null, loading:false, applied:false, ver:0};
 function apiFetch(path, opt){
   opt=opt||{};
   opt.headers=opt.headers||{};
-  opt.credentials='include';
+  opt.credentials=isSignedIn()?'include':'omit';
   if(opt.body) opt.headers['Content-Type']='application/json';
+  var tk=isSignedIn() && authToken(); if(tk) opt.headers['Authorization']='Bearer '+tk;
   return fetch(API_BASE+path, opt).then(function(r){
+    if(r.status===401 && isSignedIn()){ authSetToken(''); location.reload(); }
     return r.json().then(function(j){
       if(!r.ok) throw new Error((j&&j.error)||('HTTP '+r.status));
       return j;
@@ -4823,7 +4877,7 @@ function setLight(cls,html,title){
   $('#wstxt').innerHTML=html;
   if(title) el.title=title;
 }
-/* 汇率数据：所有用户都能看基础汇率（它是数据不是分析），随状态检查一起拉 */
+/* 汇率只用于登录后的国家详情和洞察工作台。 */
 function loadFx(){
   return apiFetch('/api/fx').then(function(d){
     if(d&&d.currencies){ FXDATA=d; renderFxViews(); }
@@ -4831,7 +4885,7 @@ function loadFx(){
   }).catch(function(){ return null; });
 }
 function probeStatus(){
-  loadFx();
+  if(isSignedIn()) loadFx();
   return apiFetch('/api/status').then(function(st){
     LIVE.st=st;
     if(!st||!st.ok){ setLight('warn','数据服务异常','服务在跑，但还没有抓到数据'); return st; }
@@ -4839,7 +4893,7 @@ function probeStatus(){
     var y=st.years&&st.years[1];
     var t=(st.last_fetch||'').replace('T',' ').slice(0,16);
     /* 实时数据：在线时同步世行最新数据 */
-    if(isMember()){
+    if(isSignedIn()){
       setLight('live','数据更新至 <b>'+y+'</b> 年',
         (st.source_updated?'世行更新 '+st.source_updated+' · ':'')+'抓取于 '+t+' · 每 12 小时自动同步');
       if(y && y>YEARS[YEARS.length-1]) loadLive();
@@ -4857,7 +4911,7 @@ function probeStatus(){
 }
 function loadLive(){
   if(LIVE.loading||LIVE.applied) return;
-  if(!isMember()) return;          /* 实时数据仅完整版 */
+  if(!isSignedIn()) return;          /* 实时数据需要登录 */
   LIVE.loading=true;
   apiFetch('/api/wb').then(function(d){
     if(d && d.years && d.years.length) applyLive(d);
@@ -5026,6 +5080,7 @@ function renderTicks(){
 /* ---- 分享图：把当前对比渲染成一张 1080×1350 的卡片 ---- */
 var SHARE_FONT='"PingFang SC","Microsoft YaHei","Hiragino Sans GB",-apple-system,"Segoe UI",sans-serif';
 function exportShare(country){
+  if(!isSignedIn()) return;
   var k=country?CI():cmpKey(), list=country?[country]:DS.cmp.slice(0,4);
   if(!list.length && CV.open && CV.mode==='c' && CV.c) list=[CV.c];
   if(!list.length){ toast('先在对比面板选 1–4 个国家'); return; }
@@ -5237,7 +5292,7 @@ function cmpMsg(t,cls){
   el.textContent=t||'';
   el.className=cls||'';
 }
-var SUB_KEY='orbis.sub.mail';
+function subKey(){ return 'orbis.sub.mail.'+AUTH_USER.id; }
 /* 订阅要监测的国家（独立于对比列表，面板里直接选） */
 var SUB_SEL=[];
 function subCountryByIso(iso){
@@ -5277,14 +5332,14 @@ function subInitFromCompare(){
   renderSubChips();
 }
 function subRemember(email){
-  try{ if(email) localStorage.setItem(SUB_KEY,email); else localStorage.removeItem(SUB_KEY); }catch(e){}
+  try{ if(email) localStorage.setItem(subKey(),email); else localStorage.removeItem(subKey()); }catch(e){}
 }
 function subRecalled(){
-  try{ return localStorage.getItem(SUB_KEY)||''; }catch(e){ return ''; }
+  try{ return localStorage.getItem(subKey())||''; }catch(e){ return ''; }
 }
 function subShowUnsub(email){
   var a=$('#cmpunsub'); if(!a) return;
-  a.style.display=email?'':'none';
+  a.style.display=email?'inline-block':'none';
   a.setAttribute('data-mail',email||'');
 }
 function subToggleBusy(busy){
@@ -5293,7 +5348,7 @@ function subToggleBusy(busy){
 }
 function subEmailValid(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e); }
 function subscribe(){
-  if(!isMember()){ cmpMsg('数据订阅暂不可用','err'); return; }
+  if(!isSignedIn()){ cmpMsg('请先登录后订阅','err'); return; }
   if(!API_BASE){ cmpMsg('需要从本地服务打开才能订阅（python server/app.py）','err'); return; }
   var email=($('#cmpmail').value||'').trim();
   var codes=SUB_SEL.slice();
@@ -5313,6 +5368,7 @@ function subscribe(){
     .catch(function(){ subToggleBusy(false); cmpMsg('连不上数据服务，稍后再试','err'); });
 }
 function unsubscribe(){
+  if(!isSignedIn()) return;
   var a=$('#cmpunsub'); var email=(a&&a.getAttribute('data-mail'))||subRecalled()||($('#cmpmail').value||'').trim();
   if(!email){ cmpMsg('没有可退订的邮箱','err'); return; }
   if(!API_BASE){ cmpMsg('需要从本地服务打开','err'); return; }
@@ -5328,7 +5384,7 @@ function unsubscribe(){
 /* ---- 拖放投放：对比卡与列表投放槽共用一套解析 ---- */
 function handleDropData(d){
   if(!d) return;
-  if(!isMember()){ toast('对比暂不可用'); return; }
+  if(!isSignedIn()){ toast('请先登录后使用对比'); return; }
   if(d.indexOf('c:')===0){
     var iso=d.slice(2).toUpperCase();
     var c=CS.filter(function(x){ return (x.iso3||'').toUpperCase()===iso; })[0];
@@ -5345,7 +5401,7 @@ function isoSafe(s){ return String(s||'').toUpperCase(); }
 /* 投放槽：就地显示已加入的国家与数值 */
 function renderSlot(){
   var sl=$('#cslot'); if(!sl) return;
-  var mem=isMember();
+  var mem=isSignedIn();
   sl.classList.toggle('off',!mem);
   var box=sl.querySelector('.cs-items'), hint=sl.querySelector('.cs-hint');
   if(!mem){ box.innerHTML=''; if(hint) hint.textContent='拖国家到此处对比'; return; }
@@ -5366,12 +5422,7 @@ function renderSlot(){
    打开三个真实分析页：排名 / 汇率 / 轨迹孪生 / 相关性 / 报告。 */
 var INS={open:false,tab:'movers',repCountry:null,twinCountry:null};
 function insOpen(){
-  if(!isMember()){
-    toast('洞察工作台加载中…');
-    /* 顺手把账户面板弹出来，别让用户自己找 */
-    var ap=$('#accpanel'); if(ap) ap.style.display='block';
-    return;
-  }
+  if(!isSignedIn()){ toast('请先登录后使用洞察工作台'); return; }
   stopPlay();
   INS.open=true;
   $('#insight').classList.add('on');
@@ -5671,14 +5722,11 @@ function runPredict(){
   var iso=sel.value, rf=ref?ref.value:'';
   if(!iso) return;
   var url='/api/predict?iso='+encodeURIComponent(iso)+(rf?('&ref='+encodeURIComponent(rf)):'');
-  var apiBase=(typeof API_BASE!=='undefined')?API_BASE:'';
+  if(!isSignedIn()) return;
   OrbisFeedback.run($('#ins-predout'),{
     title:'正在计算趋势',detail:sel.selectedOptions[0].textContent,button:$('#ins-predgo'),
     work:async function(signal){
-      var r=await fetch(apiBase+url,{credentials:'include',signal:signal});
-      if(r.status===401) return {ok:false,error:'请先登录'};
-      if(!r.ok && r.status>=500) return {ok:false,error:'预测服务暂不可用，请稍后重试'};
-      var d=await r.json();
+      var d=await apiFetch(url,{signal:signal});
       if(!d.ok && /登录|auth/i.test(d.error||'')) return {ok:false,error:'请先登录'};
       return d;
     },
@@ -5686,6 +5734,7 @@ function runPredict(){
   });
 }
 function generateStudioResult(tab){
+  if(!isSignedIn() || !INS.open) return;
   var report=tab==='report';
   var out=$(report?'#ins-repout':'#ins-twinout');
   var sel=$(report?'#ins-repcountry':'#ins-twin-country');
@@ -5798,89 +5847,55 @@ Array.prototype.forEach.call(document.querySelectorAll('#ins-fx .fx-bar button')
   };
 });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&INS.open) insClose(); });
-/* 版本切换后刷新入口样式与面板内容 */
-function insRefresh(){
-  var b=$('#insbtn'); if(!b) return;
-  b.classList.add('mem');
-  var lk=b.querySelector('.ins-lock'); if(lk) lk.style.display='none';
-  b.title='洞察工作台 · 排名 / 汇率 / 轨迹孪生 / 相关性 / 报告';
-}
-
-/* ============ 账户（真实账号登录，本地兼容） ============ */
-var ACC_KEY='ORBIS_ACC_V1';
-/* 版本预览：real=按真实会员状态；free/full=仅预览 UI 差异，不改动真实购买记录 */
-var DEMO_VIEW='real';
-function loadAcc(){
-  try{
-    var raw=localStorage.getItem(ACC_KEY);
-    if(raw!=null){
-      var a=JSON.parse(raw);
-      /* 已存过记录（含"退出登录"的空账号）就原样返回，避免刷新后被默认账号顶回来 */
-      if(a&&typeof a==='object'&&!Array.isArray(a)){
-        if(typeof a.coins!=='number')a.coins=0;
-        if(typeof a.id!=='string')a.id='';
-        return a;
-      }
-    }
-  }catch(e){}
-  var def={id:'', coins:0, member:false, since:null};   /* 默认游客，不再自动登录演示账号 */
-  try{ localStorage.setItem(ACC_KEY, JSON.stringify(def)); }catch(e){}
-  return def;
-}
-var ACC=loadAcc();
-function saveAcc(){ try{ localStorage.setItem(ACC_KEY, JSON.stringify(ACC)); }catch(e){} }
-function isMember(){
-  /* 单版本：所有用户可使用全部功能 */
-  return true;
-}
+/* 只认本次在登录封面确认的身份。已保存的会话不代表用户选择了登录。 */
+var AUTH_USER=null;
+function isSignedIn(){ return !!AUTH_USER; }
 function accRefresh(){
+  var logged=isSignedIn();
+  document.body.classList.toggle('signed-in',logged);
+  $('#accid').textContent=logged?AUTH_USER.email:'访客';
+  $('#ap-id').textContent=logged?AUTH_USER.email:'访客';
+  $('#ap-logout').textContent=logged?'退出登录':'返回登录页';
+  $('#ap-view').textContent=logged?'已登录，可使用全部功能。':
+    '访客可以浏览地球和地图。登录后可查看国家详情、对比、订阅，并使用洞察工作台和时空探索。';
+  $('#insbtn').classList.toggle('mem',logged);
+  $('#csave').classList.toggle('mem',logged);
   if(typeof window.__syncClistAdd==='function') window.__syncClistAdd();
-  var logged=!!ACC.id;
-  $('#accid').textContent=logged?ACC.id:'未登录';
-  var api=$('#ap-id'); if(api) api.textContent=logged?ACC.id:'未登录';
-  // 访客通过正式登录页登录，不再在账户菜单中模拟本地登录。
-  $('#ap-userin').parentNode.style.display='none';
-  $('#ap-logout').textContent=AUTH_USER?'退出登录':'返回登录页';
-  var sv=$('#csave');
-  if(sv){ sv.classList.add('mem'); sv.title='导出无水印高清分享图'; }
-  var cb=$('#cmpcsv'); if(cb) cb.style.display='';
-  if(typeof insRefresh==='function') insRefresh();
-  var vl=$('#ap-view');
-  if(vl) vl.innerHTML='<em style="font-style:normal;font-size:11px;color:var(--ok)">当前：<b>全部功能已开放</b> · 对比 / 洞察 / 订阅 / 无水印分享均可使用</em>';
 }
-/* 切换预览版本：只改视图，不动真实购买记录 */
-function setDemoView(v){
-  /* 单版本：版本切换已取消，保留空函数兼容旧调用 */
-}
-/* 切换账号（真实账号用全屏登录页，此处为本地演示兼容） */
-function accLogin(id){
-  id=String(id||'').trim();
-  if(!id){ $('#ap-msg').className='amsg err'; $('#ap-msg').textContent='请输入账号'; return; }
-  if(id===ACC.id){ $('#ap-msg').className='amsg'; $('#ap-msg').textContent='已是当前账号'; return; }
-  ACC={id:id, coins:100, member:false, since:null};
-  saveAcc(); accRefresh();
-  DS.cmp=[]; if(typeof renderCmp==='function') renderCmp();
-  var ui=$('#ap-userin'); if(ui) ui.value='';
-  $('#ap-msg').className='amsg ok'; $('#ap-msg').textContent='已切换为 '+id;
-  if(typeof playIntro==='function') playIntro({quick:true});
-}
-function accLogout(){
-  ACC={id:'', coins:0, member:false, since:null};
-  saveAcc(); accRefresh();
-  DS.cmp=[]; if(typeof renderCmp==='function') renderCmp();
-  $('#ap-msg').className='amsg'; $('#ap-msg').textContent='已退出登录';
-}
-/* ---- 登录封面：进入主界面前先认证（后端真实账号） ---- */
-var AUTH_USER=null;             // 当前后端登录用户，null=游客
 var AUTH_MODE='login';
+var TOKEN_KEY='orbis.jwt';
+function authToken(){ try{ return sessionStorage.getItem(TOKEN_KEY)||''; }catch(e){ return ''; } }
+function authSetToken(t){ try{ if(t) sessionStorage.setItem(TOKEN_KEY,t); else sessionStorage.removeItem(TOKEN_KEY); }catch(e){} }
+function authHeader(){ var t=authToken(); return t?{'Authorization':'Bearer '+t}:{}; }
 function authAPI(path,data){
+  var h={'Content-Type':'application/json'}; var tk=authToken(); if(tk) h['Authorization']='Bearer '+tk;
   return fetch(API_BASE+path,{
-    method:'POST',headers:{'Content-Type':'application/json'},
+    method:'POST',headers:h,
     credentials:'include',body:JSON.stringify(data||{})
   }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
     .catch(function(){ return {ok:false,j:{error:'连不上数据服务，请稍后再试'}}; });
 }
-function authEnter(user,fromLogin){
+// 国家快照、文化名片和时空探索的数据不随公开首页下发。
+async function loadAtlas(){
+  if(!isSignedIn() || explore) return;
+  var btn=$('#exploreBtn');
+  btn.disabled=true;
+  try{
+    var data=await apiFetch('/api/atlas');
+    CULTURE=data.culture;
+    explore=createExplorer(data.trade,data.history);
+    document.dispatchEvent(new CustomEvent('orbis:atlas',{detail:data.card}));
+    if(CV.open && CV.mode==='c') renderCulture(CV.c);
+    document.body.classList.add('atlas-ready');
+  }catch(err){
+    console.error(err);
+    toast('国家快照和时空探索加载失败，点击时空探索重试');
+    btn.onclick=loadAtlas;
+  }finally{
+    btn.disabled=false;
+  }
+}
+function authEnter(user){
   AUTH_USER=user||null;
   var gate=$('#authgate');
   if(gate){
@@ -5888,16 +5903,16 @@ function authEnter(user,fromLogin){
     gate.classList.add('gone');
     $('#ag-pass').value='';
   }
-  if(user){
-    /* 后端用户镜像到本地 ACC，兼容现有会员门控；游客沿用本地演示账号 */
-    ACC={id:user.email,coins:user.coins,member:!!user.member,since:user.since};
-  }else{
-    ACC={id:'',coins:0,member:false,since:null};
+  accRefresh();
+  if(!applyLink()) syncLink();
+  renderCmp();
+  if(isSignedIn()){
+    var mail=subRecalled();
+    if(mail){ $('#cmpmail').value=mail; subShowUnsub(mail); }
+    document.dispatchEvent(new CustomEvent('orbis:login',{detail:{apiFetch:apiFetch}}));
+    loadAtlas();
   }
-  saveAcc(); accRefresh();
-  if(CV&&CV.open&&CV.c) fillHudCountry(CV.c);
-  if(typeof renderCmp==='function') renderCmp();
-  if(typeof refreshHud==='function') refreshHud();
+  if(API_BASE) probeStatus();
   /* 每次进入都播欢迎画面（登录/注册/游客/已登录直接进入，一律不省略） */
   showWelcome(user);
 }
@@ -6026,7 +6041,7 @@ function initAuthGate(){
     gate.querySelectorAll('button').forEach(function(b){b.disabled=on;});
   }
   function sessionUser(){
-    return fetch(API_BASE+'/api/auth/me',{credentials:'include',cache:'no-store'})
+    return fetch(API_BASE+'/api/auth/me',{credentials:'include',cache:'no-store',headers:authHeader()})
       .then(function(r){if(!r.ok) throw Error(); return r.json();})
       .then(function(d){return d.user||null;});
   }
@@ -6052,7 +6067,7 @@ function initAuthGate(){
       setBusy(true);
       resume.textContent='正在确认账号…';
       sessionUser().then(function(current){
-        if(current && current.email===user.email){ authEnter(current,false); return; }
+        if(current && current.email===user.email){ authEnter(current); return; }
         edit();
         $('#ag-err').textContent='登录状态已变化，请重新登录。';
       }).catch(unavailable).finally(function(){
@@ -6084,13 +6099,80 @@ function initAuthGate(){
       .then(function(res){
         setBusy(false); goBtn.textContent=AUTH_MODE==='login'?'登录并进入':'注册并进入';
         if(!res.ok||!res.j.ok){ err.textContent=res.j.error||'操作失败'; return; }
-        authEnter(res.j.user,true);
+        if(res.j.access_token) authSetToken(res.j.access_token);
+        authEnter(res.j.user);
       });
   }
   goBtn.onclick=go;
   $('#ag-pass').onkeydown=function(e){ if(e.key==='Enter') go(); };
   $('#ag-email').onkeydown=function(e){ if(e.key==='Enter') $('#ag-pass').focus(); };
-  guest.onclick=function(){ if(!busy) authEnter(null,true); };
+  /* 找回密码 */
+  var agcard=gate.querySelector('.ag-card');
+  function rmsg(t,cls){ var m=$('#ag-r-msg'); if(!m) return; m.className='ag-msg'+(cls?' '+cls:''); m.textContent=t||''; }
+  var rtimer=null, rcd=0;
+  function cooldown(sec){
+    var btn=$('#ag-r-send'); if(!btn) return;
+    rcd=sec; btn.disabled=true; btn.textContent=rcd+' 秒后重发';
+    clearInterval(rtimer);
+    rtimer=setInterval(function(){
+      rcd--;
+      if(rcd<=0){ clearInterval(rtimer); btn.disabled=false; btn.textContent='发送验证码'; }
+      else btn.textContent=rcd+' 秒后重发';
+    },1000);
+  }
+  var fog=$('#ag-fog');
+  if(fog) fog.onclick=function(e){
+    if(e) e.preventDefault();
+    if(agcard) agcard.classList.add('reset');
+    var re=$('#ag-r-email'); if(re && !re.value) re.value=$('#ag-email').value.trim();
+    rmsg('');
+    var b=$('#ag-r-send'); if(b && !b.disabled) b.textContent='发送验证码';
+    if(re) re.focus();
+  };
+  var rback=$('#ag-r-back');
+  if(rback) rback.onclick=function(){ if(agcard) agcard.classList.remove('reset'); $('#ag-err').textContent=''; $('#ag-fog').focus(); };
+  var rsend=$('#ag-r-send');
+  if(rsend) rsend.onclick=function(){
+    var email=$('#ag-r-email').value.trim();
+    if(!email){ rmsg('请先填写注册邮箱','err'); return; }
+    var btn=this; btn.disabled=true; btn.textContent='发送中…';
+    authAPI('/api/auth/forgot',{email:email}).then(function(res){
+      if(!res.ok||!res.j.ok){
+        btn.disabled=false; btn.textContent='发送验证码';
+        rmsg(res.j.error||'发送失败，请稍后再试','err');
+        if(res.j.retry_after) cooldown(res.j.retry_after);
+        return;
+      }
+      var msg=res.j.message||'验证码已发送，请查收邮箱';
+      if(res.j.dev_code){ msg+='　演示环境验证码：'+res.j.dev_code; var rc=$('#ag-r-code'); if(rc) rc.value=res.j.dev_code; }
+      rmsg(msg,'ok'); cooldown(60);
+    });
+  };
+  var rgo=$('#ag-r-go');
+  if(rgo) rgo.onclick=function(){
+    var email=$('#ag-r-email').value.trim(), code=$('#ag-r-code').value.trim();
+    var pass=$('#ag-r-pass').value, pass2=$('#ag-r-pass2').value;
+    if(!email){ rmsg('请填写注册邮箱','err'); return; }
+    if(!/^\d{6}$/.test(code)){ rmsg('请输入 6 位数字验证码','err'); return; }
+    if(pass.length<6){ rmsg('密码至少 6 位','err'); return; }
+    if(pass!==pass2){ rmsg('两次输入的密码不一致','err'); return; }
+    var btn=this; btn.disabled=true; btn.textContent='提交中…';
+    authAPI('/api/auth/reset',{email:email,code:code,password:pass}).then(function(res){
+      btn.disabled=false; btn.textContent='重置密码';
+      if(!res.ok||!res.j.ok){ rmsg(res.j.error||'重置失败，请稍后再试','err'); return; }
+      if(agcard) agcard.classList.remove('reset');
+      AUTH_MODE='login';
+      Array.prototype.forEach.call(gate.querySelectorAll('.ag-tabs button'),function(x){x.classList.toggle('on',x.dataset.m==='login');});
+      $('#ag-go').textContent='登录并进入';
+      $('#ag-foot').textContent='登录后可使用完整账户功能 · 游客可免费浏览地球';
+      $('#ag-err').textContent='';
+      $('#ag-email').value=email; $('#ag-pass').value=''; $('#ag-pass').focus();
+      $('#ag-r-pass').value=''; $('#ag-r-pass2').value=''; $('#ag-r-code').value='';
+      rmsg('');
+      if(typeof toast==='function') toast('密码已重置，请用新密码登录');
+    });
+  };
+  guest.onclick=function(){ if(!busy) authEnter(null); };
 }
 function accLogoutRemote(){
   // 重新加载后按当前会话重新检查，避免复用上一账号的继续按钮和表单。
@@ -6103,7 +6185,7 @@ function accLogoutRemote(){
       $('#ap-msg').textContent='退出失败，请稍后重试';
       return;
     }
-    ACC={id:'',coins:0,member:false,since:null}; saveAcc();
+    authSetToken('');
     location.reload();
   });
 }
@@ -6115,7 +6197,7 @@ function accLogoutRemote(){
   btn.onclick=function(e){ e.stopPropagation(); panel.classList.toggle('on'); };
   /* 拖拽上膛：任何拖拽一开始就让对比卡显形，作为放置目标（完整版） */
   document.addEventListener('dragstart',function(e){
-    if(!isMember()) return;
+    if(!isSignedIn()) return;
     var t=e.target.closest?e.target.closest('[data-drag],#hover'):null;
     if(!t) return;
     CMP_ARMED=true;
@@ -6141,10 +6223,7 @@ function accLogoutRemote(){
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape' && panel.classList.contains('on')) panel.classList.remove('on');
   },true);
-  $('#ap-login').onclick=function(e){ e.stopPropagation(); accLogin($('#ap-userin').value); };
-  $('#ap-userin').addEventListener('keydown',function(e){
-    if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); accLogin($('#ap-userin').value); }
-  });
+  $('#countryLogin').onclick=function(){ location.reload(); };
   $('#ap-logout').onclick=function(e){ e.stopPropagation(); accLogoutRemote(); };
   document.addEventListener('click',function(e){
     var t=e.target;
@@ -6153,7 +6232,7 @@ function accLogoutRemote(){
     panel.classList.remove('on');
   },false);
   var ce=cmpEl;
-  ce.addEventListener('dragover',function(e){ if(!isMember())return; e.preventDefault(); e.dataTransfer.dropEffect='copy'; ce.classList.add('dragover'); });
+  ce.addEventListener('dragover',function(e){ if(!isSignedIn())return; e.preventDefault(); e.dataTransfer.dropEffect='copy'; ce.classList.add('dragover'); });
   ce.addEventListener('dragleave',function(e){ ce.classList.remove('dragover'); });
   ce.addEventListener('drop',function(e){
     e.preventDefault(); ce.classList.remove('dragover');
@@ -6168,7 +6247,7 @@ function accLogoutRemote(){
   var cs=$('#cslot');
   if(cs){
     cs.addEventListener('dragover',function(e){
-      if(!isMember()) return;
+      if(!isSignedIn()) return;
       e.preventDefault(); e.stopPropagation();
       e.dataTransfer.dropEffect='copy';
       cs.classList.add('over');
@@ -6202,8 +6281,7 @@ function accLogoutRemote(){
 /* ---- 初始化 ---- */
 (function initTools(){
   if(API_BASE){
-    probeStatus();
-    setInterval(function(){ if(!document.hidden) probeStatus(); }, 120000);
+    setInterval(function(){ if(!document.hidden && $('#authgate').dataset.access) probeStatus(); }, 120000);
   }else{
     setLight('','离线 · 内置 <b>'+YEARS[YEARS.length-1]+'</b> 年',
              '这是直接打开的本地文件。运行 python server/app.py，从 http://127.0.0.1:8765 打开可每日自动更新数据。');
@@ -6219,7 +6297,6 @@ $('#subadd').onchange=function(e){
   this.value=''; renderSubChips();
 };
   $('#cmpunsub').onclick=function(e){ e.preventDefault(); e.stopPropagation(); unsubscribe(); };
-  (function(){ var m=subRecalled(); if(m){ var i=$('#cmpmail'); if(i&&!i.value) i.value=m; subShowUnsub(m); } })();
   $('#cmpmail').addEventListener('keydown',function(e){
     if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); subscribe(); }
     if(e.key==='Escape'){ e.stopPropagation(); $('#cmpmail').blur(); }
@@ -6302,11 +6379,6 @@ window.__globe={
 </script>
 
 <!-- ==== ORBIS UI 层：开始 ==== -->
-<!-- 国家档案卡：数据（内联，单文件可离线运行；卡片本身被 ui_patch.css 隐藏，只用于出快照）-->
-<script id="pcard-data">
-window.__PCARD__ = __PCARD_JSON__;
-
-</script>
 <style id="pcard-css">
 /* ============================================================
    国家档案卡（右侧） —— 从 Atlas 的国家卡片搬过来的那一版
@@ -6503,23 +6575,10 @@ body.plan-free #pcard .pc-more[data-pro] > button{color:rgba(232,163,74,.72)}
 
 </style>
 <script id="pcard-js">
-/* ============================================================
-   国家档案卡（右侧） —— 把 Atlas 的国家卡片接到搭档那版地球上
-   ------------------------------------------------------------
-   为什么不改搭档的代码：
-     他的主逻辑压缩过，而且已经有自己的左下面板（加入对比 / 城市列表）。
-     这张卡是「加一层」，只读他的 hash 路由（#/c/RUS）、顶部指标条（#dchips）
-     和年份（#dyr），不碰他任何一行渲染逻辑。
-
-   数据从哪来：
-     build/card_data.js（由 build/mk_carddata.py 生成）
-     26 年 × 10 指标 + 全球合计 + 国旗 + 陆地邻国
-   ============================================================ */
-(function () {
+// 登录后才初始化用于生成快照的国家档案卡。
+document.addEventListener('orbis:atlas', function (event) {
   'use strict';
-  var D = window.__PCARD__;
-  if (!D) return;
-
+  var D = event.detail;
   var YEARS = D.years, IDX = D.index, SER = D.series, WLD = D.wld;
   var FLAGS = D.flags || {}, NEI = D.nei || {}, SUB = D.sub || {};
   var N = YEARS.length;
@@ -7598,9 +7657,8 @@ body.plan-free #pcard .pc-more[data-pro] > button{color:rgba(232,163,74,.72)}
     sync();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
-})();
+  boot();
+},{once:true});
 
 </script>
 <!-- 一级界面：指南 / 对比 / 快照 -->
@@ -7950,8 +8008,8 @@ body.plan-free #pcard .pc-more[data-pro] > button{color:rgba(232,163,74,.72)}
 }
 </style>
 <script>
-(function(){
-  var CUR=null, TIMER=null, LOGGED=null, ISO=null, NAME=null, SEL=null, DETAIL=null, BASE=null, STATE='idle';
+document.addEventListener('orbis:login',function(event){
+  var CUR=null, TIMER=null, ISO=null, NAME=null, SEL=null, DETAIL=null, BASE=null, STATE='idle';
   var METRICS=[['pop','人口'],['gdp','GDP'],['pc','人均 GDP'],['exports','出口前三'],['imports','进口前三']];
   var M=null;   /* 弹窗 DOM 引用 */
 
@@ -7959,12 +8017,8 @@ body.plan-free #pcard .pc-more[data-pro] > button{color:rgba(232,163,74,.72)}
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
   function api(p,o){
-    // 访客明确选择本次不使用已保存的会话，按需更新也应当以访客访问。
-    var gate=document.getElementById('authgate');
-    o=o||{}; o.credentials=gate && gate.dataset.access==='guest'?'omit':'include';
-    if(o.body){o.headers={'Content-Type':'application/json'};o.body=JSON.stringify(o.body)}
-    return fetch(p,o).then(function(r){return r.json().catch(function(){return {}})})
-      .catch(function(){return {}});
+    if(o && o.body) o.body=JSON.stringify(o.body);
+    return event.detail.apiFetch(p,o).catch(function(err){return {ok:false,error:err.message};});
   }
   function isoOf(name,en){
     var cs=(window.ATLAS_DATA||{}).countries||[];
@@ -8165,13 +8219,11 @@ body.plan-free #pcard .pc-more[data-pro] > button{color:rgba(232,163,74,.72)}
       setState(sel.length?'':'至少勾选 1 个指标','');
     }
   }
-  /* 未开始/已结束时的默认展示：登录用户看「将抓取」清单，游客直接看当前已发布数值 */
   function refreshIdle(){
     M.note.textContent='';
     M.reload.style.display='none';
     M.go.style.display='';
     if(M.go.textContent==='刷新页面') M.go.textContent='开始抓取';
-    if(LOGGED===false){ render(checked()); return; }
     renderSel();
   }
   function loadDetail(then){
@@ -8194,14 +8246,6 @@ body.plan-free #pcard .pc-more[data-pro] > button{color:rgba(232,163,74,.72)}
     M.mask.classList.add('on');
     setState('正在读取该国当前已发布的数据…','');
     M.res.innerHTML='';
-    api('/api/auth/me').then(function(r){
-      LOGGED=!!(r&&r.user);
-      if(!LOGGED){
-        setState('未登录：下面是该国当前已发布的数值；请求实时更新需要先登录账号','wait');
-        M.go.disabled=true; M.go.textContent='登录后才能请求';
-      }
-      refreshIdle();
-    });
     loadDetail(function(){
       /* 记录「抓取前」的值，发布后拿它做对比 */
       if(DETAIL && !BASE) BASE=DETAIL;
@@ -8212,7 +8256,6 @@ body.plan-free #pcard .pc-more[data-pro] > button{color:rgba(232,163,74,.72)}
   function start(){
     var sel=checked();
     if(!sel.length){ return; }
-    if(LOGGED===false){ setState('请先登录，再请求更新该国数据','err'); return; }
     STATE='running';
     SEL=sel.slice();
     M.note.textContent='';
@@ -8303,7 +8346,7 @@ body.plan-free #pcard .pc-more[data-pro] > button{color:rgba(232,163,74,.72)}
     };
   }
   setInterval(sync, 700);
-})();
+},{once:true});
 </script>
 <!-- __ONDEMAND_END__ -->
 <style>/*__HOME_CSS__*/</style>

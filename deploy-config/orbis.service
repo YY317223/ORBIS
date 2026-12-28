@@ -9,6 +9,7 @@ WorkingDirectory=/opt/orbis/backend
 Environment=HOST=0.0.0.0
 Environment=PORT=8080
 Environment=BASE_URL=http://orbis.8.137.183.172.nip.io
+Environment=ORBIS_DATA_DIR=/opt/orbis-dataset
 Environment=PYTHONUNBUFFERED=1
 ExecStart=/usr/bin/python3 /opt/orbis/backend/app.py
 Restart=always

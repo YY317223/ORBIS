@@ -20,8 +20,9 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
+from datapath import DATA  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
 OUT = os.path.join(DATA, "dbnomics.json")
 
 BASE = "https://api.db.nomics.world/v22/series/WB/WDI"
